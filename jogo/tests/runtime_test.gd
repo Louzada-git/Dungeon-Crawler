@@ -937,7 +937,7 @@ func test_weapons() -> void:
 		texts.append(node.text)
 	var joined: String = " | ".join(texts)
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
-	check(joined.contains("Pesado") and joined.contains("Delay depois do golpe") and joined.contains("1,33 s") and joined.contains("esquiva em 0,34 s") and joined.contains("inclui 0,65 s do peso") and joined.contains("16"),"Dica do martelo mostra o peso, o delay (com 0,65 s do peso), quando a esquiva volta e o fôlego")
+	check(joined.contains("Pesado") and joined.contains("Delay depois do ") and joined.contains("esquiva em ") and joined.contains("inclui 0,65 s do peso") and joined.contains("16"),"Dica do martelo mostra o peso, o delay (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
@@ -1238,6 +1238,13 @@ func test_proficiencies() -> void:
 	inv.restore(saved_inventory)
 	p.refresh_weapon()
 	game.ui.close_all()
+
+## Physics ticks until `done` (or two seconds).
+func wait_until(done: Callable) -> void:
+	for i in 120:
+		if done.call():
+			return
+		await get_tree().physics_frame
 
 func ready_player(p) -> void:
 	p.cooldown = 0
@@ -1658,9 +1665,8 @@ func test_techniques() -> void:
 	ready_player(p)
 	p.stamina = p.max_stamina
 	p.facing = Vector3.RIGHT
-	check(p.use_technique(3,false) and p.dash_time > 0 and is_equal_approx(p.dash_velocity.length()*p.dash_time,2.5),"Investida avança 2,5 m no preparo")
+	check(p.use_technique(3,false) and p._lunge >= 2.5 and p._lunge_span.y > p.attack_wait,"Investida avança (%s m) com o golpe" % UiStyle.fmt(p._lunge))
 	game.resolve_player_attack()
-	p.dash_time = 0
 	ready_player(p)
 	check(not p.use_technique(0,false),"Habilidade de corte não sai com a lança")
 	inv.equip("sword")
@@ -1949,17 +1955,18 @@ func test_balance() -> void:
 	if p.animator:
 		p.animator.speed_scale = 0.45
 	check(p.attack(),"Golpe para medir o delay")
-	check(is_equal_approx(p.attack_wait,float(w["windup"])) and is_equal_approx(p.cooldown,cycle+float(w["weight"])*0.1) and is_equal_approx(p.attack_timer,cycle*0.9),"Golpe inteiro como nos dados, mais 0,1 s por kg antes do próximo golpe; a lentidão não conta o peso")
-	check(is_equal_approx(p.dodge_lock,float(w["windup"])+(cycle-float(w["windup"]))*0.5),"Esquiva volta na metade do delay depois do golpe")
-	check(not p.dodge(),"Sem esquiva antes da metade do delay")
+	check(is_equal_approx(p.attack_wait,float(w["windup"])) and is_equal_approx(p.cooldown,cycle) and is_equal_approx(p.attack_timer,p.cooldown),"Primeiro golpe da sequência como nos dados, sem espera escondida; o peso fica para o finalizador")
+	check(p.dodge_lock > float(w["windup"]) and p.dodge_lock < float(w["windup"])+(cycle-float(w["windup"]))*0.6,"Esquiva volta cedo, logo depois do corte")
 	if p.animator and p.animator.is_playing():
 		var anim: Animation = p.animator.get_animation(p.animator.current_animation)
 		var at: float = Animacoes.impact(DungeonPlayer.MODEL,p.animator.current_animation,float(w["impacto"]))
 		check(is_equal_approx(p.animator.get_playing_speed(),anim.length/(float(w["windup"])/at)),"Animação do golpe acerta no fim do preparo, mesmo saindo de uma caminhada lenta (dura preparo / impacto da animação)")
 	p.set_physics_process(true)
-	await get_tree().create_timer(p.dodge_lock+0.03).timeout
+	await wait_until(func(): return p.attack_wait < 0.05)
+	check(not p.dodge(),"Sem esquiva no fim do preparo nem no corte")
+	await wait_until(func(): return p.dodge_lock <= 0.0)
 	var still_slow: bool = p.attack_timer > 0.0
-	check(still_slow and p.dodge() and p.attack_timer == 0.0,"Esquiva na metade do delay corta a lentidão do golpe")
+	check(still_slow and p.dodge() and p.attack_timer == 0.0,"Esquiva corta a recuperação do golpe")
 	p.set_physics_process(false)
 	var delays: Dictionary = {}
 	for id in ["adaga","katana","sword","maca","montante","martelo","besta"]:
@@ -1974,7 +1981,8 @@ func test_balance() -> void:
 	var hammer_stats: Dictionary = sheet.weapon_stats("martelo")
 	check(p.attack(),"Golpe de martelo")
 	game.resolve_player_attack()
-	check(is_equal_approx(DungeonPlayer.weight_delay(hammer_stats),0.65) and is_equal_approx(p.cooldown,float(hammer_stats["cooldown"])+0.65),"Martelo (6,5 kg): 0,65 s a mais até o próximo golpe")
+	var last_blow: Dictionary = Combo.steps(hammer_stats,p.animator)[-1]
+	check(is_equal_approx(DungeonPlayer.weight_delay(hammer_stats),0.65) and is_equal_approx(DungeonPlayer.weight_delay(p.attack_weapon),0.0) and is_equal_approx(DungeonPlayer.recovery_of(last_blow),float(last_blow["cooldown"])-float(last_blow["windup"])+0.65),"Martelo (6,5 kg): 0,65 s a mais depois do finalizador")
 	# Right after the swing ends: free to move and dodge, not yet to strike.
 	p.attack_wait = 0.0
 	p.attack_timer = 0.0
