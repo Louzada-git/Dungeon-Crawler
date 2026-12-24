@@ -34,6 +34,7 @@ func run() -> void:
 		var kinds: Array = Regions.monsters(n).keys() if Regions.step(n) == 2 else []
 		if Regions.step(n) == 2:
 			kinds.append(game.region()["elite"])
+			kinds.append("mimico")
 		for e in game.enemies:
 			e.receive_damage(99999, Vector3.RIGHT, {"crush": true})
 			e.receive_damage(99999, Vector3.RIGHT)
@@ -91,6 +92,8 @@ func fight(kind: String, level: int, center: Vector3) -> Array:
 	p.food = 80
 	game.ended = false
 	var foe: DungeonEnemy = game.spawn_enemy(kind, center + Vector3(2.5, 0, 1), level)
+	if foe.disguised:
+		foe.reveal()
 	foe.aggro = true
 	foe.last_seen = p.position
 	foe.memory = 5

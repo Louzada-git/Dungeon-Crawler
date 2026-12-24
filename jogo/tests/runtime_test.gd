@@ -1522,6 +1522,8 @@ func test_psx() -> void:
 	var ui_label_count: int = psx.overlay.get_child_count()
 	# Off: everything back to the original materials, and the choice is saved.
 	game.ui.toggle_pause()
+	while psx.strength != 2: game.ui.psx_button.pressed.emit()
+	check(psx.enabled and is_equal_approx(psx.lines(),300.0) and game.ui.psx_button.text == "Filtro PSX: forte","Botão da pausa alterna a força do filtro")
 	game.ui.psx_button.pressed.emit()
 	await wait_frames(2)
 	check(not psx.enabled and not psx.screen.visible and game.ui.psx_button.text == "Filtro PSX: desligado","Botão da pausa desliga o filtro")
@@ -1531,7 +1533,7 @@ func test_psx() -> void:
 	check(psx.overlay.get_child_count() < ui_label_count or psx.overlay.get_children().all(func(c): return c.is_queued_for_deletion() or not c.visible),"Rótulos 2D somem com o filtro desligado")
 	game.ui.psx_button.pressed.emit()
 	await wait_frames(2)
-	check(psx.enabled and psx_surface(p.visual) and psx_surface(p.weapon_mount) and game.ui.psx_button.text == "Filtro PSX: ligado","Ligar de novo reaplica o filtro")
+	check(psx.enabled and psx_surface(p.visual) and psx_surface(p.weapon_mount) and game.ui.psx_button.text == "Filtro PSX: leve","Ligar de novo reaplica o filtro")
 	game.ui.close_all()
 	game.inventory.remove("machado")
 	game.inventory.equip("sword")
@@ -2399,7 +2401,7 @@ func test_characters() -> void:
 			# No skeleton: moved by code.
 			var creature := CreatureVisual.make(model)
 			creature.animate(0.1,1.0,0.5,0.0)
-			check(creature.get_child_count() > 1,"Monstro %s tem corpo próprio animado por código" % kind)
+			check(creature.find_children("*","MeshInstance3D",true,false).size() > 1,"Monstro %s tem corpo próprio animado por código" % kind)
 			creature.free()
 			continue
 		var path: String = "res://assets/regioes/bichos/%s.glb" % model if info.has("pasta") else "res://assets/originais/%s.glb" % model
