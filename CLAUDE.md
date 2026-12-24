@@ -32,6 +32,7 @@ Pedidos dele, valem para qualquer mudança:
 - **Sombra pequena e fixa.** Cada corpo usa a `BlobShadow`. Personagem e monstro não projetam sombra das luzes, porque o lampião anda com o herói e a sombra crescia a cada passo.
 - **Interface e textos sem "cara de IA".** Veja as duas seções abaixo.
 - **Modelos e texturas caprichados.** Ele pediu isso mais de uma vez.
+- **Tudo funciona no controle.** Janela, botão ou dica nova tem que funcionar sem mouse. Veja a seção Controle.
 - **Um commit por leva de mudanças.** Ele não quer mais um commit por arquivo. Mensagem em inglês, no jeito do repositório: `Update combat.gd: No slow motion`, `Create CLAUDE.md: Guide for Claude Code`.
 
 Decisões dele que estão no `ESCOPO_V1.md`: sempre single player; ao morrer, recomeça do zero na mesma semente, mas o mapa explorado e a montagem das habilidades ficam; habilidades são só físicas por enquanto, a magia vem depois.
@@ -46,6 +47,13 @@ O Claude decidiu, quando ele deu liberdade total: o nome Fundo (provisório), os
 - Estados ("Sangrando", "Com fome") aparecem escritos, sem ícone colorido.
 - Evite: caixa preta de borda fina, dourado sobre preto, fonte Inter, texto em MAIÚSCULAS espaçadas, pontinho (·) separando coisas, cartão colorido, barra de botões na lateral.
 - O desenho é para 1440×900 e se ajusta a outras telas em `ui.gd` (`_place` e `_fit`). Uma peça nova que precise ficar presa a um canto entra ali.
+
+### Controle
+
+- `systems/gamepad.gd` joga, `ui/ui_pad_nav.gd` anda pelas janelas. O navegador acha sozinho todo `Button` e `UiItemRow` de uma janela. Janela nova só precisa entrar em `ui.pad_scope()`.
+- Outro tipo de coisa clicável precisa ser acrescentado em `UiPadNav._collect`.
+- Texto que cita tecla usa `game.gamepad.say("E", "x")`, que devolve o nome certo para o que está em uso. O que é desenhado uma vez só entra em `ui.on_device_changed()`.
+- `tests/controle_test.gd` confere que o direcional chega em cada opção de cada janela.
 
 ### Textos
 
@@ -79,6 +87,7 @@ godot --headless --fixed-fps 60 --path . -s res://tests/monstros_test.gd        
 godot --headless --fixed-fps 60 --path . -s res://tests/hitbox_test.gd                             # 40
 godot --headless --fixed-fps 60 --path . -s res://tests/tecnicas_test.gd -- --integrado            # 85
 godot --headless --path . -s res://tests/fluidez_test.gd                                           # 83
+godot --headless --fixed-fps 60 --path . -s res://tests/controle_test.gd -- --seed=777             # 94
 ```
 
 Procure `RESULT`, `TEST FAIL` e `SCRIPT ERROR` na saída. O `fluidez_test` escreve em português: `falhas` e `FALHA`. Erro de script não derruba o teste sozinho. Alguns testes comparam frases, então mudar um texto pode pedir mudança no teste.
@@ -108,6 +117,7 @@ Todo sistema recebe `game: DungeonGame`, que é o `main.gd`. Os números ficam e
 | Proficiências e fôlego | `data/proficiencias.json`, `scripts/character_sheet.gd` |
 | Loja e saque | `data/loja.json`, `data/saque.json` |
 | Interface | `scripts/ui.gd`, `scripts/ui/` |
+| Controle | `systems/gamepad.gd`, `ui/ui_pad_nav.gd`, `ui/ui_pad_glyph.gd` |
 | Luz, neblina, montagem do cenário | `scripts/world_builder.gd` |
 | Filtro de PS1 | `systems/psx_filter.gd` |
 | Sangue, faísca, fumaça | `systems/vfx.gd`, `data/efeitos.json` |
@@ -165,6 +175,7 @@ Quando o jogador perceber a mudança, conte no topo de `outputs/LEIA-ME.md`.
 
 ## O que ainda não foi conferido
 
+- O controle só foi testado com botões simulados. Ninguém jogou com um de verdade: confira a vibração, a velocidade da câmera e se a marca é reconhecida.
 - O executável do Windows foi gerado, mas ninguém abriu.
 - Nada foi medido em placa de vídeo de verdade. O limite de luzes subiu para 128 no total e 24 por objeto, então vale olhar o FPS primeiro nos andares grandes.
 - O executável do Linux foi aberto só até a tela inicial.

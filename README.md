@@ -94,6 +94,29 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 | Ver as hitboxes (curiosidade e teste) | F3 |
 | Salvar | F5 |
 
+### Com controle
+
+É só ligar o controle e apertar um botão: as dicas na tela mudam sozinhas para ele. Mexer no mouse ou no teclado volta. Os nomes abaixo são os do Xbox; no de PlayStation e no de Nintendo, o jogo mostra os botões deles.
+
+| Ação | Botão |
+|---|---|
+| Andar | Analógico esquerdo (pela metade, anda devagar) |
+| Correr | L3 |
+| Atacar | RT (segurar emenda os golpes) |
+| Mirar / guarda | LT |
+| Apontar o golpe, ou virar a câmera em terceira pessoa | Analógico direito |
+| Esquivar | A |
+| Interagir | X |
+| Andar agachado | R3 |
+| Habilidades | RB, LB, Y e B |
+| Escolher e usar um item da barra | Direcional para os lados e para cima |
+| Mapa | Direcional para baixo |
+| Mochila | View |
+| Trocar de janela (mochila, habilidades, proficiências, saúde, mapa) | LB e RB, com uma janela aberta |
+| Pausa | Menu |
+
+A vibração desliga na pausa.
+
 ## Primeiros passos
 
 1. Monte o aventureiro: distribua os pontos e escolha a arma.

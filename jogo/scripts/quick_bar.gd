@@ -34,10 +34,13 @@ func at(slot: int) -> String:
 func slot_of(id: String) -> int:
 	return slots.find(id) if id != "" else -1
 
+## The number row is in use (false with the pad, which walks through the slots).
+static var numbered: bool = true
+
 ## "[n]" for the key of the slot holding the item; "" when it is not on the bar.
 func key_hint(id: String) -> String:
 	var slot: int = slot_of(id)
-	return "  [%d]" % (slot + 1) if slot >= 0 else ""
+	return "  [%d]" % (slot + 1) if slot >= 0 and numbered else ""
 
 func first_free() -> int:
 	return slots.find("")
@@ -81,7 +84,7 @@ static func action_name(game: DungeonGame, id: String) -> String:
 func use(game: DungeonGame, slot: int) -> bool:
 	var id: String = at(slot)
 	if id == "":
-		game.message("Nada na tecla %d. Arraste um item da mochila para a barra." % (slot + 1), 3)
+		game.message("Esse espaço da barra está vazio." if not numbered else "Nada na tecla %d. Arraste um item da mochila para a barra." % (slot + 1), 3)
 		return false
 	var data: Dictionary = Items.info(id)
 	var name: String = str(data.get("name", id))

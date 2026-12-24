@@ -25,6 +25,7 @@ var assign_box: HBoxContainer
 ## Buttons that change the key of each bar position, and the line under them.
 var key_buttons: Array = []
 var key_hint: Label
+var keys_row: HBoxContainer
 ## Bar position waiting for a key press (-1 when none); ui._input feeds capture_key.
 var capturing: int = -1
 var _signature: String = ""
@@ -120,7 +121,7 @@ func _init(game_ref, ui_ref) -> void:
 	assign_box.add_child(off)
 	# The keys of the four bar positions: the player's choice (not the number row,
 	# which is the quick bar; the numeric keypad is fine).
-	var keys_row := HBoxContainer.new()
+	keys_row = HBoxContainer.new()
 	keys_row.add_theme_constant_override("separation", 4)
 	right.add_child(keys_row)
 	var keys_title := UiStyle.label("Teclas:", 13, UiStyle.MUTED)
@@ -154,6 +155,8 @@ func capture_key(code: int) -> void:
 	_show_keys(why)
 
 func _show_keys(problem: String = "") -> void:
+	keys_row.visible = not game.gamepad.active
+	key_hint.visible = keys_row.visible
 	for i in key_buttons.size():
 		key_buttons[i].text = "aperte…" if i == capturing else "%dº  %s" % [i + 1, game.technique_key_name(i)]
 	for i in assign_box.get_child_count() - 1:
@@ -304,7 +307,7 @@ func refresh(force: bool = false) -> void:
 				left_button.disabled = off
 				cell.add_child(left_button)
 			var b := UiStyle.button("%d. %s  ✕" % [i + 1, Techniques.object_name(id)], remove_object.bind(i))
-			b.tooltip_text = "Clique para tirar.\n" + str(Techniques.OBJECTS.get(id, {}).get("texto", ""))
+			b.tooltip_text = "Escolha para tirar.\n" + str(Techniques.OBJECTS.get(id, {}).get("texto", ""))
 			b.disabled = off
 			b.custom_minimum_size = Vector2(150, 30)
 			cell.add_child(b)
@@ -321,7 +324,7 @@ func refresh(force: bool = false) -> void:
 			empty.custom_minimum_size = Vector2(150, 30)
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			empty.mouse_filter = Control.MOUSE_FILTER_STOP
-			empty.tooltip_text = "Clique num objeto abaixo." if i < open_slots else "Abre com %s %d." % [_slot_measure(), need]
+			empty.tooltip_text = "Escolha um objeto abaixo." if i < open_slots else "Abre com %s %d." % [_slot_measure(), need]
 			cell.add_child(empty)
 	# Objetos
 	_clear(object_box)
@@ -399,7 +402,7 @@ func _fill_list() -> void:
 					keys.append(game.technique_key_name(s))
 			var line: String
 			if unlocked:
-				line = "%d objeto%s%s" % [book.objects(form_id).size(), "" if book.objects(form_id).size() == 1 else "s", (", tecla %s" % ",".join(keys)) if not keys.is_empty() else ""]
+				line = "%d objeto%s%s" % [book.objects(form_id).size(), "" if book.objects(form_id).size() == 1 else "s", (", %s %s" % [game.gamepad.word(), ", ".join(keys)]) if not keys.is_empty() else ""]
 			else:
 				line = "precisa de " + Techniques.requirement_text(Techniques.FORMS[form_id].get("requer", {}))
 			var b := UiStyle.button("%s\n%s" % [Techniques.form_name(form_id), line], select.bind(form_id))

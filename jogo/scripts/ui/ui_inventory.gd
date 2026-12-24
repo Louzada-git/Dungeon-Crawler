@@ -37,6 +37,8 @@ var menu_item: String = ""
 var loot: Dictionary = {}
 var nearby: Array = []
 var is_open: bool = false
+## Lines about the mouse, out of sight with the pad.
+var mouse_hints: Array[Label] = []
 
 func _init(game_ref, ui_ref) -> void:
 	game = game_ref
@@ -101,6 +103,7 @@ func _build_bag() -> void:
 	for b in [use_button, drop_button, store_button]:
 		actions.add_child(b)
 	var hint := UiStyle.label("Duplo clique usa. Botão direito mostra as opções.", 11, UiStyle.DIM)
+	mouse_hints.append(hint)
 	bag_window.body.add_child(hint)
 	bag_window.set_drag_forwarding(Callable(), bag_list._can_drop_data, bag_list._drop_data)
 
@@ -149,6 +152,7 @@ func _build_loot() -> void:
 	for b in [take_button, take_stack_button, take_all_button, lock_button]:
 		actions.add_child(b)
 	var hint := UiStyle.label("Duplo clique pega.", 11, UiStyle.DIM)
+	mouse_hints.append(hint)
 	loot_window.body.add_child(hint)
 	loot_window.set_drag_forwarding(Callable(), loot_list._can_drop_data, loot_list._drop_data)
 
@@ -303,7 +307,7 @@ func _refresh_buttons() -> void:
 	else:
 		var cat: Array = UiStyle.category(str(data.get("tag", "")))
 		bag_detail.text = "%s (%s kg)" % [data.get("description", ""), UiStyle.fmt(float(data.get("weight", 0.0)), 2)]
-		use_button.text = _use_label(id)
+		use_button.text = use_label(id)
 		use_button.disabled = not _usable(id)
 		drop_button.disabled = false
 		store_button.disabled = not has_target or locked()
@@ -337,7 +341,7 @@ func _refresh_buttons() -> void:
 			w += float(Items.info(key).get("weight", 0.0)) * int(items[key])
 		loot_detail.text = "%d %s, %s kg. Cabem mais %s kg na mochila." % [count, "item" if count == 1 else "itens", UiStyle.fmt(w), UiStyle.fmt(game.inventory.capacity - game.inventory.weight())]
 
-func _use_label(id: String) -> String:
+func use_label(id: String) -> String:
 	if Items.info(id).has("damage"):
 		return "Guardar arma" if game.inventory.equipped == id else "Equipar"
 	if Items.info(id).has("protection"):
@@ -442,7 +446,7 @@ func _open_menu(source: String, id: String, at: Vector2) -> void:
 			if data.has("damage") and game.inventory.equipped == id:
 				menu.add_item("Guardar arma na mochila", Action.UNEQUIP)
 			else:
-				menu.add_item(_use_label(id), Action.USE)
+				menu.add_item(use_label(id), Action.USE)
 		var quick: int = game.quick_bar.slot_of(id)
 		if quick >= 0:
 			menu.add_item("Tirar da barra rápida (%d)" % (quick + 1), Action.QUICK_REMOVE)
@@ -463,7 +467,7 @@ func _open_menu(source: String, id: String, at: Vector2) -> void:
 		if n > 1:
 			menu.add_item("Pegar a pilha (%d)" % n, Action.TAKE_STACK)
 		if id in ["ration", "bandage"]:
-			menu.add_item(_use_label(id) + " daqui", Action.USE_FROM_LOOT)
+			menu.add_item(use_label(id) + " daqui", Action.USE_FROM_LOOT)
 		menu.add_separator()
 		menu.add_item("Pegar tudo do recipiente", Action.TAKE_EVERYTHING)
 	menu.reset_size()
@@ -511,10 +515,10 @@ func _on_menu(action: int) -> void:
 func quick_add(id: String) -> void:
 	var slot: int = game.quick_bar.first_free()
 	if slot < 0:
-		game.message("A barra está cheia. Arraste para cima de um item para trocar.", 3)
+		game.message("A barra está cheia. Tire um item dela primeiro." if game.gamepad.active else "A barra está cheia. Arraste para cima de um item para trocar.", 3)
 		return
 	game.quick_bar.assign(slot, id)
-	game.message("%s na tecla %d." % [Items.info(id).get("name", id), slot + 1], 2)
+	game.message(("%s no %dº espaço da barra." if game.gamepad.active else "%s na tecla %d.") % [Items.info(id).get("name", id), slot + 1], 2)
 
 func take_one_and_use(id: String) -> bool:
 	## Takes one unit and uses it at once; if it is not needed now it stays in the backpack.

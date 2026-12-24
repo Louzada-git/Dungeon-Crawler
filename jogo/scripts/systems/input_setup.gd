@@ -1,6 +1,6 @@
 extends RefCounted
 class_name InputSetup
-## Keyboard and mouse bindings. The habilidade bar keys are the player's choice
+## Keyboard, mouse and gamepad bindings (the buttons of the pad are in Gamepad). The habilidade bar keys are the player's choice
 ## (main.technique_keys, saved in the user settings); full remapping is plan step 85.
 
 const KEYS := {
@@ -64,3 +64,16 @@ static func configure() -> void:
 	var aim_event := InputEventMouseButton.new()
 	aim_event.button_index = MOUSE_BUTTON_RIGHT
 	InputMap.action_add_event("aim", aim_event)
+	# Walking and the guard read the pad straight from the actions.
+	for entry in [["left", JOY_AXIS_LEFT_X, -1.0], ["right", JOY_AXIS_LEFT_X, 1.0], ["up", JOY_AXIS_LEFT_Y, -1.0], ["down", JOY_AXIS_LEFT_Y, 1.0], ["aim", JOY_AXIS_TRIGGER_LEFT, 1.0]]:
+		var motion := InputEventJoypadMotion.new()
+		motion.device = -1
+		motion.axis = entry[1]
+		motion.axis_value = entry[2]
+		InputMap.action_add_event(entry[0], motion)
+	# The options menu of an item is Godot's own.
+	for entry in [["ui_accept", JOY_BUTTON_A], ["ui_cancel", JOY_BUTTON_B]]:
+		var button := InputEventJoypadButton.new()
+		button.device = -1
+		button.button_index = entry[1]
+		InputMap.action_add_event(entry[0], button)

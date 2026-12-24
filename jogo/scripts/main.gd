@@ -25,6 +25,7 @@ var techniques := TechniqueBook.new()
 var quick_bar := QuickBar.new()
 ## Keys of the habilidade bar, chosen by the player (user settings); never the number row.
 var technique_keys: Array = []
+var gamepad: Gamepad
 ## True while the "new adventurer" panel waits for the player.
 var choosing_character: bool = false
 var layout: DungeonLayout
@@ -108,10 +109,11 @@ func _ready() -> void:
 	psx.enabled = psx.strength > 0
 	add_child(psx)
 	show_numbers = load_setting("jogo", "numeros", true)
+	gamepad = Gamepad.new(self)
 	# Progression is off in the fixed test world so its exact numbers stay put.
 	sheet.enabled = generated
 	if generated:
-		message_text = "I abre a mochila, T as habilidades, Esc mostra os controles."
+		message_text = start_tip()
 		_choose_seed(args)
 		layout = DungeonLayout.new(floor_description(current_floor))
 	else:
@@ -159,6 +161,9 @@ func _ready() -> void:
 	ui = DungeonUI.new()
 	ui.game = self
 	add_child(ui)
+	add_child(UiPadNav.new(self, gamepad))
+	add_child(gamepad)
+	gamepad.changed.connect(ui.on_device_changed)
 	add_child(HitboxDebug.new(self))
 	inventory.changed.connect(on_inventory_changed)
 	quick_bar.changed.connect(ui.update_hud)
@@ -222,6 +227,11 @@ func choose_character() -> void:
 	ui.show_creation()
 
 ## From the title: go on with the run, or make an adventurer for a new one.
+func start_tip(pad: bool = false) -> String:
+	if pad:
+		return "%s abre a mochila e as outras janelas, %s mostra os controles." % [gamepad.label("back"), gamepad.label("start")]
+	return "I abre a mochila, T as habilidades, Esc mostra os controles."
+
 func leave_title(loaded: bool) -> void:
 	title_open = false
 	get_tree().paused = false
@@ -320,7 +330,7 @@ func third_person() -> bool:
 ## running while the game is paused (inventory, map, pause menu).
 func update_cursor() -> void:
 	cursor_captured = third_person() and not ended and not choosing_character and not title_open and ui != null and not ui.cursor_needed()
-	var wanted: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if cursor_captured else Input.MOUSE_MODE_VISIBLE
+	var wanted: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if cursor_captured else (Input.MOUSE_MODE_HIDDEN if gamepad.active else Input.MOUSE_MODE_VISIBLE)
 	if Input.mouse_mode != wanted:
 		Input.mouse_mode = wanted
 
@@ -457,6 +467,8 @@ func set_technique_key(slot: int, code: int) -> String:
 	return ""
 
 func technique_key_name(slot: int) -> String:
+	if gamepad != null and gamepad.active and slot >= 0 and slot < Gamepad.TECHNIQUES.size():
+		return gamepad.label(Gamepad.TECHNIQUES[slot])
 	return InputSetup.key_name(int(technique_keys[slot])) if slot >= 0 and slot < technique_keys.size() else "?"
 
 func on_dodged(amount: float) -> void:
@@ -969,6 +981,7 @@ func resolve_player_attack() -> void:
 ## A shake; with a direction, the picture is pushed that way and swings back.
 func camera_impact(strength: float, direction: Vector3 = Vector3.ZERO) -> void:
 	camera_rig.impact(strength, direction)
+	gamepad.rumble(strength * 3.0, strength * 4.0, 0.09 + strength * 0.4)
 
 func enemy_defeated(enemy: DungeonEnemy) -> void:
 	kills += 1
@@ -998,10 +1011,11 @@ func enemy_defeated(enemy: DungeonEnemy) -> void:
 		if generated:
 			Features.raise_reliquary(self)
 	elif not items.is_empty():
-		message("E para pegar o que ele deixou.", 2)
+		message("%s para pegar o que ele deixou." % gamepad.say("E", "x"), 2)
 
 func flash_damage() -> void:
 	ui.damage_flash()
+	gamepad.rumble(0.5, 0.9, 0.22)
 
 # --- flow ----------------------------------------------------------------------
 

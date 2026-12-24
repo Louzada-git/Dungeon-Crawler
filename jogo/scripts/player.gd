@@ -333,6 +333,9 @@ func aim_mouse() -> void:
 	if game.third_person():
 		facing = game.camera_rig.forward()
 		return
+	if game.gamepad.active:
+		facing = game.gamepad.aim(facing)
+		return
 	var mouse = get_viewport().get_mouse_position()
 	var point = Plane(Vector3.UP,0.65).intersects_ray(game.camera.project_ray_origin(mouse),game.camera.project_ray_normal(mouse))
 	if point != null:
@@ -506,7 +509,7 @@ func _physics_process(delta: float) -> void:
 			aim_mouse()
 		elif walking:
 			facing = direction
-	sprinting = walking and Input.is_action_pressed("sprint") and not aiming and stamina > 4 and loose and hurt_timer <= 0 and dodge_timer <= 0
+	sprinting = walking and (Input.is_action_pressed("sprint") or game.gamepad.running) and not aiming and stamina > 4 and loose and hurt_timer <= 0 and dodge_timer <= 0
 	if sprinting:
 		sneaking = false
 		attack_timer = 0
@@ -522,7 +525,7 @@ func _physics_process(delta: float) -> void:
 	speed *= 1.0 - game.sheet.armor_speed_penalty(armor)
 	if aiming:
 		speed *= 0.75 if direction.dot(facing) >= 0 else 0.55
-	speed *= game.sheet.speed_mult()*(1.0+game.relics.sum("velocidade"))
+	speed *= game.sheet.speed_mult()*(1.0+game.relics.sum("velocidade"))*game.gamepad.pace()
 	var ground: String = game.layout.liquid_at(global_position)
 	if not game.relics.on("lodo"):
 		speed *= Liquids.slow(ground)
@@ -951,7 +954,7 @@ func use_technique(slot: int, aim: bool = true) -> bool:
 	var book: TechniqueBook = game.techniques
 	var form_id: String = book.at_slot(slot)
 	if form_id == "":
-		game.message("Nada na tecla %s. T monta as habilidades." % game.technique_key_name(slot),2)
+		game.message(("Nada no botão %s. Monte as habilidades em %s." % [game.technique_key_name(slot),game.gamepad.label("back")] if game.gamepad.active else "Nada na tecla %s. T monta as habilidades." % game.technique_key_name(slot)),2)
 		return false
 	if health <= 0:
 		return false

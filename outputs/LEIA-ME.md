@@ -1,5 +1,13 @@
 # Fundo — guia e novidades
 
+## Fundo: joga com controle (24/12/2026)
+
+- **Controle de verdade.** Dá para jogar tudo sem mouse: andar, mirar, lutar, usar a barra e mexer em todas as janelas. Ligue e aperte um botão; as dicas na tela mudam para os botões do seu controle (Xbox, PlayStation ou Nintendo).
+- **Andar devagar** com o analógico pela metade.
+- **Vibração** nos golpes dados e levados. Desliga na pausa.
+- Com o controle, habilidades, proficiências e saúde param o jogo enquanto estão abertas.
+- A lista de botões aparece na pausa.
+
 ## Fundo: tela e textos novos (24/12/2026)
 
 - **Tela refeita.** Vida, fôlego e arma embaixo à esquerda; itens e habilidades embaixo à direita, só os que têm alguma coisa; nome e vida do chefe em cima. A barra lateral e as barras do alto saíram: cada janela abre pela tecla (I mochila, H saúde, P proficiências, T habilidades, M mapa, Esc controles).
@@ -259,8 +267,8 @@ Cada expedição gera um labirinto a partir de uma semente. O 1º andar tem 10 s
 
 ## Jogar
 
-- **Windows:** abra `Dungepm.exe`. Na primeira vez o Windows pode avisar que o programa não é conhecido: clique em **Mais informações → Executar assim mesmo**.
-- **Linux:** abra `linux/Dungepm.x86_64` (se não abrir com dois cliques, rode `chmod +x Dungepm.x86_64` e depois `./Dungepm.x86_64`).
+- **Windows:** abra `Fundo.exe`. Na primeira vez o Windows pode avisar que o programa não é conhecido: clique em **Mais informações → Executar assim mesmo**.
+- **Linux:** abra `linux/Fundo.x86_64` (se não abrir com dois cliques, rode `chmod +x Fundo.x86_64` e depois `./Fundo.x86_64`).
 
 Os dois são executáveis independentes, com o jogo dentro; não precisa instalar nada, abrir a Godot nem programar. Os downloads ficam na pasta **downloads** do repositório, no GitHub.
 
@@ -287,6 +295,29 @@ Explore o andar, gerencie comida e bandagens, compre e venda com o mercador e de
 | Terceira pessoa: virar a câmera / soltar o cursor | Mouse / segurar Alt |
 | Pausar | Esc |
 | Salvar no abrigo | F5 |
+
+### Com controle
+
+É só ligar o controle e apertar um botão: as dicas na tela mudam sozinhas para ele. Mexer no mouse ou no teclado volta. Os nomes abaixo são os do Xbox; no de PlayStation e no de Nintendo, o jogo mostra os botões deles.
+
+| Ação | Botão |
+|---|---|
+| Andar | Analógico esquerdo (pela metade, anda devagar) |
+| Correr | L3 |
+| Atacar | RT (segurar emenda os golpes) |
+| Mirar / guarda | LT |
+| Apontar o golpe, ou virar a câmera em terceira pessoa | Analógico direito |
+| Esquivar | A |
+| Interagir | X |
+| Andar agachado | R3 |
+| Habilidades | RB, LB, Y e B |
+| Escolher e usar um item da barra | Direcional para os lados e para cima |
+| Mapa | Direcional para baixo |
+| Mochila | View |
+| Trocar de janela (mochila, habilidades, proficiências, saúde, mapa) | LB e RB, com uma janela aberta |
+| Pausa | Menu |
+
+A vibração desliga na pausa.
 
 O jogo salva também ao fechar a janela enquanto o personagem está vivo. Inventário, mapa e pausa interrompem a simulação nesta versão solo. Uma nova expedição pode ser iniciada pelo menu de pausa, com confirmação para substituir o progresso salvo.
 

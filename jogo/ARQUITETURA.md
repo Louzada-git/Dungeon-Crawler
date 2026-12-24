@@ -76,6 +76,9 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 | `proficiency_tree.gd` | Leitura de `proficiencias.json`: atributos, curva, ramos e habilidades. |
 | `character_sheet.gd` | O aventureiro da run: atributos, experiência por ramo, domínio das armas, habilidades desbloqueadas e efeitos dos atributos. |
 | `systems/game_camera.gd`, `systems/aim_marker.gd`, `systems/input_setup.gd` | Câmera (isométrica ou terceira pessoa), marcador de mira, teclas. `InputSetup` também tem as teclas padrão da barra de habilidades (Q, R, F, G), o nome curto de cada tecla (inclusive "Num 1") e quem já usa cada tecla. |
+| `systems/gamepad.gd` | Controle: qual aparelho está em uso (`active`, sinal `changed`), marca e nomes dos botões, combate, mira, barra rápida e vibração. Os botões vão por posição, com os nomes do Xbox (`"a"` é o de baixo). |
+| `ui/ui_pad_nav.gd` | Anda pelas janelas com o controle. Acha sozinho os botões e as linhas de item da janela aberta (`ui.pad_scope`), escolhe o vizinho pela posição na tela, mostra a ficha e as dicas de botão. As janelas não sabem que ele existe. |
+| `ui/ui_pad_glyph.gd` | Desenho de cada botão, conforme a marca do controle. |
 | `quick_bar.gd` | Barra rápida (`QuickBar`): 9 espaços nas teclas 1 a 9, qualquer item em qualquer espaço; usar equipa ou guarda arma, veste ou tira armadura, come, trata. Vai no save. |
 | `systems/techniques.gd`, `technique_book.gd` | Habilidades: cálculo, validação, destrave e cópias (`Techniques`); montagem, barra e recarga do aventureiro (`TechniqueBook`). |
 | `systems/technique_moves.gd` | O que um passo faz além do golpe: salto, arma que cresce junto com a hitbox, bater com o pomo, sair só depois de aparar, puxar, derrubar e abrir a guarda. |
@@ -227,6 +230,8 @@ O jogo exportado não leva `tests/`, `tools/` nem documentos (`export_presets.cf
 
 - `tests/runtime_test.gd`: suíte no mundo fixo. `godot --headless --path jogo -- --test`.
 - `tests/labyrinth_test.gd`: suíte do labirinto. `godot --headless --path jogo -- --test-labirinto --seed=777`.
+- `tests/controle_test.gd`: joga com um controle simulado, passa por todas as janelas e confere que dá para chegar em cada opção. `godot --headless --fixed-fps 60 --path jogo -s res://tests/controle_test.gd -- --seed=777`.
+- `tests/controle_capture.gd`: as telas como o controle mostra; `--marca=xbox`, `ps` ou `nintendo` (precisa de tela).
 - `tests/generator_check.gd`: gera muitos andares e aponta problemas. `godot --headless --path jogo -s res://tests/generator_check.gd -- 60 4`.
 - `tests/labyrinth_capture.gd`: capturas do labirinto (precisa de tela).
 - `tests/weapons_capture.gd`: armas em mãos e em uso (precisa de tela).

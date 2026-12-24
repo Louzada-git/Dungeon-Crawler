@@ -78,13 +78,24 @@ func _slot(index: int) -> void:
 	b.add_child(shine)
 	shine.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(b)
-	slots.append({"button": b, "texture": tex, "count": count, "active": active, "flash": shine, "item": ""})
+	var hold := UiPadGlyph.new(game.gamepad, "up", 20)
+	b.add_child(hold)
+	hold.position = Vector2(4, 3)
+	hold.visible = false
+	slots.append({"key": key_label, "hold": hold, "button": b, "texture": tex, "count": count, "active": active, "flash": shine, "item": ""})
 
 func refresh() -> void:
 	var filling: bool = ui.inventory != null and ui.inventory.is_open
 	var arranging: bool = ui.tech_window != null and ui.tech_window.visible
 	var held: bool = false
+	var pad: Gamepad = game.gamepad
+	var chosen: int = pad.quick_slot() if pad.active else -1
+	# The names of the buttons go at the bottom while a window covers the game.
+	visible = not (pad.active and ui.modal != null and ui.modal.visible)
 	for i in slots.size():
+		slots[i]["key"].visible = not pad.active or filling
+		slots[i]["hold"].visible = i == chosen and not filling
+		slots[i]["button"].modulate = Color(1, 1, 1, 0.62) if chosen >= 0 and i != chosen and not filling else Color.WHITE
 		_fill(i, game.quick_bar.at(i))
 		slots[i]["button"].visible = filling or game.quick_bar.at(i) != ""
 	refresh_techniques()
@@ -149,15 +160,16 @@ func flash(index: int) -> void:
 func tooltip_for(index: int) -> Control:
 	var id: String = game.quick_bar.at(index)
 	if id == "":
-		return UiStyle.tip("Tecla %d" % (index + 1), "Arraste um item da mochila para cá.")
+		return UiStyle.tip("%dº espaço da barra" % (index + 1), "Vazio. Na mochila, abra as opções de um item para pôr aqui." if game.gamepad.active else "Arraste um item da mochila para cá.")
 	var count: int = game.inventory.count(id)
 	var tip := UiItemTooltip.build(id, maxi(count, 1), game.inventory.equipped == id)
 	var action: String = QuickBar.action_name(game, id)
-	var hint: String = ("Tecla %d: %s" % [index + 1, action.to_lower()]) if action != "" else "Só mostra quantos restam"
+	var hint: String = (action if game.gamepad.active else "Tecla %d: %s" % [index + 1, action.to_lower()]) if action != "" else "Só mostra quantos restam"
 	if count <= 0:
 		hint = "Você não tem nenhum"
 	tip.add_child(UiStyle.label(hint, 12, UiStyle.ACCENT, "medium"))
-	tip.add_child(UiStyle.label("Botão direito tira da barra", 12, UiStyle.DIM))
+	if not game.gamepad.active:
+		tip.add_child(UiStyle.label("Botão direito tira da barra", 12, UiStyle.DIM))
 	return tip
 
 # --- habilidade bar ----------------------------------------------------------------
@@ -196,7 +208,11 @@ func _technique_slot(index: int) -> void:
 	time.position = Vector2(0, 20)
 	time.size = Vector2(TECH_SIZE.x, 20)
 	add_child(b)
-	tech_slots.append({"button": b, "icon": icon, "shade": shade, "key": key_label, "time": time})
+	var glyph := UiPadGlyph.new(game.gamepad, Gamepad.TECHNIQUES[index], 20)
+	b.add_child(glyph)
+	glyph.position = Vector2(3, 2)
+	glyph.visible = false
+	tech_slots.append({"glyph": glyph, "button": b, "icon": icon, "shade": shade, "key": key_label, "time": time})
 
 func refresh_techniques() -> void:
 	var book: TechniqueBook = game.techniques
@@ -204,6 +220,11 @@ func refresh_techniques() -> void:
 	for i in tech_slots.size():
 		var slot: Dictionary = tech_slots[i]
 		slot["key"].text = game.technique_key_name(i)
+		slot["key"].visible = not game.gamepad.active
+		slot["glyph"].visible = game.gamepad.active
+		if game.gamepad.active and slot.get("brand", "") != game.gamepad.brand:
+			slot["brand"] = game.gamepad.brand
+			slot["glyph"].set_button(Gamepad.TECHNIQUES[i])
 		var form_id: String = book.at_slot(i)
 		var icon: UiIcon = slot["icon"]
 		if form_id == "":
@@ -223,7 +244,7 @@ func technique_tooltip(index: int) -> Control:
 	var form_id: String = book.at_slot(index)
 	var key: String = game.technique_key_name(index)
 	if form_id == "":
-		return UiStyle.tip("Tecla %s" % key, "Aperte T para montar uma habilidade.")
+		return UiStyle.tip("%s %s" % [game.gamepad.word().capitalize(), key], "Escolha para montar uma habilidade." if game.gamepad.active else "Aperte T para montar uma habilidade.")
 	var weapon: String = game.inventory.equipped
 	var problem: String = Techniques.problem(game.sheet, book, form_id, weapon)
 	var objs: Array = book.objects(form_id)
@@ -233,7 +254,7 @@ func technique_tooltip(index: int) -> Control:
 	else:
 		for row in Techniques.summary(Techniques.stats(game.sheet, form_id, objs, weapon), game.sheet.weapon_stats(weapon)):
 			tip.add_child(UiStyle.label("%s: %s" % [row[0], row[1]], 12, UiStyle.MUTED))
-	tip.add_child(UiStyle.label("Tecla %s" % key, 12, UiStyle.ACCENT, "medium"))
+	tip.add_child(UiStyle.label("%s %s" % [game.gamepad.word().capitalize(), key], 12, UiStyle.ACCENT, "medium"))
 	return tip
 
 class SlotButton extends Button:

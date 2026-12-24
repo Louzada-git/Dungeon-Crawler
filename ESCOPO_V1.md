@@ -12,7 +12,7 @@ Etapa 3. Decisões construídas com o usuário.
 
 - **Sempre single player.** Decisão explícita do usuário em 13/10/2026. Vale para a versão 1.0 e para a direção permanente do projeto.
 - **Plataformas de lançamento: Windows e Linux**, usando o projeto Godot existente. As duas builds precisam ser exportadas e verificadas em seus respectivos sistemas.
-- **Controles de lançamento: somente teclado e mouse.** Suporte a controle não integra o escopo da versão 1.0.
+- **Controles de lançamento: teclado, mouse e controle.** O controle entrou em 24/12/2026, a pedido do dono (antes estava fora da versão 1.0).
 - **NPCs e companheiros controlados por IA.** O grau de autonomia e as ordens que o jogador poderá dar serão definidos em conjunto.
 - **Experiência extremamente longa.** O jogador pode ter a impressão de que o jogo é endless. Ordem de grandeza indicada pelo usuário: **100 a 200 horas para concluir uma run**. Estrutura de conclusão e condição de final continuam sem definição.
 - **Forma do labirinto (etapa 4, decidida em 13/10/2026): longo, com fundo, não infinito.** Os andares crescem de forma aproximadamente exponencial — por exemplo 10 → 20 → 40 → … → 100 → 200 → 400 salas — até andares que exigem cerca de 20 horas de jogo para atravessar. A curva exata será ajustada em teste.

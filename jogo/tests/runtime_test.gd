@@ -1398,7 +1398,7 @@ func test_skills() -> void:
 	p.aiming = false
 	game.ui.open_inventory()
 	var bag_row = game.ui.inventory.bag_list.row_for("cota")
-	check(bag_row != null and bag_row.tag_text == "vestida" and game.ui.inventory._use_label("cota") == "Tirar","Mochila marca a armadura vestida")
+	check(bag_row != null and bag_row.tag_text == "vestida" and game.ui.inventory.use_label("cota") == "Tirar","Mochila marca a armadura vestida")
 	game.ui.close_all()
 	var armor_tip: Control = UiItemTooltip.build("cota")
 	check(label_text(armor_tip).contains("Proteção"),"Dica da armadura mostra a proteção")

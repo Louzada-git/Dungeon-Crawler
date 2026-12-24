@@ -23,6 +23,25 @@ const HELP_ROWS := [
 	[["F5"], "Salvar"],
 ]
 
+## The same list for the pad.
+const PAD_ROWS := [
+	[["ls"], "Andar"],
+	[["l3"], "Correr"],
+	[["a"], "@esquiva"],
+	[["lt"], "Guarda. Na hora certa, apara o golpe"],
+	[["rs"], "Mirar. Em 3ª pessoa, vira a câmera"],
+	[["r3"], "Agachar"],
+	[["rt"], "Bater. Segure para emendar os golpes"],
+	[["x"], "Usar o que estiver perto"],
+	[["left", "right"], "Escolher um item da barra"],
+	[["up"], "Usar o item escolhido"],
+	[["@habilidades"], "Habilidades"],
+	[["back"], "Mochila"],
+	[["lb", "rb"], "Nas janelas, passar para a outra"],
+	[["down"], "Mapa"],
+	[["start"], "Pausa"],
+]
+
 var game: DungeonGame
 var root: Control
 var hud: Control
@@ -57,7 +76,10 @@ var prompt_row: HBoxContainer
 var toast_row: HBoxContainer
 var badge_row: HBoxContainer
 var prompt_box: PanelContainer
-var prompt_key: Label
+## Holds the key or the button of the prompt.
+var prompt_key: HBoxContainer
+var vibration_button: Button
+var map_hint: HBoxContainer
 var prompt_text: Label
 var toast: PanelContainer
 var toast_label: Label
@@ -262,9 +284,10 @@ func _build_prompts() -> void:
 	row.add_theme_constant_override("separation", 10)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_box.add_child(row)
-	var cap := UiStyle.keycap("E", 13)
-	row.add_child(cap)
-	prompt_key = cap.get_child(0)
+	prompt_key = HBoxContainer.new()
+	prompt_key.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(prompt_key)
+	_fill_prompt_key()
 	prompt_text = UiStyle.shadowed(UiStyle.label("", 16, UiStyle.TEXT, "medium"))
 	prompt_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(prompt_text)
@@ -335,9 +358,12 @@ func _build_map() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	legend.add_child(spacer)
-	legend.add_child(UiStyle.label("A roda aproxima, arrastar move, duplo clique centraliza", 13, UiStyle.DIM))
-	legend.add_child(UiStyle.keycap("M"))
-	legend.add_child(UiStyle.label("fecha", 13, UiStyle.DIM))
+	map_hint = HBoxContainer.new()
+	map_hint.add_theme_constant_override("separation", 18)
+	legend.add_child(map_hint)
+	map_hint.add_child(UiStyle.label("A roda aproxima, arrastar move, duplo clique centraliza", 13, UiStyle.DIM))
+	map_hint.add_child(UiStyle.keycap("M"))
+	map_hint.add_child(UiStyle.label("fecha", 13, UiStyle.DIM))
 
 func _build_pause() -> void:
 	pause_panel = UiWindow.new("Pausa", 780, 430)
@@ -387,6 +413,13 @@ func _build_pause() -> void:
 	numbers_button.text = "Números de dano: %s" % ("ligados" if game.show_numbers else "desligados")
 	numbers_button.custom_minimum_size.y = 34
 	left.add_child(numbers_button)
+	vibration_button = UiStyle.button("", func():
+		game.gamepad.set_vibration(not game.gamepad.vibration)
+		vibration_button.text = vibration_label())
+	vibration_button.text = vibration_label()
+	vibration_button.custom_minimum_size.y = 34
+	vibration_button.visible = game.gamepad.active
+	left.add_child(vibration_button)
 	var restart := UiStyle.button("Começar de novo", confirm_restart)
 	restart.custom_minimum_size.y = 34
 	left.add_child(restart)
@@ -411,7 +444,15 @@ func _build_pause() -> void:
 	grid.add_theme_constant_override("v_separation", 7)
 	right.add_child(grid)
 	controls_box = grid
-	for entry in HELP_ROWS:
+	_fill_help()
+
+## The list of controls, for the device in use.
+func _fill_help() -> void:
+	var grid: GridContainer = controls_box
+	for child in grid.get_children():
+		grid.remove_child(child)
+		child.queue_free()
+	for entry in (PAD_ROWS if game.gamepad.active else HELP_ROWS):
 		var keys := HBoxContainer.new()
 		keys.add_theme_constant_override("separation", 3)
 		keys.custom_minimum_size.x = 170
@@ -419,6 +460,10 @@ func _build_pause() -> void:
 		if entry[0][0] == "@habilidades":
 			# The player's own keys, filled by refresh_technique_keys.
 			technique_help_keys = keys
+			_fill_technique_help()
+		elif game.gamepad.active:
+			for id in entry[0]:
+				keys.add_child(UiPadGlyph.new(game.gamepad, id, 24))
 		else:
 			for key in entry[0]:
 				keys.add_child(UiStyle.keycap(key, 12))
@@ -634,14 +679,12 @@ func _update_prompt() -> void:
 		if raw == "":
 			prompt_box.hide()
 		else:
-			var key: String = "E"
 			var text: String = raw
 			if raw.begins_with("E "):
 				text = raw.substr(1).strip_edges()
-			prompt_key.text = key
 			prompt_text.text = text
 			prompt_box.show()
-	paused_badge.visible = inventory.is_open and not game.ended
+	paused_badge.visible = inventory.is_open and not game.ended and not game.gamepad.active
 
 func _update_toast() -> void:
 	var active: bool = game.message_time > 0 and game.message_text != "" and not game.ended
@@ -737,6 +780,75 @@ func open_inventory(container: Dictionary = {}) -> void:
 	hide_panels()
 	inventory.open(container)
 	get_tree().paused = true
+	update_hud()
+
+func vibration_label() -> String:
+	return "Vibração: %s" % ("ligada" if game.gamepad.vibration else "desligada")
+
+# --- gamepad ----------------------------------------------------------------------
+
+## The window the pad walks through, the one on top (null: playing).
+func pad_scope() -> Control:
+	if title_screen != null and is_instance_valid(title_screen) and not title_screen.is_queued_for_deletion():
+		return title_screen
+	if modal.visible:
+		for w in [creation_panel, map_panel, pause_panel, ending_panel, shop_window, relic_window, choice_panel]:
+			if w != null and w.visible:
+				return w
+	if inventory != null and inventory.is_open:
+		return inventory
+	return side_window()
+
+## Habilidades, proficiências or saúde, which do not pause the game by themselves.
+func side_window() -> UiWindow:
+	for w in [tech_window, prof_window, health_panel]:
+		if w != null and w.visible:
+			return w
+	return null
+
+func close_windows() -> void:
+	for w in [tech_window, prof_window, health_panel]:
+		w.hide()
+	if any_panel():
+		close_all()
+	update_hud()
+
+## The windows LB and RB go through, and which one is open (-1: another one).
+func _tabs() -> Array:
+	return [inventory, tech_window, prof_window, health_panel, map_panel]
+
+func tab() -> int:
+	return _tabs().find(pad_scope())
+
+func next_tab(step: int) -> void:
+	var to: int = posmod(tab() + step, _tabs().size())
+	close_windows()
+	match to:
+		0: open_inventory(game.nearest_container())
+		1: toggle_techniques()
+		2: toggle_proficiencies()
+		3: toggle_health()
+		4: toggle_map()
+
+func _fill_prompt_key() -> void:
+	for child in prompt_key.get_children():
+		prompt_key.remove_child(child)
+		child.queue_free()
+	prompt_key.add_child(UiPadGlyph.new(game.gamepad, "x", 28) if game.gamepad.active else UiStyle.keycap("E", 13))
+
+## Every place that names a key.
+func on_device_changed() -> void:
+	var on: bool = game.gamepad.active
+	QuickBar.numbered = not on
+	if game.message_text == game.start_tip(not on):
+		game.message_text = game.start_tip(on)
+	_fill_prompt_key()
+	_fill_help()
+	refresh_technique_keys()
+	vibration_button.visible = on
+	map_hint.visible = not on
+	for line in inventory.mouse_hints + [shop_window.mouse_hint]:
+		line.visible = not on
 	update_hud()
 
 func camera_label() -> String:
@@ -841,7 +953,7 @@ func on_level_up(branch: String, level: int) -> void:
 	for form_id in Techniques.FORMS:
 		var req: Dictionary = Techniques.FORMS[form_id].get("requer", {})
 		if int(req.get(branch, -1)) == level:
-			level_banner.push("Nova habilidade: %s" % Techniques.form_name(form_id), "Aperte T para montar. " + str(Techniques.FORMS[form_id].get("texto", "")))
+			level_banner.push("Nova habilidade: %s" % Techniques.form_name(form_id), ("Monte na mochila, em Habilidades. " if game.gamepad.active else "Aperte T para montar. ") + str(Techniques.FORMS[form_id].get("texto", "")))
 	for id in Techniques.OBJECTS:
 		if Techniques.object_branch(id) == branch and level in Techniques.OBJECTS[id].get("copias", []).map(func(v): return int(v)):
 			var n: int = Techniques.copies(game.sheet, id)
@@ -904,7 +1016,7 @@ func confirm_restart() -> void:
 		return
 	pause_confirm = true
 	pause_title.text = "Apagar tudo?"
-	pause_note.text = "Apaga o save, o mapa e este labirinto. Clique de novo em Começar de novo para confirmar."
+	pause_note.text = "Apaga o save, o mapa e este labirinto. Escolha Começar de novo outra vez para confirmar."
 	controls_box.modulate.a = 0.35
 
 ## Presses quick bar slot `index` (key or click): equips, wears, eats, treats.
@@ -919,13 +1031,18 @@ func press_quick(index: int) -> void:
 func refresh_technique_keys() -> void:
 	if hotbar:
 		hotbar.refresh_techniques()
-	if technique_help_keys:
-		for child in technique_help_keys.get_children():
-			child.queue_free()
-		for i in game.technique_keys.size():
-			technique_help_keys.add_child(UiStyle.keycap(game.technique_key_name(i), 12))
+	_fill_technique_help()
 	if tech_window and tech_window.visible:
 		tech_window.refresh(true)
+
+func _fill_technique_help() -> void:
+	if technique_help_keys == null:
+		return
+	for child in technique_help_keys.get_children():
+		technique_help_keys.remove_child(child)
+		child.queue_free()
+	for i in game.technique_keys.size():
+		technique_help_keys.add_child(UiPadGlyph.new(game.gamepad, Gamepad.TECHNIQUES[i], 24) if game.gamepad.active else UiStyle.keycap(game.technique_key_name(i), 12))
 
 func quick_use(id: String) -> void:
 	if game.ended or (any_panel() and not inventory.is_open):
@@ -1008,5 +1125,5 @@ class HandsCard extends PanelContainer:
 	var item_id: String = ""
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		if item_id == "":
-			return UiStyle.tip("Mãos vazias", "Aperte I e equipe uma arma.")
+			return UiStyle.tip("Mãos vazias", "Equipe uma arma na mochila.")
 		return UiItemTooltip.build(item_id, 1, true)

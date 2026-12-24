@@ -9,13 +9,16 @@ func _ready() -> void:
 	add_child(ring)
 	visible = false
 
+func _under_cursor(game: DungeonGame) -> Variant:
+	var mouse = get_viewport().get_mouse_position()
+	return Plane(Vector3.UP, 0.65).intersects_ray(game.camera.project_ray_origin(mouse), game.camera.project_ray_normal(mouse))
+
 func refresh(game: DungeonGame) -> void:
 	# Third person aims with the crosshair in the middle of the screen instead.
 	visible = game.player.aiming and not game.ui.any_panel() and not game.ended and not game.third_person()
 	if not visible:
 		return
-	var mouse = get_viewport().get_mouse_position()
-	var point = Plane(Vector3.UP, 0.65).intersects_ray(game.camera.project_ray_origin(mouse), game.camera.project_ray_normal(mouse))
+	var point = game.gamepad.aim_point() if game.gamepad.active else _under_cursor(game)
 	if point == null:
 		hide()
 		return

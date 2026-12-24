@@ -14,6 +14,7 @@ var buy_more_button: Button
 var sell_button: Button
 var sell_all_button: Button
 var _last: String = ""
+var mouse_hint: Label
 
 func _init(owner_game: DungeonGame) -> void:
 	super._init("Mercador", 900, 560)
@@ -24,7 +25,8 @@ func _init(owner_game: DungeonGame) -> void:
 	coins_label = UiStyle.label("", 15, UiStyle.ACCENT, "semibold")
 	coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(coins_label)
-	top.add_child(UiStyle.label("Duplo clique compra ou vende um. Arraste para levar tudo.", 12, UiStyle.DIM))
+	mouse_hint = UiStyle.label("Duplo clique compra ou vende um. Arraste para levar tudo.", 12, UiStyle.DIM)
+	top.add_child(mouse_hint)
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 14)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
