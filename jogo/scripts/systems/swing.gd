@@ -177,7 +177,13 @@ func _window(share: float) -> Vector2:
 		return Vector2(maxf(0.0, share - BEFORE), minf(1.0, share + AFTER * 0.5))
 	var wide: float = absf(_turn_goal) / TAU * TURNING
 	if wide > 0.0:
-		return Vector2(maxf(0.0, share - BEFORE - wide), minf(1.0, share + AFTER + wide))
+		# The turn starts with the blade already out in front, never from the
+		# wind-up behind the back; what that costs it gets at the end.
+		var early: float = maxf(0.0, share - BEFORE - wide)
+		var start: float = share
+		while start > early and _tip(start - 0.01).z > 0.0:
+			start -= 0.01
+		return Vector2(start, clampf(share + AFTER + wide + (start - early) * 0.5, start + 0.1, 1.0))
 	var key: String = "%d|%s|%s" % [_track.get_instance_id(), item, _aligned]
 	if _windows.has(key):
 		return _windows[key]
