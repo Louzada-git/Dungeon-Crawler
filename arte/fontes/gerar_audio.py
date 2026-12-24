@@ -104,6 +104,17 @@ grava("estouro", sala(desliza(t, 130, 28, .12) * env(t, .002, .32) * 1.2 + filtr
 t = tempo(1.7); g = r("rugido"); f = 62 + 26 * np.exp(-((t - .35) / .3) ** 2) - 10 * t; fase = T * np.cumsum(f * (1 + .04 * filtra(ruido(g, len(t)), 0, 30) * 8)) / F
 voz = sum(np.sin(fase * k) / k for k in range(1, 14))
 grava("rugido", sala(filtra(np.tanh(voz * 1.8) + .5 * filtra(ruido(g, len(t)), 100, 900), 50, 950) * np.minimum(1, t / .12) * np.exp(-np.maximum(0, t - .7) / .32), .09, 4, .4), .9)
+# Golpes: o ar cortado por arma leve e pesada, o aparo perfeito, a carne e o peso.
+t = tempo(0.17); g = r("corte_leve"); v = np.sin(np.pi * (t / t[-1]) ** .7) ** 2
+grava("corte_leve", filtra(ruido(g, len(t)), 1300, 5200) * v ** 2 + filtra(ruido(g, len(t)), 3000, 8000) * v ** 5 * .35, .42)
+t = tempo(0.42); g = r("corte_pesado"); v = np.sin(np.pi * (t / t[-1]) ** .8) ** 2
+grava("corte_pesado", filtra(ruido(g, len(t)), 140, 1100) * v ** 2 + filtra(ruido(g, len(t)), 700, 2400) * v ** 5 * .5 + desliza(t, 95, 60, .2) * v ** 3 * .12, .6)
+t = tempo(0.8); g = r("aparo")
+grava("aparo", sala(metal(t, 1180, [1, 1.51, 2.37, 3.42, 4.6], .22) + metal(t, 592, [1, 2.76], .10) * .6 + filtra(ruido(g, len(t)), 2200, 8500) * env(t, .0008, .014) * 1.6, .05, 4, .32), .8)
+t = tempo(0.24); g = r("carne")
+grava("carne", filtra(ruido(g, len(t)), 180, 1900) * env(t, .002, .03) + filtra(ruido(g, len(t)), 900, 3200) * env(np.maximum(0, t - .025), .004, .03) * (t > .025) * .5, .6)
+t = tempo(0.34); g = r("baque")
+grava("baque", desliza(t, 120, 38, .05) * env(t, .001, .11) + filtra(ruido(g, len(t)), 40, 420) * env(t, .001, .05) * .8, .85)
 t = tempo(0.45); g = r("chiado")
 grava("chiado", filtra(ruido(g, len(t)), 1600, 6000) * np.sin(np.pi * t / t[-1]) * (1 + .6 * np.sin(T * 31 * t)), .45)
 t = tempo(0.8); g = r("ossos"); x = np.zeros(len(t))
