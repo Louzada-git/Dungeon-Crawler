@@ -1,0 +1,593 @@
+{
+ "versao": 1,
+ "_sobre": "As regiões da descida, de cima para baixo. 'andares' = [primeiro, último]. 'paredes' e 'pisos' = [peça, peso]; as peças ficam em assets/regioes/<id>/. 'moveis' = peças por tipo de sala. 'monstros' = peso por andar da região (1, 2, 3). 'guardas' = quem segura a descida em cada andar. 'liquido' = agua (atrasa), ossos (atrasa) ou lava (queima e não dá para atravessar). Depois do último andar vem o 'sem fundo', que repete as regiões.",
+ "ultimo_andar": 9,
+ "salas": [
+  9,
+  11,
+  13,
+  12,
+  14,
+  16,
+  14,
+  16,
+  18
+ ],
+ "sem_fundo": [
+  24,
+  40,
+  60,
+  100,
+  200,
+  400
+ ],
+ "regioes": [
+  {
+   "id": "cisternas",
+   "nome": "As Cisternas",
+   "frase": "A água parou de correr. Alguém fechou as comportas por dentro.",
+   "andares": [
+    1,
+    3
+   ],
+   "fundo": "0a1314",
+   "neblina": "16282a",
+   "densidade": 0.05,
+   "ambiente": [
+    "8aa6a6",
+    0.36
+   ],
+   "sol": [
+    "a9c9cc",
+    0.34
+   ],
+   "tocha": [
+    "ffc07a",
+    1.9
+   ],
+   "lampiao": "ffd9a0",
+   "paredes": [
+    [
+     "parede_a",
+     7
+    ],
+    [
+     "parede_b",
+     2
+    ],
+    [
+     "parede_c",
+     1
+    ],
+    [
+     "parede_d",
+     1
+    ]
+   ],
+   "pisos": [
+    [
+     "piso_a",
+     5
+    ],
+    [
+     "piso_b",
+     4
+    ],
+    [
+     "piso_c",
+     3
+    ]
+   ],
+   "liquido": "agua",
+   "liquido_chance": 0.5,
+   "armadilhas": [
+    "espinhos"
+   ],
+   "moveis": {
+    "abrigo": [
+     "catre",
+     "catre",
+     "mesa",
+     "banco",
+     "caixote",
+     "barril",
+     "saco"
+    ],
+    "entrada": [
+     "barril",
+     "caixote",
+     "canos"
+    ],
+    "suprimentos": [
+     "mesa",
+     "caixote",
+     "caixote",
+     "barril",
+     "barril",
+     "saco"
+    ],
+    "tesouro": [
+     "vaso",
+     "vaso",
+     "estatua"
+    ],
+    "covil": [
+     "cogumelos",
+     "canos",
+     "saco",
+     "barril"
+    ],
+    "combate": [
+     "barril",
+     "caixote",
+     "vaso",
+     "canos",
+     "cogumelos",
+     "carroca",
+     "estatua",
+     "escombros"
+    ],
+    "chefe": []
+   },
+   "luz": "cogumelos",
+   "monstros": [
+    {
+     "corrompido": 6,
+     "sanguessuga": 4,
+     "espreitador": 2
+    },
+    {
+     "corrompido": 5,
+     "sanguessuga": 3,
+     "espreitador": 3,
+     "brutamontes": 2
+    },
+    {
+     "corrompido": 4,
+     "sanguessuga": 3,
+     "espreitador": 4,
+     "brutamontes": 3
+    }
+   ],
+   "elite": "guardiao",
+   "guardas": [
+    "carcereiro_mor",
+    "carcereiro_mor",
+    "chefe"
+   ],
+   "complementos": [
+    [
+     "alagado",
+     "alagada"
+    ],
+    [
+     "dos canos",
+     "dos canos"
+    ],
+    [
+     "da comporta",
+     "da comporta"
+    ],
+    [
+     "do limo",
+     "do limo"
+    ],
+    [
+     "afundado",
+     "afundada"
+    ],
+    [
+     "do aqueduto",
+     "do aqueduto"
+    ],
+    [
+     "entupido",
+     "entupida"
+    ],
+    [
+     "da bomba",
+     "da bomba"
+    ]
+   ],
+   "nomes_chefe": [
+    "Casa das comportas",
+    "Sala do capataz"
+   ],
+   "nomes_combate": [
+    [
+     "Cisterna",
+     "f"
+    ],
+    [
+     "Tanque",
+     "m"
+    ],
+    [
+     "Canal",
+     "m"
+    ],
+    [
+     "Poço",
+     "m"
+    ]
+   ]
+  },
+  {
+   "id": "ossario",
+   "nome": "O Ossário",
+   "frase": "Os mortos da obra foram usados como tijolo. Alguns não aceitaram.",
+   "andares": [
+    4,
+    6
+   ],
+   "fundo": "120d09",
+   "neblina": "2c2117",
+   "densidade": 0.055,
+   "ambiente": [
+    "b8a78e",
+    0.34
+   ],
+   "sol": [
+    "e8d8ba",
+    0.32
+   ],
+   "tocha": [
+    "ffb56e",
+    1.8
+   ],
+   "lampiao": "ffd9a0",
+   "paredes": [
+    [
+     "parede_a",
+     5
+    ],
+    [
+     "parede_b",
+     3
+    ],
+    [
+     "parede_c",
+     2
+    ],
+    [
+     "parede_d",
+     1
+    ]
+   ],
+   "pisos": [
+    [
+     "piso_a",
+     6
+    ],
+    [
+     "piso_b",
+     5
+    ],
+    [
+     "piso_c",
+     1
+    ]
+   ],
+   "liquido": "ossos",
+   "liquido_chance": 0.45,
+   "armadilhas": [
+    "espinhos"
+   ],
+   "moveis": {
+    "abrigo": [
+     "catre",
+     "mesa"
+    ],
+    "entrada": [
+     "caixao",
+     "urna",
+     "velas"
+    ],
+    "suprimentos": [
+     "urna",
+     "urna",
+     "caixote",
+     "barril",
+     "mesa"
+    ],
+    "tesouro": [
+     "sarcofago",
+     "velas",
+     "velas"
+    ],
+    "covil": [
+     "pilha_ossos",
+     "sarcofago",
+     "velas"
+    ],
+    "combate": [
+     "urna",
+     "urna",
+     "pilha_ossos",
+     "sarcofago",
+     "caixao",
+     "velas",
+     "estatua",
+     "escombros"
+    ],
+    "chefe": [
+     "velas",
+     "velas",
+     "velas",
+     "velas"
+    ]
+   },
+   "luz": "velas",
+   "monstros": [
+    {
+     "ossada": 6,
+     "arqueiro": 3,
+     "espreitador": 2
+    },
+    {
+     "ossada": 5,
+     "arqueiro": 3,
+     "cavaleiro": 2,
+     "carpideira": 2
+    },
+    {
+     "ossada": 4,
+     "arqueiro": 3,
+     "cavaleiro": 3,
+     "carpideira": 3
+    }
+   ],
+   "elite": "cavaleiro",
+   "guardas": [
+    "abade",
+    "abade",
+    "prioresa"
+   ],
+   "complementos": [
+    [
+     "dos ossos",
+     "dos ossos"
+    ],
+    [
+     "caiado",
+     "caiada"
+    ],
+    [
+     "da vigília",
+     "da vigília"
+    ],
+    [
+     "das velas",
+     "das velas"
+    ],
+    [
+     "dos sem nome",
+     "dos sem nome"
+    ],
+    [
+     "selado",
+     "selada"
+    ],
+    [
+     "do pranto",
+     "do pranto"
+    ],
+    [
+     "da terceira cova",
+     "da terceira cova"
+    ]
+   ],
+   "nomes_chefe": [
+    "Capela dos fêmures",
+    "Coro da Prioresa"
+   ],
+   "nomes_combate": [
+    [
+     "Cripta",
+     "f"
+    ],
+    [
+     "Nave",
+     "f"
+    ],
+    [
+     "Catacumba",
+     "f"
+    ],
+    [
+     "Jazigo",
+     "m"
+    ]
+   ]
+  },
+  {
+   "id": "fornalhas",
+   "nome": "As Fornalhas",
+   "frase": "Era isto que a água segurava.",
+   "andares": [
+    7,
+    9
+   ],
+   "fundo": "120706",
+   "neblina": "34130a",
+   "densidade": 0.055,
+   "ambiente": [
+    "a57f70",
+    0.46
+   ],
+   "sol": [
+    "ffc29c",
+    0.45
+   ],
+   "tocha": [
+    "ff9a58",
+    1.8
+   ],
+   "lampiao": "ffcf90",
+   "paredes": [
+    [
+     "parede_a",
+     5
+    ],
+    [
+     "parede_b",
+     3
+    ],
+    [
+     "parede_c",
+     1
+    ],
+    [
+     "parede_d",
+     2
+    ]
+   ],
+   "pisos": [
+    [
+     "piso_a",
+     6
+    ],
+    [
+     "piso_b",
+     5
+    ],
+    [
+     "piso_c",
+     3
+    ]
+   ],
+   "liquido": "lava",
+   "liquido_chance": 0.6,
+   "armadilhas": [
+    "espinhos",
+    "fogo",
+    "fogo"
+   ],
+   "moveis": {
+    "abrigo": [
+     "catre",
+     "mesa"
+    ],
+    "entrada": [
+     "lingotes",
+     "carrinho",
+     "braseiro"
+    ],
+    "suprimentos": [
+     "caixote",
+     "barril",
+     "barril",
+     "lingotes",
+     "carrinho"
+    ],
+    "tesouro": [
+     "lingotes",
+     "lingotes",
+     "braseiro"
+    ],
+    "covil": [
+     "caldeira",
+     "bigorna",
+     "braseiro"
+    ],
+    "combate": [
+     "carrinho",
+     "bigorna",
+     "caldeira",
+     "engrenagem",
+     "lingotes",
+     "braseiro",
+     "barril",
+     "caixote",
+     "escombros"
+    ],
+    "chefe": [
+     "braseiro",
+     "braseiro"
+    ]
+   },
+   "luz": "braseiro",
+   "monstros": [
+    {
+     "fuligem": 6,
+     "brasa": 4,
+     "cavaleiro": 1
+    },
+    {
+     "fuligem": 5,
+     "brasa": 4,
+     "fundido": 2,
+     "ferreiro": 1
+    },
+    {
+     "fuligem": 4,
+     "brasa": 4,
+     "fundido": 3,
+     "ferreiro": 2
+    }
+   ],
+   "elite": "ferreiro",
+   "guardas": [
+    "fundidor",
+    "fundidor",
+    "forneiro"
+   ],
+   "complementos": [
+    [
+     "da escória",
+     "da escória"
+    ],
+    [
+     "dos foles",
+     "dos foles"
+    ],
+    [
+     "em brasa",
+     "em brasa"
+    ],
+    [
+     "do ferro",
+     "do ferro"
+    ],
+    [
+     "rachado",
+     "rachada"
+    ],
+    [
+     "da corrente",
+     "da corrente"
+    ],
+    [
+     "das cinzas",
+     "das cinzas"
+    ],
+    [
+     "sem ar",
+     "sem ar"
+    ]
+   ],
+   "nomes_chefe": [
+    "Boca do forno",
+    "Coração da Fornalha"
+   ],
+   "nomes_combate": [
+    [
+     "Forja",
+     "f"
+    ],
+    [
+     "Fundição",
+     "f"
+    ],
+    [
+     "Oficina",
+     "f"
+    ],
+    [
+     "Pátio de carga",
+     "m"
+    ]
+   ]
+  }
+ ]
+}
