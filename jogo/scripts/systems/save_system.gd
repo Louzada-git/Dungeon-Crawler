@@ -24,7 +24,7 @@ static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 	var data := {"sheet": game.sheet.snapshot(), "version": VERSION, "mode": "labirinto" if game.generated else "fixo", "seed": game.labyrinth_seed, "floor": game.current_floor, "deepest": game.deepest, "floors": _pack_floors(game), "knowledge": pack_knowledge(game.knowledge), "world": game.layout.world.get("id", ""), "inventory": game.inventory.snapshot(), "tecnicas": game.techniques.snapshot(), "barra_rapida": game.quick_bar.snapshot(), "municao": game.chosen_ammo, "loja": game.shop_stock, "relics": game.relics.snapshot(), "blood": game.blood_paid, "marks": game.marks, "player": {"pos": [p.position.x, p.position.z], "health": p.health, "stamina": p.stamina, "food": p.food, "bleeding": p.bleeding}, "containers": loot_data, "enemies": enemy_data, "explored": explored, "kills": game.kills, "hits": game.hits_received, "won": game.won}
 	var file := FileAccess.open(game.save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
-		game.message("Não foi possível salvar a expedição.")
+		game.message("Não deu para salvar.")
 		return false
 	file.store_string(JSON.stringify(data))
 	file.close()
@@ -32,10 +32,10 @@ static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 	if FileAccess.file_exists(game.save_path):
 		DirAccess.rename_absolute(game.save_path, backup(game.save_path))
 	if DirAccess.rename_absolute(game.save_path + ".tmp", game.save_path) != OK:
-		game.message("Falha ao concluir o salvamento.")
+		game.message("Não deu para salvar.")
 		return false
 	if notify_user:
-		game.message("Expedição salva.")
+		game.message("Jogo salvo.")
 	return true
 
 static func backup(path: String) -> String:
@@ -127,7 +127,7 @@ static func read(game: DungeonGame) -> bool:
 	game.last_discover = Vector2i(-99, -99)
 	game.camera_rig.position = p.position
 	game.refresh_reliquary()
-	game.message("Expedição retomada. I abre a mochila; M abre o mapa.", 6)
+	game.message("Jogo carregado.", 6)
 	return true
 
 static func restore_enemy(enemy, data: Dictionary) -> void:
