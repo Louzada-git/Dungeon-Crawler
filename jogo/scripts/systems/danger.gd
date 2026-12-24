@@ -1,7 +1,8 @@
 extends Node3D
 class_name Danger
 ## A circle on the ground that warns and then strikes: boss blows from above,
-## the burst of a dying Fuligem. `linger` leaves fire on the spot.
+## the burst of a dying Fuligem. `linger` leaves fire on the spot. The circle is
+## honest: whoever has the feet outside it when it closes is not hurt.
 
 var game: DungeonGame
 var radius: float = 1.5
@@ -64,11 +65,11 @@ static func burst(owner_game: DungeonGame, pos: Vector3, size: float, amount: fl
 	away.y = 0
 	if away.length() < 14.0:
 		owner_game.camera_impact(0.12)
-	if to_player and away.length() < size + 0.25 and not owner_game.is_safe():
+	if to_player and away.length() < size and not owner_game.is_safe() and owner_game.clear_line(pos, player.global_position):
 		player.receive_damage(amount, away.normalized(), false)
 	if monsters:
 		for enemy in owner_game.enemies.duplicate():
-			if is_instance_valid(enemy) and enemy.alive and enemy.global_position.distance_to(pos) < size + 0.3:
+			if is_instance_valid(enemy) and enemy.alive and enemy.global_position.distance_to(pos) < size + float(enemy.stats.get("radius", 0.4)) * 0.5 and owner_game.clear_line(pos, enemy.global_position):
 				enemy.receive_damage(amount, enemy.global_position - pos, {"stagger": 0.5, "knockback": 5.0, "crush": true, "eco": true})
 
 
@@ -91,7 +92,7 @@ class Fire extends Node3D:
 		add_to_group("perigos")
 		for i in 5:
 			var a: float = TAU * i / 5.0
-			Vfx.flame(self, Vector3(sin(a), 0, cos(a)) * radius * (0.6 if i % 2 == 0 else 0.25), 1.4)
+			Vfx.flame(self, Vector3(sin(a), 0, cos(a)) * radius * (0.75 if i % 2 == 0 else 0.3), 1.4)
 		var light := OmniLight3D.new()
 		light.light_color = Color("ff7a2e")
 		light.light_energy = 1.1
@@ -104,5 +105,5 @@ class Fire extends Node3D:
 		if life <= 0.0:
 			queue_free()
 			return
-		if game.player.global_position.distance_to(global_position) < radius + 0.2:
+		if game.player.global_position.distance_to(global_position) < radius:
 			game.player.catch_fire(1.2)
