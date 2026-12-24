@@ -9,7 +9,7 @@ class_name Vfx
 
 const SHADER := """
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, BLEND;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, BLEND, fog_disabled;
 uniform sampler2D sheet : source_color, filter_nearest;
 uniform vec2 grid = vec2(1.0);
 uniform float frames = 1.0;
@@ -52,7 +52,7 @@ void fragment() {
 const ADDED := "ALBEDO = c.rgb * ALPHA; ALPHA *= 0.12;"
 const TRAIL_SHADER := """
 shader_type spatial;
-render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_premul_alpha;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_premul_alpha, fog_disabled;
 void fragment() {
 	ALBEDO = COLOR.rgb * COLOR.a;
 	ALPHA = COLOR.a * 0.35;
