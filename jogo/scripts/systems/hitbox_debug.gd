@@ -53,8 +53,7 @@ func _process(_delta: float) -> void:
 func gather() -> Array:
 	var out: Array = []
 	var player = game.player
-	for c in Hitbox.player_body(player):
-		out.append([c, BODY])
+	out.append([Hitbox.player_body(player), BODY])
 	_weapon(out, player.swing, player)
 	for enemy in game.enemies:
 		if not enemy.alive or enemy.global_position.distance_to(player.global_position) > NEAR:
@@ -71,7 +70,12 @@ func gather() -> Array:
 	return out
 
 func _weapon(out: Array, swing, attacker) -> void:
-	if not swing is Swing or swing.over():
+	if swing == null or swing.over():
+		return
+	if not swing is Swing:
+		# Blows made with the body itself keep their last capsules.
+		for c in (swing.get("_last") if swing.get("_last") is Array else []):
+			out.append([c, CUTTING if swing.active() else RESTING])
 		return
 	for c in swing.capsules_at(clampf(swing.elapsed, 0.0, swing.duration), attacker.global_position):
 		out.append([c, SHAFT if c[3] else (CUTTING if swing.active() else RESTING)])

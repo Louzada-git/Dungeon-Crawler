@@ -111,12 +111,14 @@ static func enemy_body(enemy) -> Array:
 		out.append([at + turned * Vector3(c[0], c[1], c[2]) * size, at + turned * Vector3(c[3], c[4], c[5]) * size, float(c[6]) * size])
 	return out
 
+## The adventurer is one capsule.
 static func player_body(player) -> Array:
 	var at: Vector3 = player.global_position
-	return [[at + Vector3(0, PLAYER_RADIUS, 0), at + Vector3(0, PLAYER_HEIGHT - PLAYER_RADIUS, 0), PLAYER_RADIUS]]
+	return [at + Vector3(0, PLAYER_RADIUS, 0), at + Vector3(0, PLAYER_HEIGHT - PLAYER_RADIUS, 0), PLAYER_RADIUS]
 
+## The capsules of whoever it is.
 static func body_of(target) -> Array:
-	return player_body(target) if target is DungeonPlayer else enemy_body(target)
+	return [player_body(target)] if target is DungeonPlayer else enemy_body(target)
 
 ## Farthest a body goes from its centre on the ground: whoever is beyond this
 ## plus the weapon's reach is dropped before any capsule is measured.
