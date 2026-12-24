@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "_sobre": "Nomes de sala por tipo. Cada nome base traz o gênero (m/f) e cada complemento tem forma masculina e feminina. Texto em português; vira chave de tradução quando o idioma for decidido.",
+ "_sobre": "Nomes de sala por tipo, com gênero (m/f). O complemento vem da região (regioes.json).",
  "nomes": {
   "abrigo": [
    [
@@ -40,10 +40,6 @@
     "m"
    ],
    [
-    "Cisterna",
-    "f"
-   ],
-   [
     "Câmara",
     "f"
    ],
@@ -54,18 +50,6 @@
    [
     "Saleta",
     "f"
-   ],
-   [
-    "Tanque",
-    "m"
-   ],
-   [
-    "Canal",
-    "m"
-   ],
-   [
-    "Poço",
-    "m"
    ]
   ],
   "suprimentos": [
@@ -118,73 +102,37 @@
     "f"
    ]
   ],
-  "chefe": [
+  "emboscada": [
    [
-    "Sala do capataz",
+    "Arena",
     "f"
    ],
    [
-    "Casa das comportas",
+    "Jaula",
     "f"
+   ],
+   [
+    "Poço",
+    "m"
+   ],
+   [
+    "Salão",
+    "m"
+   ]
+  ],
+  "santuario": [
+   [
+    "Capela",
+    "f"
+   ],
+   [
+    "Oratório",
+    "m"
+   ],
+   [
+    "Santuário",
+    "m"
    ]
   ]
- },
- "complementos": [
-  [
-   "alagado",
-   "alagada"
-  ],
-  [
-   "seco",
-   "seca"
-  ],
-  [
-   "velho",
-   "velha"
-  ],
-  [
-   "desabado",
-   "desabada"
-  ],
-  [
-   "do lado norte",
-   "do lado norte"
-  ],
-  [
-   "do lado sul",
-   "do lado sul"
-  ],
-  [
-   "dos canos",
-   "dos canos"
-  ],
-  [
-   "das grades",
-   "das grades"
-  ],
-  [
-   "da bomba",
-   "da bomba"
-  ],
-  [
-   "escuro",
-   "escura"
-  ],
-  [
-   "entupido",
-   "entupida"
-  ],
-  [
-   "do aqueduto",
-   "do aqueduto"
-  ],
-  [
-   "de baixo",
-   "de baixo"
-  ],
-  [
-   "de cima",
-   "de cima"
-  ]
- ]
+ }
 }
