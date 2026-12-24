@@ -173,6 +173,10 @@ Cada par de pacotes soma uns 145 MB e fica para sempre no histórico do git, que
 
 Quando o jogador perceber a mudança, conte no topo de `outputs/LEIA-ME.md`.
 
+### Página de download
+
+O jogo fica numa página do itch.io com senha. `./publicar.sh`, no computador do dono, baixa o que há de novo, gera os executáveis e troca os da página; o link e a senha não mudam. Na primeira vez, `./publicar.sh usuario/fundo`. O nome da página fica guardado em `.itch`, fora do git. Ainda não foi usado com o itch.io de verdade, só com um envio simulado.
+
 ## O que ainda não foi conferido
 
 - O controle só foi testado com botões simulados. Ninguém jogou com um de verdade: confira a vibração, a velocidade da câmera e se a marca é reconhecida.

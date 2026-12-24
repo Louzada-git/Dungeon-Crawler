@@ -7,7 +7,11 @@ work/
 outputs/linux/*.x86_64
 outputs/windows/*.exe
 outputs/windows/*.pck
+outputs/windows/*.txt
 outputs/*.zip
 # Blender backups and Python caches
 *.blend1
 __pycache__/
+
+# Página do itch.io usada pelo publicar.sh
+.itch
