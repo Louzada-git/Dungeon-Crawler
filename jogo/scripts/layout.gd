@@ -99,8 +99,24 @@ func room_name(pos: Vector3) -> String:
 	return room["name"] if not room.is_empty() else str(TranslationServer.translate("SALA_PASSAGEM"))
 
 func route(from: Vector3, to: Vector3) -> Array[Vector2i]:
-	var a = to_cell(from)
-	var b = to_cell(to)
+	var a: Vector2i = to_cell(from)
+	var b: Vector2i = to_cell(to)
 	if not floors.has(a) or not floors.has(b):
 		return []
+	# Squeezed against a piece of furniture, the body is on a closed cell: the way
+	# starts at the open one beside it (or nobody there would ever move again).
+	if pathfinder.is_point_solid(a):
+		var best: Vector2i = a
+		var far: float = INF
+		for x in range(-1, 2):
+			for y in range(-1, 2):
+				var c: Vector2i = a + Vector2i(x, y)
+				if floors.has(c) and not pathfinder.is_point_solid(c) and to_world(c).distance_to(from) < far:
+					far = to_world(c).distance_to(from)
+					best = c
+		if best == a:
+			return []
+		var way: Array[Vector2i] = [a]
+		way.append_array(pathfinder.get_id_path(best, b))
+		return way
 	return pathfinder.get_id_path(a, b)
