@@ -176,9 +176,6 @@ func _ready() -> void:
 		weapon_mount = mount(skel,"hand-right")
 		left_mount = mount(skel,"hand-left")
 		armor_mount = mount(skel,"spine")
-	var marker = Visuals.ring(0.43,Color("cbb88a"),0.025)
-	marker.position.y = 0.04
-	add_child(marker)
 	var listener = AudioListener3D.new()
 	add_child(listener)
 	listener.make_current()
@@ -457,10 +454,6 @@ func recovered() -> float:
 static func heaviness(weapon: Dictionary) -> float:
 	return clampf((float(weapon.get("peso",weapon.get("weight",0.0)))-LIGHT)/(HEAVY-LIGHT),0.0,1.0)
 
-## How much the picture holds when this blow lands (main.hit_stop).
-func hit_weight() -> float:
-	return lerpf(0.75,1.4,heaviness(attack_weapon))*(1.25 if finishing() else 1.0)
-
 func finishing() -> bool:
 	return combo_steps.size() > 1 and combo_step == combo_steps.size()-1
 
@@ -636,10 +629,10 @@ func _start_blow(weapon: Dictionary, index: int, late: float = 0.0, steering: bo
 	var cost: float = float(weapon.get("cost",10.0)) if index == 0 or not technique else 0.0
 	var ammo: String = game.ammo_for(weapon)
 	if ammo != "" and game.inventory.count(ammo) <= 0:
-		game.message("Sem %ss. Procure mais nos baús e nos corpos dos monstros." % str(Items.info(ammo).get("name",ammo)).to_lower())
+		game.message("Acabaram as %ss." % str(Items.info(ammo).get("name",ammo)).to_lower())
 		return false
 	if stamina < cost:
-		game.message("Sem fôlego. Recue para recuperar.")
+		game.message("Sem fôlego.")
 		return false
 	stamina -= cost
 	var chained: bool = index > 0
@@ -958,7 +951,7 @@ func use_technique(slot: int, aim: bool = true) -> bool:
 	var book: TechniqueBook = game.techniques
 	var form_id: String = book.at_slot(slot)
 	if form_id == "":
-		game.message("Espaço [%s] da barra vazio. T abre as habilidades." % game.technique_key_name(slot),2)
+		game.message("Nada na tecla %s. T monta as habilidades." % game.technique_key_name(slot),2)
 		return false
 	if health <= 0:
 		return false
@@ -1038,7 +1031,7 @@ func toggle_sneak() -> void:
 	if health <= 0:
 		return
 	sneaking = not sneaking
-	game.message("Furtivo: os monstros só te notam de mais perto, e menos ainda por trás." if sneaking else "De pé.", 2.5)
+	game.message("Agachado." if sneaking else "De pé.", 2.5)
 
 ## The guard is up while aiming (right button) with a melee weapon or bare hands.
 func can_block() -> bool:
@@ -1084,7 +1077,6 @@ func _parry(amount: float, from: Vector3, attacker) -> void:
 	Vfx.burst(game,"impacto",spark,0.9)
 	Vfx.flash_light(game,spark,Color(1.0,0.86,0.55),2.2,3.5)
 	game.camera_impact(0.07,way)
-	game.hit_stop(0.07)
 	game.message("Aparou!",0.9)
 	if attacker == null:
 		attacker = _who_struck(way)
@@ -1135,7 +1127,7 @@ func receive_damage(amount: float, from: Vector3 = Vector3.ZERO, blockable: bool
 				blocked = amount*reduction
 			else:
 				stamina = 0
-				game.message("Guarda quebrada: sem fôlego para segurar o golpe.",2)
+				game.message("Guarda quebrada!",2)
 	var rest: float = amount-blocked
 	var absorbed: float = rest*game.sheet.armor_protection(game.inventory.armor)
 	var taken: float = (rest-absorbed)*(1.0-game.relics.sum("defesa"))
@@ -1169,7 +1161,7 @@ func receive_damage(amount: float, from: Vector3 = Vector3.ZERO, blockable: bool
 	game.hits_received += 1
 	if game.hits_received%3==0:
 		bleeding = true
-		game.message("Ferimento aberto! Use uma bandagem no inventário.")
+		game.message("Você está sangrando. Use uma atadura.")
 	game.flash_damage()
 	if health <= 0:
 		die()
