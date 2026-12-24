@@ -1,5 +1,24 @@
 # Personagens PSX
 
+## Aventureiro: modelo e golpes novos (24/12/2026)
+
+O corpo do aventureiro não é mais o `Character_16`: é uma escultura própria no mesmo esqueleto do Mixamo. Andar, correr, guarda, esquiva, dano, morte, arco, besta e bloqueio continuam sendo os de `personagens.gd` (abaixo); os golpes corpo a corpo são novos. Tudo fica em `../forja/` e mexe direto em `jogo/assets/originais/aventureiro_psx.glb`:
+
+| Comando (dentro de `../forja/`) | O que faz |
+| --- | --- |
+| `python3 heroi.py` | Esculpe e pinta corpo (512), cabeça (256) e mãos (128), cerca de 7,7 mil triângulos, e troca a malha do glb sem tocar nas animações |
+| `python3 heroi_animacoes.py [nomes]` | Escreve os golpes no glb e o impacto de cada um em `jogo/data/animacoes.json`; `--ver` só fotografa em `/tmp/heroi` |
+| `python3 armaduras.py [ids]` | Esculpe as dez armaduras em cima do corpo, em `jogo/assets/itens/` |
+| `python3 boneco.py <animação> --arma=<id>` | Folha de poses com o caminho da ponta, sem abrir o Godot |
+
+- **Sequências.** O fim de um golpe é o começo do próximo: 1 da direita para a esquerda, 2 volta da esquerda para a direita, 3 de cima. O último da lista termina na guarda. Têm 3 passos: espada, montante, adaga, soco; 2 passos: machado, maça, katana, foice, lança, alabarda, florete, marreta. Os três socos são do punho direito, o que a hitbox segue.
+- **Giro, salto e investida** têm variantes por jeito de carregar: sem sufixo (uma mão), `_duas` e `_haste`.
+- **Duração.** Os golpes têm de 1 a 2 s no arquivo só para terem quadros bastantes; o jogo estica cada um para o preparo da arma.
+- **Pegada.** A mão direita é a mesma de `DungeonPlayer.MOUNTS`; nas armas de duas mãos a esquerda fica no cabo por cinemática inversa (e corre pelo cabo nas estocadas).
+- **Depois de mexer em golpe ou arma**, rode `tools/medir_alcance.gd` no jogo: o alcance mostrado é medido.
+- Refazer o personagem com `personagens.gd` devolve o modelo antigo: rode depois `heroi_animacoes.py` e `heroi.py`.
+- No jogo: `tests/animacoes_capture.gd -- --folha=golpe_espada:sword,idle:sword:placas --vista=frente` faz a folha de poses com arma e armadura.
+
 ## Desde 16/10/2026: `personagens.gd`
 
 Todos os personagens do jogo saem de `personagens.gd`: o aventureiro, o mercador e os cinco monstros. Eles usam modelos do pacote [Characters PSX](https://elbolilloduro.itch.io/characters-psx), de Elbolilloduro (CC0), todos no rig do Mixamo, e as mesmas animações:
