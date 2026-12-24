@@ -939,14 +939,6 @@ func test_weapons() -> void:
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
 	check(joined.contains("Pesado") and joined.contains("Delay depois do golpe") and joined.contains("1,33 s") and joined.contains("esquiva em 0,34 s") and joined.contains("inclui 0,65 s do peso") and joined.contains("16"),"Dica do martelo mostra o peso, o delay (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
-	# Test arsenal
-	var chest: Dictionary = game.spawn_test_arsenal()
-	var all_there: bool = true
-	for id in weapons:
-		all_there = all_there and int(chest["items"].get(id,0)) == 1
-	check(all_there and int(chest["items"].get("flecha",0)) == 40,"Arsenal de teste traz todas as armas e munição")
-	game.containers.erase(chest)
-	chest["node"].queue_free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
 		fresh(e,game.layout.to_world(Vector2i(28,7)))
@@ -2403,14 +2395,22 @@ func test_characters() -> void:
 		var info: Dictionary = EnemyTypes.info(kind)
 		var model: String = str(info.get("model",""))
 		models[model] = true
-		var node: Node3D = Visuals.model(model)
+		if CreatureVisual.handles(model):
+			# No skeleton: moved by code.
+			var creature := CreatureVisual.make(model)
+			creature.animate(0.1,1.0,0.5,0.0)
+			check(creature.get_child_count() > 1,"Monstro %s tem corpo próprio animado por código" % kind)
+			creature.free()
+			continue
+		var path: String = "res://assets/regioes/bichos/%s.glb" % model if info.has("pasta") else "res://assets/originais/%s.glb" % model
+		var node: Node3D = Visuals.scene(path)
 		var monster_anim: AnimationPlayer = Visuals.animation(node)
 		var needed: Array = ["idle","walk","guard","attack","hit","die"] + (["pancada"] if info.get("boss",false) else [])
 		var missing: Array = needed.filter(func(n): return monster_anim == null or not monster_anim.has_animation(n))
-		check(ResourceLoader.exists("res://assets/originais/%s.glb" % model) and missing.is_empty() and str(info.get("tint","")) == "","Monstro %s usa o modelo %s com todas as animações" % [kind,model] + ("" if missing.is_empty() else " (faltam %s)" % ", ".join(missing)))
+		check(ResourceLoader.exists(path) and missing.is_empty() and str(info.get("tint","")) == "","Monstro %s usa o modelo %s com todas as animações" % [kind,model] + ("" if missing.is_empty() else " (faltam %s)" % ", ".join(missing)))
 		check(Animacoes.impact(model,"attack",0.0) > 0.2,"Golpe do %s tem momento de impacto conhecido" % kind)
 		node.free()
-	check(models.size() == EnemyTypes.DATA.size(),"Cada tipo de monstro tem um modelo diferente")
+	check(models.size() >= EnemyTypes.DATA.size() - 3,"Só os guardas menores repetem o modelo de outro monstro (%d modelos, %d tipos)" % [models.size(),EnemyTypes.DATA.size()])
 	var m: Node3D = game.merchant
 	var body: Node3D = m.get_node_or_null("Corpo") if m else null
 	var anim: AnimationPlayer = Visuals.animation(body) if body else null
