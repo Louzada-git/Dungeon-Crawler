@@ -80,32 +80,32 @@ func _draw() -> void:
 		draw_rect(Rect2(0, 0, 2, size.y), UiStyle.ACCENT)
 	var icon: Texture2D = UiStyle.item_icon(item_id)
 	if icon:
-		draw_texture_rect(icon, Rect2(6, 2, 26, 26), false)
+		draw_texture_rect(icon, Rect2(4, 1, 28, 28), false)
 	var regular: Font = UiStyle.font("regular")
 	var medium: Font = UiStyle.font("medium")
 	var cols: Array = list.columns(w)
 	var baseline: float = size.y * 0.5 + 5
 	var name_x: float = 38
 	var name_width: float = cols[0] - name_x - 6
-	var name_color: Color = UiStyle.TEXT if (selected or hovered) else Color("dcd9cf")
+	var name_color: Color = UiStyle.TEXT if (selected or hovered) else Color("cbc0a8")
 	var tag_width: float = 0.0
 	if tag_text != "":
-		tag_width = medium.get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 10
-	var shown := fit(regular, str(data.get("name", item_id)), 14, name_width - tag_width)
-	draw_string(regular, Vector2(name_x, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 14, name_color)
+		tag_width = medium.get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(10)).x + 10
+	var shown := fit(regular, str(data.get("name", item_id)), UiStyle.fs(14), name_width - tag_width)
+	draw_string(regular, Vector2(name_x, baseline), shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(14), name_color)
 	if tag_text != "":
-		var tx: float = name_x + regular.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, 14).x + 7
-		draw_rect(Rect2(tx, size.y * 0.5 - 7, tag_width - 4, 14), Color(0.86, 0.72, 0.40, 0.22))
-		draw_string(medium, Vector2(tx + 3, size.y * 0.5 + 4), tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiStyle.ACCENT)
+		var tx: float = name_x + regular.get_string_size(shown, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(14)).x + 7
+		draw_rect(Rect2(tx, size.y * 0.5 - 7, tag_width - 4, 14), Color(0.62, 0.31, 0.14, 0.45))
+		draw_string(medium, Vector2(tx + 3, size.y * 0.5 + 4), tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(10), UiStyle.ACCENT)
 	var cat: Array = UiStyle.category(str(data.get("tag", "")))
-	draw_string(regular, Vector2(cols[0], baseline), fit(regular, cat[0], 13, cols[1] - cols[0] - 4), HORIZONTAL_ALIGNMENT_LEFT, -1, 13, cat[1])
-	draw_string(medium, Vector2(cols[1], baseline), str(count), HORIZONTAL_ALIGNMENT_RIGHT, cols[2] - cols[1] - 8, 13, UiStyle.TEXT)
+	draw_string(regular, Vector2(cols[0], baseline), fit(regular, cat[0], UiStyle.fs(13), cols[1] - cols[0] - 4), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(13), cat[1])
+	draw_string(medium, Vector2(cols[1], baseline), str(count), HORIZONTAL_ALIGNMENT_RIGHT, cols[2] - cols[1] - 8, UiStyle.fs(13), UiStyle.TEXT)
 	if list.price_of.is_valid():
 		var price: int = int(list.price_of.call(item_id))
-		draw_string(medium, Vector2(cols[2], baseline), str(price) if price > 0 else "—", HORIZONTAL_ALIGNMENT_RIGHT, w - cols[2] - 8, 13, UiStyle.ACCENT if price > 0 else UiStyle.DIM)
+		draw_string(medium, Vector2(cols[2], baseline), str(price) if price > 0 else "-", HORIZONTAL_ALIGNMENT_RIGHT, w - cols[2] - 8, UiStyle.fs(13), UiStyle.ACCENT if price > 0 else UiStyle.DIM)
 		return
 	var weight: float = float(data.get("weight", 0.0)) * count
-	draw_string(regular, Vector2(cols[2], baseline), UiStyle.fmt(weight, 2), HORIZONTAL_ALIGNMENT_RIGHT, w - cols[2] - 8, 13, UiStyle.MUTED)
+	draw_string(regular, Vector2(cols[2], baseline), UiStyle.fmt(weight, 2), HORIZONTAL_ALIGNMENT_RIGHT, w - cols[2] - 8, UiStyle.fs(13), UiStyle.MUTED)
 
 static func fit(f: Font, text: String, font_size: int, width: float) -> String:
 	if f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x <= width:
