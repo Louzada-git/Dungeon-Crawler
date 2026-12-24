@@ -1,20 +1,23 @@
 extends RefCounted
 class_name BossMoves
-## The blows of the guards beyond the plain one. Each guard goes through its
-## list ("golpes" in inimigos.json): "golpe" and "pancada" are in DungeonEnemy;
-## the ones here have a warning (begin) and an effect (strike).
+## What the guards do beyond striking with the weapon. Each guard goes through
+## its "sequencia" (and "furia" below half health) of blows, whose steps may be
+## one of these ("acao" in inimigos.json): a warning (begin) and an effect
+## (strike). The rush itself is in DungeonEnemy.charge.
 
 const FAR := ["leque", "onda", "chuva", "invocar", "investida", "sumir"]
 const WINDUP := {"investida": 0.85, "leque": 0.75, "onda": 0.95, "chuva": 0.8, "invocar": 1.0, "sumir": 0.5}
 
-static func windup(move: String) -> float:
-	return float(WINDUP.get(move, 0.8))
+## Actions the guard of the adventurer does not hold (their warning is red).
+const UNBLOCKABLE := ["onda", "chuva"]
+
+static func windup(move: String, common: float) -> float:
+	return float(WINDUP.get(move, common))
 
 static func begin(boss: DungeonEnemy, move: String) -> void:
 	var game: DungeonGame = boss.game
 	match move:
 		"investida":
-			boss.lane.visible = true
 			game.sound.play_at("rugido", boss.global_position, 0.8)
 		"sumir":
 			Vfx.burst(game, "fumaca_morte", boss.global_position + Vector3(0, 1.0, 0), 1.8)
@@ -26,9 +29,6 @@ static func strike(boss: DungeonEnemy, move: String) -> void:
 	var player = game.player
 	var fury: bool = boss.enraged
 	match move:
-		"investida":
-			boss.lane.visible = false
-			boss.charge(9.0, 12.5 if not fury else 15.0)
 		"leque":
 			var count: int = 7 if fury else 5
 			for i in count:
