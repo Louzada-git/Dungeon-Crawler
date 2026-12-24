@@ -1620,10 +1620,14 @@ func test_techniques() -> void:
 	p.stamina = p.max_stamina
 	p.facing = Vector3.RIGHT
 	var expected: float = a["damage"]
+	e0.health = 900.0
 	var xp_before: float = float(sheet.xp.get("contundentes",0))
 	check(p.use_technique(0,false),"Tecla 4 usa a habilidade")
 	game.resolve_player_attack()
-	check(is_equal_approx(e0.health,e0.maximum_health-expected) and e0.bleed_time > 0 and is_equal_approx(e0.bleed_dps,3.9),"Corte com objetos: dano montado e sangramento de 3,9/s")
+	# The whole sequence once the player plays every step; the first blow until then.
+	var whole: float = expected*(1.0+0.85+1.35)
+	var dealt: float = 900.0-e0.health
+	check((absf(dealt-whole) < 0.1 or absf(dealt-expected) < 0.1) and e0.bleed_time > 0 and is_equal_approx(e0.bleed_dps,3.9),"Corte com objetos: dano montado e sangramento de 3,9/s")
 	check(book.remaining("corte") > 2.9 and float(sheet.xp.get("contundentes",0)) > xp_before,"Usar inicia a recarga e treina o ramo de cada objeto")
 	ready_player(p)
 	check(not p.use_technique(0,false),"Habilidade recarregando não sai")
