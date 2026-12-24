@@ -162,7 +162,7 @@ func _technique_slot(index: int) -> void:
 		if game.techniques.at_slot(index) == "":
 			ui.toggle_techniques()
 		else:
-			game.player.use_technique(index)
+			game.player.request_technique(index)
 	)
 	var icon := UiIcon.new("golpe", UiStyle.ACCENT)
 	b.add_child(icon)
