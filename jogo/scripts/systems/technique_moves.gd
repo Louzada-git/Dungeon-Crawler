@@ -1,0 +1,136 @@
+extends RefCounted
+class_name TechniqueMoves
+## What the steps of a combo or habilidade do beyond the plain blow (fields in
+## data/tecnicas.json and itens.json, numbers from Techniques.step):
+##   janela: when the edge cuts    punho: strikes with the hand   corre: the step lasts the whole blow
+##   salto: hop over the ground    forma: longer or wider weapon  contra: only after a parry
+##   puxa, derruba, abre: what happens to whoever is touched
+## Hooks, one line each:
+##   refusal   DungeonPlayer.use_technique, before paying
+##   parried   DungeonPlayer.receive_damage, when the guard holds a blow
+##   begin     DungeonPlayer.attack, once the blow has its duration
+##   travel    DungeonPlayer.attack, in place of the old "dash"
+##   edge      Combat.begin, on the new Swing
+##   on_land   end of Combat.apply_hit (blades and projectiles alike)
+
+## Friction of a stunned monster's slide (DungeonEnemy._physics_process), m/s².
+const SLIDE := 16.0
+
+static var _parry_frame: int = -100000
+
+static func reset() -> void:
+	_parry_frame = -100000
+
+# --- the adventurer --------------------------------------------------------------
+
+## The guard has just held a blow.
+static func parried() -> void:
+	_parry_frame = Engine.get_physics_frames()
+
+static func since_parry() -> float:
+	return float(Engine.get_physics_frames() - _parry_frame) / Engine.physics_ticks_per_second
+
+## Why this habilidade cannot come out right now; "" when it can.
+static func refusal(stats: Dictionary) -> String:
+	if stats.has("contra") and since_parry() > float(stats["contra"]):
+		return "%s só sai logo depois de aparar um golpe." % str(stats.get("technique", "Esta habilidade"))
+	return ""
+
+## How the body travels in a step: x = speed (m/s, negative retreats) and
+## y = seconds. A plain step ends as the blow lands; a run lasts the whole
+## animation.
+static func travel(step: Dictionary, length: float) -> Vector2:
+	var metres: float = float(step.get("passo", 0.0))
+	if is_zero_approx(metres):
+		return Vector2.ZERO
+	var time: float = maxf(0.08, float(step.get("windup", 0.22)))
+	if step.get("corre", false):
+		time = maxf(time, length)
+	return Vector2(metres / time, time)
+
+## The hop and the grown weapon of a step that lasts `length` seconds.
+static func begin(player, step: Dictionary, length: float) -> void:
+	_grow(player, step, length)
+	if step.has("salto") and player.visual:
+		# Up and down again just before the blow lands, so it lands on the ground.
+		var air: float = maxf(0.1, float(step.get("windup", 0.4)) * 0.92)
+		var hop: Tween = player.create_tween()
+		hop.tween_property(player.visual, "position:y", float(step["salto"]), air * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+		hop.tween_property(player.visual, "position:y", 0.0, air * 0.5).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+
+## The model in the hand grows as much as its hitbox: what is seen is what hits.
+static func _grow(player, step: Dictionary, length: float) -> void:
+	var shape: Dictionary = step.get("forma", {})
+	if shape.is_empty() or not is_instance_valid(player.held_weapon):
+		return
+	var id: String = str(player.attack_item)
+	var tall: float = maxf(0.2, Hitbox.extent(id).y)
+	var wide: float = float(Hitbox.RADIUS.get(str(step.get("style", "slash")), 0.12))
+	var by := Vector3(1.0 + float(shape.get("largura", 0.0)) / wide, 1.0 + float(shape.get("comprimento", 0.0)) / tall, 1.0 + float(shape.get("largura", 0.0)) / wide)
+	# The parts, not the mount: the player rewrites the mount's scale every frame.
+	for part in player.held_weapon.get_children():
+		if not part is Node3D:
+			continue
+		var rest: Transform3D = part.get_meta("repouso", part.transform)
+		part.set_meta("repouso", rest)
+		part.transform = Transform3D(Basis.from_scale(by), Vector3.ZERO) * rest
+		var back: Tween = part.create_tween()
+		back.tween_interval(length)
+		back.tween_property(part, "transform", rest, 0.12)
+
+## Adjusts the hitbox of the blow: when the edge is live, and the hand instead
+## of the weapon.
+static func edge(swing: Swing) -> void:
+	var step: Dictionary = swing.weapon
+	if step.get("punho", false):
+		swing.item = ""
+	var live = step.get("janela")
+	if live is Array and live.size() == 2:
+		swing.span = Vector2(float(live[0]), float(live[1])) * swing.duration
+
+# --- whoever is touched ----------------------------------------------------------
+
+## The blow landed on `enemy` (after its damage). Guards of the depths and
+## monsters that stand firm are not thrown around, only opened.
+static func on_land(game: DungeonGame, enemy, step: Dictionary, _direction: Vector3 = Vector3.ZERO) -> void:
+	if not is_instance_valid(enemy) or not enemy.alive:
+		return
+	if float(step.get("abre", 0.0)) > 0.0 and float(enemy.stats.get("escudo", 0.0)) > 0.0:
+		enemy.guard_open = maxf(enemy.guard_open, float(step["abre"]))
+	if enemy.boss or enemy.down or enemy.stagger <= 0.0:
+		return
+	if float(step.get("derruba", 0.0)) > 0.0:
+		_knock_down(enemy, float(step["derruba"]))
+	if float(step.get("puxa", 0.0)) > 0.0:
+		_pull(game.player.global_position, enemy, float(step["puxa"]))
+
+## Slides the monster toward the adventurer, stopping an arm away.
+static func _pull(to: Vector3, enemy, metres: float) -> void:
+	var gap: Vector3 = to - enemy.global_position
+	gap.y = 0.0
+	metres = minf(metres, gap.length() - float(enemy.stats.get("radius", 0.4)) - 0.55)
+	if metres <= 0.02:
+		return
+	var speed: float = sqrt(2.0 * SLIDE * metres)
+	enemy.impulse = gap.normalized() * speed
+	enemy.stagger = maxf(enemy.stagger, speed / SLIDE)
+
+## On the floor for `seconds`: stunned, and lying down until it gets up.
+static func _knock_down(enemy, seconds: float) -> void:
+	enemy.stagger = maxf(enemy.stagger, seconds)
+	enemy.firm = maxf(enemy.firm, enemy.stagger + float(enemy.stats.get("firmeza", 1.0)))
+	enemy.set_meta("caido_ate", Engine.get_physics_frames() + int(seconds * Engine.physics_ticks_per_second))
+	if enemy.visual == null:
+		return
+	var old = enemy.get_meta("queda", null)
+	if old is Tween and old.is_valid():
+		old.kill()
+	var fall: Tween = enemy.create_tween()
+	enemy.set_meta("queda", fall)
+	fall.tween_property(enemy.visual, "rotation:x", deg_to_rad(-82.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	fall.tween_interval(maxf(0.05, seconds - 0.46))
+	fall.tween_property(enemy.visual, "rotation:x", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
+
+## Lying on the floor now (its body is low: blows over it miss).
+static func fallen(enemy) -> bool:
+	return int(enemy.get_meta("caido_ate", -1)) > Engine.get_physics_frames()
