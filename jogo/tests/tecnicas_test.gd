@@ -274,7 +274,7 @@ func objects() -> void:
 	check(is_equal_approx(stats.call(["perfurante"])["corte"], 0.95) and float(stats.call(["perfurante", "gume_curvo"])["corte"]) <= 1.0, "Perfurante tira a perda ao atravessar, sem passar de 100%")
 	var step1: Dictionary = stats.call(["avanco"])
 	check(is_equal_approx(Techniques.steps(step1)[0]["passo"], 1.45) and is_equal_approx(Techniques.steps(step1)[1]["passo"], 0.25), "Avanço aumenta só o passo do primeiro golpe")
-	check(is_equal_approx(Techniques.steps(Techniques.stats(sheet, "corte_recuo", ["passo"], "sword"))[0]["passo"], -2.1), "Passo à frente num golpe que recua recua mais")
+	check(is_equal_approx(Techniques.steps(Techniques.stats(sheet, "corte_recuo", ["passo"], "sword"))[1]["passo"], -2.1), "Passo à frente num golpe que recua recua mais")
 
 func perks() -> void:
 	var veteran := CharacterSheet.new()
@@ -520,7 +520,61 @@ func played() -> void:
 	game.techniques.assign(0, "contra_ataque")
 	game.inventory.restore({"stacks": {"sword": 1}, "equipped": "sword"})
 	check(not p.use_technique(0, false), "Resposta sem aparar é recusada")
+	await whole_combos()
+	await every_form()
 	p.set_physics_process(false)
+
+## A dummy that does not move, fall or die, `gap` metres ahead.
+func dummy(gap: float) -> DungeonEnemy:
+	var e: DungeonEnemy = foe_at(gap)
+	e.maximum_health = 99999.0
+	e.health = 99999.0
+	e.boss = true
+	return e
+
+## The normal combo of every weapon really lands blow after blow.
+func whole_combos() -> void:
+	var short: Array = []
+	for id in weapons(true):
+		var e: DungeonEnemy = dummy(1.15)
+		var form_id: String = Techniques.forms_for(id)[0]
+		var s: Dictionary = Techniques.stats(game.sheet, form_id, [], id)
+		var hits: Array = []
+		var before: float = e.health
+		game.inventory.restore({"stacks": {id: 1} if id != "" else {}, "equipped": id})
+		p.refresh_weapon()
+		game.techniques.recharge.clear()
+		game.techniques.assign(0, form_id)
+		p.stamina = p.max_stamina
+		p.use_technique(0, false)
+		for i in ceili(Techniques.duration(s) * 60.0) + 60:
+			await physics_frame
+			if e.health < before - 0.01:
+				hits.append(roundi(before - e.health))
+				before = e.health
+		if hits.size() < Techniques.steps(s).size():
+			short.append("%s %d de %d" % [weapon_name(id), hits.size(), Techniques.steps(s).size()])
+	none(short, "O combo de toda arma acerta em todos os passos, a 1,15 m")
+
+## Every habilidade touches someone standing where it is meant to be used.
+func every_form() -> void:
+	var missed: Array = []
+	for form_id in Techniques.FORMS:
+		if Techniques.basic(form_id):
+			continue
+		var held: String = weapons().filter(func(id): return Techniques.form_fits(form_id, id))[0]
+		var e: DungeonEnemy = dummy(1.3 if form_id != "golpe_salto" else 2.6)
+		game.inventory.restore({"stacks": {held: 1, "flecha": 10, "virote": 5} if held != "" else {}, "equipped": held})
+		p.refresh_weapon()
+		game.techniques.recharge.clear()
+		game.techniques.assign(0, form_id)
+		p.stamina = p.max_stamina
+		TechniqueMoves.parried()
+		var out: bool = p.use_technique(0, false)
+		await frames(ceili(Techniques.duration(Techniques.stats(game.sheet, form_id, [], held)) * 60.0) + 40)
+		if not out or e.health >= e.maximum_health:
+			missed.append("%s com %s%s" % [form_id, weapon_name(held), "" if out else " (não saiu)"])
+	none(missed, "Toda habilidade acerta quem está à frente dela")
 
 func use(form_id: String, weapon: String) -> void:
 	game.inventory.restore({"stacks": {weapon: 1} if weapon != "" else {}, "equipped": weapon})
