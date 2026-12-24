@@ -228,10 +228,11 @@ func _ready() -> void:
 		lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		lane.visible = false
 		add_child(lane)
+	add_child(BlobShadow.new(float(stats.get("radius", 0.4))))
 	health_label = Label3D.new()
 	health_label.position.y = 2.05 * scale_factor
-	health_label.font_size = 32
-	health_label.pixel_size = 0.007
+	health_label.font_size = 40
+	health_label.pixel_size = 0.006
 	health_label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	health_label.modulate = Color("ecb9a7")
 	health_label.no_depth_test = true
@@ -342,8 +343,9 @@ func _physics_process(delta: float) -> void:
 			reveal()
 		return
 	health_label.visible = not boss and (aggro or health < maximum_health)
-	health_label.text = "%s  %d%s" % [display_name(), ceil(health), "  · sangrando" if bleed_time > 0 else ""]
-	health_label.modulate = Color("ff8f7a") if bleed_time > 0 else Color("ecb9a7")
+	health_label.text = display_name()
+	# The name reddens as the life goes.
+	health_label.modulate = Color("e03c28").lerp(Color("ddd3bd"), clampf(health / maximum_health, 0.0, 1.0))
 	cooldown = maxf(0, cooldown - delta)
 	stagger = maxf(0, stagger - delta)
 	firm = maxf(0, firm - delta)
@@ -1319,19 +1321,38 @@ func stand_up() -> void:
 	game.sound.play_at("ossos", global_position, 0.6)
 
 ## White flash of a blow that landed.
-static var _flash_material: StandardMaterial3D
+static var _flash_material: ShaderMaterial
+## Snaps the vertices like the PSX filter, or the flash and the body would not
+## match and it would come out in patches.
+const FLASH_SHADER := """
+shader_type spatial;
+render_mode unshaded, blend_mix, depth_draw_never, shadows_disabled, fog_disabled;
+uniform float snap_lines = 0.0;
+void vertex() {
+	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
+	if (snap_lines > 0.0) {
+		vec2 grid = vec2(snap_lines * VIEWPORT_SIZE.x / max(VIEWPORT_SIZE.y, 1.0), snap_lines) * 0.5;
+		clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
+	}
+	POSITION = clip;
+}
+void fragment() {
+	ALBEDO = vec3(1.0, 0.95, 0.88);
+	ALPHA = 0.34;
+}
+"""
 func flash() -> void:
 	if game.test_mode:
 		return
 	if _flash_material == null:
-		_flash_material = StandardMaterial3D.new()
-		_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		_flash_material.albedo_color = Color(1, 0.95, 0.88, 0.75)
+		_flash_material = ShaderMaterial.new()
+		_flash_material.shader = Shader.new()
+		_flash_material.shader.code = FLASH_SHADER
+	_flash_material.set_shader_parameter("snap_lines", game.psx.lines() if game.psx.enabled else 0.0)
 	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.has_meta("efeito"):
 			mesh.material_overlay = _flash_material
-	get_tree().create_timer(0.07, true, false, true).timeout.connect(_unflash)
+	get_tree().create_timer(0.05, true, false, true).timeout.connect(_unflash)
 
 func _unflash() -> void:
 	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
@@ -1416,7 +1437,6 @@ func _die() -> void:
 		Visuals.play(animator, "die")
 	if boss:
 		game.sound.play_at("rugido", global_position, 1.0)
-		game.hit_stop(0.25)
 	if stats.has("estouro"):
 		Danger.place(game, global_position, float(stats["estouro_raio"]), 0.85, float(stats["estouro"]) * damage_scale, 0.0, true)
 		game.sound.play_at("chiado", global_position, 0.7)
