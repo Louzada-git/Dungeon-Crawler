@@ -27,7 +27,7 @@ func _process(delta: float) -> void:
 		_shown = minf(1.0, _shown + delta * 12.0)
 		_open = minf(1.0, _open + delta * 14.0) if now["open"] else 0.0
 	# Below the feet; in third person, below the cross.
-	position = Vector2(720, 486 if game.third_person() else 512)
+	position = Vector2(720, 486 if game.third_person() else 512) + game.ui.spare * 0.5
 	if _shown > 0.0 or before > 0.0:
 		queue_redraw()
 
