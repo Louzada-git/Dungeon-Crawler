@@ -19,6 +19,7 @@ static func scene(path: String, factor: float = 1.0) -> Node3D:
 		_set_loops(instance)
 		if path.begins_with("res://assets/regioes/"):
 			use_vertex_colors(instance)
+			fix_to_world(instance)
 	instance.scale = Vector3.ONE * factor
 	return instance
 
@@ -185,6 +186,25 @@ static func use_vertex_colors(root: Node) -> void:
 			var mat = m.get_active_material(i)
 			if colors != null and colors.size() > 0 and mat is BaseMaterial3D and not mat.vertex_color_use_as_albedo:
 				mat.vertex_color_use_as_albedo = true
+
+## Walls and floors: their paintings cover 4 m and are fixed to the world, so
+## the stones go on from one tile to the next instead of repeating in each.
+const WORLD_PAINTINGS := ["_parede", "_piso", "_fundo"]
+const WORLD_PAINTING_SIZE := 4.0
+
+static func fix_to_world(root: Node) -> void:
+	for m in root.find_children("*","MeshInstance3D",true,false):
+		if m.mesh == null:
+			continue
+		for i in m.mesh.get_surface_count():
+			var mat = m.get_active_material(i)
+			if not mat is BaseMaterial3D or mat.uv1_triplanar:
+				continue
+			for ending in WORLD_PAINTINGS:
+				if mat.resource_name.ends_with(ending):
+					mat.uv1_triplanar = true
+					mat.uv1_world_triplanar = true
+					mat.uv1_scale = Vector3.ONE/WORLD_PAINTING_SIZE
 
 static func has_custom_model(id: String) -> bool:
 	return custom_model_path(id) != ""
