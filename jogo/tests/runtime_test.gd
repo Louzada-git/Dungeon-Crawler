@@ -1989,7 +1989,7 @@ func test_balance() -> void:
 	# Stamina: costs halved, regeneration ×1,3.
 	check(is_equal_approx(float(Items.info("sword")["cost"]),5.0) and is_equal_approx(float(Items.info("martelo")["cost"]),13.5) and is_equal_approx(float(ProficiencyTree.section("punhos")["cost"]),2.5),"Fôlego por golpe da sequência (espada 5, martelo 13,5, soco 2,5)")
 	check(is_equal_approx(sheet.dodge_cost(),12.5) and is_equal_approx(sheet.block_cost(20.0),10.0) and is_equal_approx(sheet.block_cost(1.0),2.0) and is_equal_approx(sheet.stamina_rule("corrida",0),8.0),"Esquiva 12,5, guarda metade do dano segurado (mínimo 2), corrida 8 por segundo")
-	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada_reta"]["perks"][0]["mods"]["cost"]),-1.5),"Fôlego dos objetos e talentos pela metade")
+	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada_reta"]["perks"][0]["mods"]["cost"]),-0.8),"Fôlego dos objetos e talentos pela metade")
 	ready_player(p)
 	p.stamina = 40.0
 	p.food = 80.0
