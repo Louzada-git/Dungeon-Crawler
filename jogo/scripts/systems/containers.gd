@@ -109,5 +109,5 @@ static func drop(game: DungeonGame, id: String, amount: int = 1) -> bool:
 	else:
 		pile["items"][id] = int(pile["items"].get(id, 0)) + amount
 	game.ui.refresh_inventory()
-	game.message("Item deixado no chão. Use E para recuperá-lo." if amount == 1 else "%d itens deixados no chão. Use E para recuperá-los." % amount)
+	game.message("Ficou no chão." if amount == 1 else "%d itens no chão." % amount)
 	return true
