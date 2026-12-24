@@ -1,10 +1,10 @@
-# Dungepm — As Cisternas
+# Fundo
 
 Dungeon crawler de sobrevivência com cara de PlayStation 1, feito na Godot 4.7.
 
-Você desce pelas cisternas com uma mochila, um pouco de comida e uma arma. Cada expedição gera um labirinto novo. Explore as salas, cuide da fome, do fôlego e dos ferimentos, troque o que achar com o mercador e derrote o capataz de cada andar para abrir a descida. Se o aventureiro morrer, ele não volta: o próximo começa do zero, mas lembra o mapa que você já explorou.
+São nove andares até quem alimenta o fogo. Você desce pelas **Cisternas**, pelo **Ossário** e pelas **Fornalhas** com uma mochila, um pouco de comida e uma arma. Cada labirinto é diferente, cada andar tem um guarda, e cada guarda derrotado deixa uma relíquia que muda o seu jeito de lutar. Se o aventureiro morrer, o próximo começa do zero, mas lembra o mapa que você já explorou.
 
-![Uma sala do 1º andar, na câmera isométrica](revisao/terceira/04-mesmo-lugar-isometrica.png)
+![O Forneiro, no 9º andar](revisao/reforma/05-forneiro.jpg)
 
 ## Baixar e jogar
 
@@ -12,22 +12,28 @@ Não precisa instalar nada: o jogo inteiro vai dentro do executável.
 
 | Sistema | Download | Como abrir |
 |---|---|---|
-| Windows (64 bits) | [Dungepm-windows.zip](https://github.com/Louzada-git/Dungeon-Crawler/raw/main/downloads/Dungepm-windows.zip) (47 MB) | Extraia (botão direito → **Extrair tudo**) e abra `Dungepm.exe`. Se o Windows avisar que o programa não é conhecido, clique em **Mais informações → Executar assim mesmo**. |
-| Linux (64 bits) | [Dungepm-linux.tar.xz](https://github.com/Louzada-git/Dungeon-Crawler/raw/main/downloads/Dungepm-linux.tar.xz) (29 MB) | Extraia e abra `linux/Dungepm.x86_64`. Se não abrir com dois cliques: `chmod +x Dungepm.x86_64` e `./Dungepm.x86_64`. |
+| Windows (64 bits) | [Fundo-windows.zip](https://github.com/Louzada-git/Dungeon-Crawler/raw/main/downloads/Fundo-windows.zip) (47 MB) | Extraia (botão direito → **Extrair tudo**) e abra `Fundo.exe`. Se o Windows avisar que o programa não é conhecido, clique em **Mais informações → Executar assim mesmo**. |
+| Linux (64 bits) | [Fundo-linux.tar.xz](https://github.com/Louzada-git/Dungeon-Crawler/raw/main/downloads/Fundo-linux.tar.xz) (29 MB) | Extraia e abra `linux/Fundo.x86_64`. Se não abrir com dois cliques: `chmod +x Fundo.x86_64` e `./Fundo.x86_64`. |
 
 Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos e as licenças vão junto nos dois pacotes.
 
 ## O que tem no jogo
 
-**Labirinto**
-- Gerado por semente a cada expedição. O 1º andar tem 10 salas, e cada andar seguinte é maior (20, 40, 60…).
-- Salas de combate, de suprimentos, de tesouro, covis com o carcereiro (elite) e a câmara do capataz, que guarda a descida.
-- Um mercador na entrada de cada andar compra e vende com vinténs. O estoque muda de andar para andar.
-- Baús abertos e monstros mortos continuam assim quando você volta a um andar. Alguns baús são trancados e precisam de gazua.
+**A descida**
+- Três regiões com três andares cada, com cenário, luz, som e monstros próprios. Andares de 9 a 18 salas.
+- Um guarda em cada andar e um chefe no fim de cada região: o Capataz, a Prioresa dos Ossos e o Forneiro.
+- Dois finais. Quem não quiser parar no 9º andar continua nos andares **sem fundo**, que crescem até centenas de salas.
+- Salas com cantos cortados, colunas, tanques de água, valas de ossos e poças de lava.
+- Emboscadas em que as grades sobem, altares de sangue, fontes, lápides com a história e um mercador por andar.
+- Armadilhas de espinhos e de fogo, que também ferem os monstros.
+- Barris, caixotes, vasos e urnas quebram e às vezes guardam alguma coisa.
+
+**Relíquias**
+- 22 relíquias que valem até a morte. O guarda deixa três para você escolher uma; o altar oferece duas em troca de vida máxima.
 
 **Sobrevivência**
 - Fome, fôlego, carga da mochila e ferimentos que sangram até você tratar com bandagens ou unguento.
-- O abrigo do 1º andar é o único lugar seguro: lá você descansa e salva.
+- O abrigo do 1º andar é o único lugar seguro. O jogo salva sozinho a cada escada, e você salva quando quiser, menos com um monstro atrás de você.
 - 77 itens: comida, bebida que devolve fôlego, curativos, armaduras leves e pesadas, gazuas, chave-mestra, mapa do andar e tesouros para vender.
 
 **Combate**
@@ -35,7 +41,8 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 - O golpe acerta quem a arma encosta: cada arma tem uma hitbox do tamanho do modelo que segue a animação, e o alcance mostrado é o da lâmina. Os monstros acertam com a garra e se jogam no golpe; recuar no preparo escapa.
 - Arma pesada bate forte e demora para golpear de novo: cada kg da arma soma 0,1 s de espera.
 - Guarda com o botão direito, esquiva, corrida, andar agachado e ataque furtivo.
-- Cinco tipos de monstro: afogado, carniçal (rápido), inchado (resistente), carcereiro de elite e o capataz do andar, com pancada em área e fúria na metade da vida.
+- 18 tipos de monstro e guarda, com jeitos diferentes de lutar: a sanguessuga salta, a ossada se levanta se você não terminar com ela, o cavaleiro segura golpes no escudo, a carpideira levanta os mortos, a fuligem estoura quando cai.
+- Guardas com listas de golpes: investida, leque, onda no chão, chuva, invocação.
 
 **Personagem**
 - No começo você distribui 25 pontos entre Força, Vigor, Agilidade e Destreza e escolhe a arma inicial (ou começa de punhos).
@@ -51,12 +58,10 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 
 | | |
 |---|---|
-| ![Terceira pessoa, com um monstro à frente](revisao/terceira/02-sala-com-monstro.png) | ![O capataz e o anel da pancada em área](revisao/labirinto/03-chefe-golpe-em-area.png) |
-| Câmera em terceira pessoa | O capataz avisa a pancada em área com um anel vermelho |
-| ![A hitbox da espada ao longo do golpe](revisao/hitbox/01-sword-lado.png) | ![A janela da loja do mercador](revisao/loja/02-loja.png) |
-| A hitbox da espada ao longo do golpe (em verde, a posição do impacto) | A loja do mercador |
-| ![Janela de habilidades, com objetos e teclas](revisao/barra/02-teclas-das-habilidades.png) | ![Barra rápida com vários itens](revisao/barra/01-barra-rapida.png) |
-| Habilidades: objetos, prévia e teclas | Barra rápida de 1 a 9 |
+| ![As Cisternas](revisao/reforma/02-cisternas.jpg) | ![O Ossário](revisao/reforma/03-ossario.jpg) |
+| As Cisternas | O Ossário |
+| ![As Fornalhas](revisao/reforma/04-fornalhas.jpg) | ![Escolha de relíquia](revisao/reforma/06-reliquias.jpg) |
+| As Fornalhas | O relicário |
 
 ## Controles
 
@@ -80,7 +85,7 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 | Aproximar / afastar câmera | Roda do mouse |
 | Terceira pessoa: soltar o cursor | Segurar Alt |
 | Pausar | Esc |
-| Salvar no abrigo | F5 |
+| Salvar | F5 |
 
 ## Primeiros passos
 
@@ -88,8 +93,8 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 2. No abrigo, pegue o que precisar dos baús e veja o que o mercador vende. Comida e bandagens ocupam a barra rápida desde o começo.
 3. Explore o andar. Chegue agachado (C) em monstros que ainda não te viram para um ataque furtivo.
 4. Chegue perto o bastante para a arma encostar, e recue quando o monstro preparar a garra. Sem fôlego, você não esquiva nem segura a guarda.
-5. O capataz fica na sala mais distante. Derrote-o para abrir a descida.
-6. Volte ao abrigo e use o ponto de descanso (E) para salvar.
+5. O guarda fica na sala mais distante, e as grades fecham quando a luta começa. Derrote-o, escolha uma relíquia e desça.
+6. Se ele correr na sua direção, saia da frente: batendo na parede, ele fica tonto.
 
 ## Rodar pelo código
 
@@ -101,9 +106,10 @@ Testes automáticos (da pasta `jogo/`):
 ```
 godot --headless --path . -- --test
 godot --headless --path . -- --test-labirinto --seed=777
+godot --headless --fixed-fps 60 --path . -s res://tests/descida_test.gd -- --seed=777
 ```
 
-O primeiro testa o mundo fixo (combate, inventário, save, HUD, habilidades, câmera…), e o segundo testa o labirinto gerado. Para gerar os executáveis, use os presets **Linux** e **Windows** de `jogo/export_presets.cfg`, e depois `./empacotar.sh` para montar os pacotes.
+O primeiro testa o mundo fixo (combate, inventário, save, HUD, habilidades, câmera…), o segundo testa o labirinto gerado, e o terceiro percorre a descida inteira: monstros, guardas, relíquias, emboscadas e o final. `tests/bot_sim.gd` põe um lutador automático contra cada monstro para medir o equilíbrio. Para gerar os executáveis, use os presets **Linux** e **Windows** de `jogo/export_presets.cfg`, e depois `./empacotar.sh` para montar os pacotes.
 
 ## Estrutura
 
@@ -131,7 +137,7 @@ Engine: [Godot](https://godotengine.org/) (MIT). Fonte: [Inter](https://github.c
 | Comida, bebida, tesouros e ferramentas (Fantasy Props MegaKit) | [Quaternius](https://quaternius.com) | CC0 |
 | Efeitos visuais (Brackeys VFX Bundle) | Brackeys, com texturas de CodeManu e Thomas Iché | CC0 |
 
-Cenário, móveis e parte dos objetos são arte própria do projeto. A lista completa, com o modelo de origem de cada item, está em `jogo/ASSETS.md`.
+Cenário das regiões, bichos do Ossário e das Fornalhas, texturas e sons são arte própria, feita por código em `arte/fontes/forja/` e `arte/fontes/gerar_audio.py`. A lista completa, com o modelo de origem de cada item, está em `jogo/ASSETS.md`.
 
 ## Licença
 
