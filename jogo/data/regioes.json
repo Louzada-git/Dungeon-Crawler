@@ -25,7 +25,6 @@
   {
    "id": "cisternas",
    "nome": "As Cisternas",
-   "frase": "A água parou de correr. Alguém fechou as comportas por dentro.",
    "andares": [
     1,
     3
@@ -221,7 +220,6 @@
   {
    "id": "ossario",
    "nome": "O Ossário",
-   "frase": "Os mortos da obra foram usados como tijolo. Alguns não aceitaram.",
    "andares": [
     4,
     6
@@ -416,7 +414,6 @@
   {
    "id": "fornalhas",
    "nome": "As Fornalhas",
-   "frase": "Era isto que a água segurava.",
    "andares": [
     7,
     9
