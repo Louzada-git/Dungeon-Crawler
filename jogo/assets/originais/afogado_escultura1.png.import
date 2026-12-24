@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dct68dllfw50v"
-path="res://.godot/imported/capataz_capataz_albedo.png-cd6acb36ff5a8dbfd8ecb88ea22e3157.ctex"
+uid="uid://cetfloqac1cu8"
+path="res://.godot/imported/afogado_escultura1.png-5702bb26b5ab68ab923b8983f61e3755.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "17682f30a77d1398bbcb758623fa4439"
+"md5": "6298d3c7ad62872b4874acb66d0ef86d"
 }
 
 [deps]
 
-source_file="res://assets/originais/capataz_capataz_albedo.png"
-dest_files=["res://.godot/imported/capataz_capataz_albedo.png-cd6acb36ff5a8dbfd8ecb88ea22e3157.ctex"]
+source_file="res://assets/originais/afogado_escultura1.png"
+dest_files=["res://.godot/imported/afogado_escultura1.png-5702bb26b5ab68ab923b8983f61e3755.ctex"]
 
 [params]
 

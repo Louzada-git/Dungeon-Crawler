@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cnb4l3d061b0t"
-path="res://.godot/imported/inchado_inchado_albedo.png-183698975c7bb229afb9db75137c5531.ctex"
+uid="uid://g5jfq2kea8bl"
+path="res://.godot/imported/inchado_escultura0.png-82158dd4bedec6139e694d9d0586b476.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "110c4810ecf485139fcdb0ca3a6c5115"
+"md5": "34f572e20e7e8b1fe6437f7605b62832"
 }
 
 [deps]
 
-source_file="res://assets/originais/inchado_inchado_albedo.png"
-dest_files=["res://.godot/imported/inchado_inchado_albedo.png-183698975c7bb229afb9db75137c5531.ctex"]
+source_file="res://assets/originais/inchado_escultura0.png"
+dest_files=["res://.godot/imported/inchado_escultura0.png-82158dd4bedec6139e694d9d0586b476.ctex"]
 
 [params]
 

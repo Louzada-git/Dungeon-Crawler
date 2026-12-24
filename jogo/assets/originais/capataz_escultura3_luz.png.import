@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://nrj2hv36pgqk"
-path="res://.godot/imported/carcereiro_carcereiro_albedo.png-71ce7192ed31cb0bb29f44cdbb5737e5.ctex"
+uid="uid://vsqhh26t0al4"
+path="res://.godot/imported/capataz_escultura3_luz.png-2f76acfc164414d1a54ae6924b8934b8.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "f308d6aae95c494b326f7e2d4e970fc4"
+"md5": "1126e34610460e9be6ba39f994924ee6"
 }
 
 [deps]
 
-source_file="res://assets/originais/carcereiro_carcereiro_albedo.png"
-dest_files=["res://.godot/imported/carcereiro_carcereiro_albedo.png-71ce7192ed31cb0bb29f44cdbb5737e5.ctex"]
+source_file="res://assets/originais/capataz_escultura3_luz.png"
+dest_files=["res://.godot/imported/capataz_escultura3_luz.png-2f76acfc164414d1a54ae6924b8934b8.ctex"]
 
 [params]
 

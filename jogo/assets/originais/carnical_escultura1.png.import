@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://r05fny7bxlg5"
-path="res://.godot/imported/carnical_carnical_albedo.png-f8d4afdef91dc7c6bad128ed78ddb7df.ctex"
+uid="uid://bb2ye5tndk8c6"
+path="res://.godot/imported/carnical_escultura1.png-008810a60ae6fc28ccaad49db538b149.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "0813c15dfed91aed107446913498bea5"
+"md5": "28e9f498e47dd8b9530a99afaafca21f"
 }
 
 [deps]
 
-source_file="res://assets/originais/carnical_carnical_albedo.png"
-dest_files=["res://.godot/imported/carnical_carnical_albedo.png-f8d4afdef91dc7c6bad128ed78ddb7df.ctex"]
+source_file="res://assets/originais/carnical_escultura1.png"
+dest_files=["res://.godot/imported/carnical_escultura1.png-008810a60ae6fc28ccaad49db538b149.ctex"]
 
 [params]
 
