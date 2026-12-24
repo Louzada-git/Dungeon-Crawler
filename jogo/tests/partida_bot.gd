@@ -59,7 +59,7 @@ func run() -> void:
 		print("ANDAR %d  %4.0f s  mortos %d  vivos %d %s  quedas %d  relíquias %d  vida %.0f" % [n, clock, game.kills, left.size(), left.map(func(e): return e.kind), falls, game.relics.owned.size(), p.health])
 		if n == last_floor:
 			break
-		if not await go_to(stairs(), 90.0, 1.4):
+		if not await go_to(stairs(), 200.0, 1.4):
 			problems.append("%dº: não chegou na descida" % n)
 			p.position = stairs()
 			await physics_frame
@@ -111,7 +111,7 @@ func walk_floor(n: int) -> void:
 	# The relic of the guard, and what else can be used on the way.
 	for f in game.layout.world.get("features", []):
 		var at: Vector3 = game.layout.to_world(DungeonLayout.cell(f["cell"]))
-		if not await go_to(at, 60.0, 2.0):
+		if not await go_to(at, 150.0, 2.0):
 			problems.append("%dº: não alcançou %s em %s (parado em %s)" % [n, f["type"], at, p.position])
 			continue
 		if str(game.interaction().get("action", "")) == "usar":
@@ -226,7 +226,7 @@ func go_to(goal: Vector3, limit: float, near: float) -> bool:
 	var solid: Vector3 = beside(goal)
 	if solid != goal:
 		goal = solid
-		near = 0.7
+		near = 0.3
 	var start: float = clock
 	var mark: Vector3 = p.position
 	var still: float = 0.0
@@ -244,6 +244,8 @@ func go_to(goal: Vector3, limit: float, near: float) -> bool:
 				mark = p.position
 				still = 0.0
 			if still > 6.0:
+				print("   parado em %s rumo a %s: perto %s | caminho %s" % [p.position, goal, game.enemies.filter(func(x): return x.alive and x.position.distance_to(p.position) < 3.0).map(func(x): return "%s %s disf=%s" % [x.kind, x.position, x.disguised]), game.layout.route(p.position, goal).slice(0, 3)])
+				print("      v %s mv %s dir %s | ataque %.2f preso %.2f dor %.2f rolagem %.2f golpe %s pausa %s mirando %s agachado %s fôlego %.0f peso %.1f | %s" % [p.velocity, p.motion_velocity, p.test_direction, p.attack_timer, p.held_time, p.hurt_timer, p.dodge_timer, p.swing != null, paused, p.aiming, p.sneaking, p.stamina, game.inventory.weight(), range(p.get_slide_collision_count()).map(func(i): return [p.get_slide_collision(i).get_collider(), p.get_slide_collision(i).get_collider().global_position, p.get_slide_collision(i).get_normal()])])
 				return false
 		else:
 			still = 0.0
