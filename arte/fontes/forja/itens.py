@@ -29,6 +29,7 @@ def vidro(cor, claro, escuro, nivel=9.0):
 
 
 TINTAS = {**MOVEL,
+          "corda": tinta("8a744a", "3f3119", "c0a871", None, 40, 0.6, 0.12, (140, (1, 1, 1), 0.35), 40, gasto=0.5, sujo=1.0),
           "casca": tinta("a8682c", "5a2c10", "dfa85a", ("6b3614", 26, 0.05, 0.6), 22, 0.8, 0.12, None, 41, gasto=0.5, sujo=0.9), "miolo": tinta("e3cd9c", "b08c54", "f8ecc8", None, 60, 0.9, 0.14, None, 42, gasto=0.2, sujo=0.8), "farinha": tinta("dcc08a", "a8834c", "f4e4bc", None, 50, 0.7, 0.1, None, 43, sujo=0.8),
           "carne": tinta("7a2f26", "3a100f", "b45a44", ("d9b7a0", 30, 0.30, 0.8), 26, 0.8, 0.12, (60, (0.2, 1, 1), 0.3), 44, gasto=0.4, sujo=0.9), "gordura": tinta("e2c8a8", "b08a68", "f8ead6", ("c98c78", 26, 0.2, 0.6), 30, 0.6, 0.08, None, 45, gasto=0.4, sujo=0.7), "couro_porco": tinta("8a5532", "4a2614", "bd8353", None, 26, 0.7, 0.1, None, 46, gasto=0.5),
           "queijo": tinta("dfa63a", "a06a18", "f6d47c", None, 24, 0.6, 0.06, None, 47, gasto=0.6, sujo=0.9), "crosta": tinta("a35a22", "56290e", "cf8a48", None, 26, 0.7, 0.1, None, 48, gasto=0.6),
@@ -36,18 +37,19 @@ TINTAS = {**MOVEL,
           "cenoura": tinta("d9691e", "8a3608", "f6a354", None, 26, 0.7, 0.08, (120, (0.3, 1, 0.3), 0.30), 52, gasto=0.4, sujo=0.9), "rama": tinta("4e7a2a", "1e3810", "8fbe50", None, 30, 0.7, 0.12, None, 53, gasto=0.7, sujo=0.9), "murcha": tinta("6a7a34", "2c3414", "a8b562", None, 34, 0.7, 0.12, (120, (1, 0.2, 1), 0.3), 54, gasto=0.7, sujo=0.9), "flor": tinta("c0506e", "6a1f36", "f0a0b4", None, 60, 0.7, 0.1, None, 55, gasto=0.6),
           "argila": tinta("9a5d3a", "4a2614", "cf9468", ("3a2a1c", 24, 0.18, 0.5), 26, 0.6, 0.08, None, 56, gasto=0.7, sujo=1.0), "vidrado": tinta("4d6e58", "1d3026", "93b89c", ("9a5d3a", 20, 0.26, 0.8), 22, 0.7, 0.08, None, 57, gasto=0.8, sujo=1.0), "rolha": tinta("b98d58", "6a4824", "dcb884", None, 60, 0.8, 0.14, None, 58, sujo=0.9), "papel": tinta("d6bf8c", "8f7443", "f2e2b8", ("9a7a46", 24, 0.12, 0.6), 24, 0.7, 0.08, None, 59, gasto=0.5, sujo=0.9), "nanquim": liso("3a2416"), "lacre": tinta("9c1f22", "4a0a0e", "de5a50", None, 40, 0.6, gasto=0.8),
           "tonico": vidro("3b6ea8", "d2ecff", "122a48", 0.17), "vinho": vidro("5c1030", "e8a0b0", "22040f", 0.30), "poção": vidro("3f9a4a", "e0ffd0", "10381a", 0.115), "cha_v": vidro("a8641c", "ffe4ac", "4a2406", 0.115), "arnica_v": vidro("8a6a1e", "fff0b0", "3a2806", 0.075), "limpo": tinta("8fa8a4", "4a605e", "e4f2ee", sujo=0.6),
-          "unguento": tinta("7fae62", "3d6030", "c8e6a4", None, 50, 0.7, 0.08, gasto=0.5), "mel": tinta("e09a1c", "9a5606", "ffdc70", None, 30, 0.5, 0.04, gasto=0.7, sujo=0.5), "prata": tinta("a9b0b8", "4a525c", "f4f8fc", None, 40, 0.6, 0.05, gasto=0.7, sujo=1.0), "espuma": tinta("eadfc4", "b8a47c", "fffaec", None, 70, 0.8, 0.1, sujo=0.8), "cobre": tinta("a8623a", "56260f", "e6a878", ("4f8a72", 26, 0.12, 0.65), 30, 0.7, 0.08, None, 60, gasto=0.8, sujo=1.1),
+          "unguento": tinta("7fae62", "3d6030", "c8e6a4", None, 50, 0.7, 0.08, gasto=0.5), "mel": tinta("e09a1c", "9a5606", "ffdc70", None, 30, 0.5, 0.04, gasto=0.7, sujo=0.5), "prata": tinta("858d97", "3a424c", "c2cad2", None, 40, 0.8, 0.06, gasto=0.25, sujo=1.2), "ferro": tinta("5f6263", "2a2c2d", "9a9d9a", ("6e3a1c", 30, 0.10, 0.7), 34, 0.7, 0.10, None, 39, gasto=0.3, sujo=1.0), "espuma": tinta("eadfc4", "b8a47c", "fffaec", None, 70, 0.8, 0.1, sujo=0.8), "cobre": tinta("a8623a", "56260f", "e6a878", ("4f8a72", 26, 0.12, 0.65), 30, 0.7, 0.08, None, 60, gasto=0.8, sujo=1.1),
           "minerio": tinta("5f5450", "2a2220", "938680", ("9a4a22", 22, -0.02, 0.85), 24, 0.8, 0.14, None, 61, gasto=0.7, sujo=1.0), "veio": tinta("b9785a", "5e2f1c", "f0c0a0", None, 40, 0.7, 0.1, gasto=1.0), "ametista": lambda t: mistura(mistura(np.broadcast_to(rgb("7a35b4"), (len(t.p), 3)), rgb("e8b4ff"), np.clip(t.n[:, 1] * 0.7 + t.n[:, 0] * -0.4 + t.quina * 0.5, 0, 1)), rgb("2f0e55"), np.clip(-t.n[:, 1] * 0.6 + t.n[:, 0] * 0.45, 0, 1)),
           "cogu": tinta("a34a34", "5a1f16", "dc8c6c", None, 34, 0.7, 0.1, None, 62, gasto=0.6, sujo=0.9), "lamela": tinta("d8c6a4", "8c7450", "f4e8cc", None, 40, 0.6, 0.08, None, 63, sujo=1.0), "atadura": tinta("d8cdb2", "94876a", "f6eed8", ("a8956a", 26, 0.22, 0.5), 30, 0.6, 0.10, (260, (0.25, 1, 0.25), 0.25), 64, gasto=0.4, sujo=1.0), "linha_v": tinta("a22b2b", "4a0c10", "e0685c", None, 60, 0.7, 0.1, (260, (0.2, 1, 0.2), 0.4), 65, sujo=0.9), "esmalte": tinta("efe2c2", "b49c70", "fffbec", None, 40, 0.6, 0.05, sujo=0.8)}
 TODOS = {}
 
 
-def item(nome, tri=700, passo=0.0025, tam=128, pasta=SAIDA, luzes=()):
+def item(nome, tri=700, passo=0.0025, tam=128, pasta=SAIDA, luzes=(), giro=0.0):
     def deco(f):
         def faz():
             e = Escultura(); e.chato, e.exato = 2.0, True
             f(e, np.random.default_rng(7))
             e.esculpir(tri, passo); e.pintar(TINTAS, tam, luzes, None)
+            e.V, e.VN = e.V @ rot(y=giro).T, e.VN @ rot(y=giro).T
             e.V[:, 1] -= e.V[:, 1].min()
             g = Glb(); g.g["meshes"].append({"name": nome, "primitives": [e.primitiva(g)]}); g.g["nodes"].append({"name": nome, "mesh": 0})
             g.gravar(pasta / (nome + ".glb")); print(f"  {nome}: {len(e.F)} triângulos")
@@ -86,7 +88,7 @@ def _(e, r):
     e.caixa("casca", (0.128, 0.013, 0.050), (0.078, 0.022, 0.092), rot(y=22, z=4), 0.010, 0.0); e.caixa("miolo", (0.128, 0.020, 0.050), (0.064, 0.016, 0.078), rot(y=22, z=4), 0.006, 0.0)
 
 
-@item("queijo", 600, 0.0028)
+@item("queijo", 600, 0.0028, giro=128)
 def _(e, r):
     e.cone("crosta", (0, 0.0, -0.05), (0, 0.082, -0.05), 0.135, 0.135, 0.0); e.cone("queijo", (0, 0.004, -0.05), (0, 0.078, -0.05), 0.128, 0.128, 0.0)
     for a in (-52, 52): g = rot(y=a); e.caixa("queijo", V([0, 0.04, -0.05]) + g @ V([math.copysign(0.15, a), 0, 0]), (0.30, 0.2, 0.60), g, 0.0, 0.0015, tira=True)
@@ -146,7 +148,7 @@ def _(e, r):
 @item("cerveja", 800, 0.0028)
 def _(e, r):
     for i in range(10): a = math.tau * i / 10; e.caixa("my" if i % 2 else "ey", (math.cos(a) * 0.044, 0.062, math.sin(a) * 0.044), (0.014, 0.120, 0.0285), rot(y=-math.degrees(a)), 0.003, 0.0005)
-    e.cone("ey", (0, 0.004, 0), (0, 0.10, 0), 0.044, 0.044); 
+    torno(e, "ey", [(0.044, 0.004), (0.044, 0.10)])
     for y in (0.026, 0.098): e.cone("ferro", (0, y - 0.006, 0), (0, y + 0.006, 0), 0.0545, 0.0545, 0.001)
     e.tubo("ferro", [(0.050, 0.098, 0), (0.086, 0.094, 0), (0.094, 0.062, 0), (0.084, 0.030, 0), (0.050, 0.026, 0)], [0.0072] * 5, 0.002); e.chato = 0
     for i in range(9): a = i * 2.4; w = 0.034 * math.sqrt(i / 9); e.bola("espuma", (math.cos(a) * w, 0.124 + 0.008 * (i % 2) - w * 0.15, math.sin(a) * w), 0.0165, None, 0.006)
@@ -211,7 +213,7 @@ def _(e, r):
 @item("sutura", 800, 0.0022)
 def _(e, r):
     for y in (0.006, 0.074): e.cone("my", (0, y - 0.006, 0), (0, y + 0.006, 0), 0.036, 0.036, 0.002)
-    e.cone("my", (0, 0.0, 0), (0, 0.080, 0), 0.014, 0.014); e.cone("linha_v", (0, 0.012, 0), (0, 0.068, 0), 0.0275, 0.0275, 0.0); e.chato = 0
+    torno(e, "my", [(0.014, 0.0), (0.014, 0.080)]); torno(e, "linha_v", [(0.0275, 0.012), (0.0275, 0.068)]); e.chato = 0
     for i in range(9): anel(e, "linha_v", (0, 0.015 + 0.0062 * i, 0), 0.0275, 0.0036, (0.05, 1, 0.03), 13, 0.0005)
     e.tubo("prata", [(-0.050, 0.006, 0.050), (-0.010, 0.040, 0.046), (0.030, 0.078, 0.036), (0.058, 0.108, 0.020)], [0.0012, 0.0036, 0.0042, 0.0042], 0.001); e.bola("fundo", (0.054, 0.104, 0.022), (0.0022, 0.0055, 0.010), rot(z=-45), 0.0, True)
     e.tubo("linha_v", [(0.026, 0.045, 0.010), (0.060, 0.050, 0.020), (0.072, 0.082, 0.020), (0.055, 0.104, 0.021)], [0.0024] * 4, 0.0005)
@@ -266,15 +268,18 @@ def _(e, r):
 
 # ------------------------------------------------------------------ tesouro
 
-def moeda(e, c, g, m="latao", R=0.034):
-    c = V(c, float); u = g @ V([0, 1.0, 0]); e.cone(m, c - u * 0.0032, c + u * 0.0032, R, R, 0.001); e.cone(m, c + u * 0.0028, c + u * 0.0048, R, R, 0.0); e.cone(m, c + u * 0.0032, c + u * 0.009, R * 0.84, R * 0.84, 0.0, tira=True); e.bola(m, c + u * 0.0034, (R * 0.36, 0.0036, R * 0.46), g, 0.001); e.cone(m, c + g @ V([-R * 0.30, 0.004, R * 0.58]), c + g @ V([R * 0.30, 0.004, R * 0.58]), 0.0030, 0.0030, 0.001)
+def moeda(e, c, g, m="latao", R=0.040):
+    c = V(c, float); u = g @ V([0, 1.0, 0]); ch, e.chato = e.chato, 9.0
+    e.cone(m, c - u * 0.0036, c + u * 0.0036, R, R, 0.001); e.chato = 0.0
+    for s in (-1, 1): anel(e, m, c + u * s * 0.0036, R * 0.90, 0.0026, u, 17, 0.0005); e.bola(m, c + u * s * 0.0040, (R * 0.34, 0.0036, R * 0.44), g, 0.001); e.cone(m, c + g @ V([-R * 0.34, s * 0.0040, R * 0.58]), c + g @ V([R * 0.34, s * 0.0040, R * 0.58]), 0.0028, 0.0028, 0.0005)
+    e.chato = ch
 
 
-@item("coin", 1000, 0.0020)
+@item("coin", 1100, 0.0019)
 def _(e, r):
-    for i in range(4): moeda(e, (-0.030 + 0.003 * math.sin(i * 2), 0.0045 + 0.0092 * i, -0.012 + 0.003 * math.cos(i * 3)), rot(y=40 * i), "latao" if i % 2 else "ouro")
-    for i in range(2): moeda(e, (0.046, 0.0045 + 0.0092 * i, -0.022 + 0.004 * i), rot(y=70 * i), "cobre" if i == 0 else "latao")
-    moeda(e, (0.022, 0.032, 0.046), rot(x=58, z=-10), "ouro"); moeda(e, (-0.052, 0.0045, 0.050), rot(y=20), "cobre")
+    for i in range(4): moeda(e, (-0.034 + 0.003 * math.sin(i * 2), 0.0055 + 0.0118 * i, -0.022 + 0.003 * math.cos(i * 3)), rot(y=40 * i), "latao" if i % 2 else "ouro")
+    for i in range(2): moeda(e, (0.052, 0.0055 + 0.0118 * i, -0.026 + 0.004 * i), rot(y=70 * i), "cobre" if i == 0 else "latao")
+    moeda(e, (0.024, 0.038, 0.034), rot(x=62, z=-10), "ouro"); moeda(e, (-0.042, 0.0055, 0.062), rot(y=20, x=4), "cobre")
 
 
 @item("gema", 500, 0.0020)
