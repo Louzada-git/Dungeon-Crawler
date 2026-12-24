@@ -5,6 +5,8 @@ class_name MonsterAnims
 ## its own poses when the first one appears; the .glb files are not touched:
 ##   golpe_volta     the way back of "attack": a rising backhand (armed hand)
 ##   golpe_esquerda  "attack" with the other hand (mirrored body)
+## and, for the guards, the three of them stooping ("_curvado"): they are so tall
+## that the weapon would pass over the adventurer's head.
 ## All of them land at half their length, like "attack".
 
 const FPS := 30.0
@@ -17,6 +19,8 @@ const AFTER := 0.12
 const LENGTH := 1.0
 const BACKHAND := "golpe_volta"
 const LEFT := "golpe_esquerda"
+const LOW := "_curvado"
+const TALL := 1.35
 ## Backhand: [moment, moment of "attack" it shows, turn of the trunk in degrees].
 const BACK_KEYS := [[0.0, 0.70, 0.0], [0.34, 0.60, 26.0], [0.40, 0.57, 18.0], [0.50, 0.485, -6.0], [0.60, 0.41, -24.0], [0.74, 0.38, -22.0], [1.0, 1.0, 0.0]]
 
@@ -24,7 +28,37 @@ const BACK_KEYS := [[0.0, 0.70, 0.0], [0.34, 0.60, 26.0], [0.40, 0.57, 18.0], [0
 static func impact(model: String, anim: String) -> float:
 	return Animacoes.impact(model, anim, 0.5)
 
-static func prepare(player: AnimationPlayer, sk: Skeleton3D) -> void:
+static func prepare(player: AnimationPlayer, sk: Skeleton3D, size: float = 1.0) -> void:
+	_first(player, sk)
+	if size < TALL or player == null or not player.has_animation(LEFT) or player.has_animation("attack" + LOW):
+		return
+	var library: AnimationLibrary = player.get_animation_library(player.get_animation_library_list()[0])
+	var keep: Array = save_pose(sk)
+	var most: float = clampf(18.0 + (size - TALL) * 45.0, 18.0, 36.0)
+	for name in ["attack", BACKHAND, LEFT]:
+		library.add_animation(name + LOW, _build(sk, _prefix(player.get_animation(name)), func(t: float) -> Array: return _stooped(player, sk, name, t, most)))
+	load_pose(sk, keep)
+
+## The animation a monster really plays for a blow.
+static func own(player: AnimationPlayer, name: String, size: float) -> String:
+	return name + LOW if size >= TALL and player != null and player.has_animation(name + LOW) else name
+
+static func _stooped(player: AnimationPlayer, sk: Skeleton3D, name: String, t: float, most: float) -> Array:
+	Hitbox.pose_at(player, sk, name, t * player.get_animation(name).length)
+	var share: float = smoothstep(0.28, 0.46, t) * (1.0 - smoothstep(0.66, 1.0, t)) - 0.25 * smoothstep(0.0, 0.25, t) * (1.0 - smoothstep(0.28, 0.40, t))
+	_bend(sk, _axes(sk)[0], most * share)
+	return save_pose(sk)
+
+## Turns the trunk around `axis` (space of the skeleton) by `degrees`.
+static func _bend(sk: Skeleton3D, axis: Vector3, degrees: float) -> void:
+	var spine: int = sk.find_bone("mixamorig_Spine")
+	if spine < 0:
+		return
+	var parent: Basis = sk.get_bone_global_pose(sk.get_bone_parent(spine)).basis.orthonormalized()
+	var turn := Basis((parent.inverse() * axis).normalized(), deg_to_rad(degrees))
+	sk.set_bone_pose_rotation(spine, (turn * Basis(sk.get_bone_pose_rotation(spine))).get_rotation_quaternion())
+
+static func _first(player: AnimationPlayer, sk: Skeleton3D) -> void:
 	if player == null or sk == null or not player.has_animation("attack") or player.has_animation(BACKHAND):
 		return
 	if sk.find_bone("mixamorig_RightHand") < 0 or sk.find_bone("mixamorig_LeftHand") < 0:
@@ -98,12 +132,7 @@ static func _backhand(player: AnimationPlayer, sk: Skeleton3D, t: float) -> Arra
 		load_pose(sk, from)
 	else:
 		_pose(player, sk, lerpf(a[1], b[1], f))
-	var spine: int = sk.find_bone("mixamorig_Spine")
-	if spine >= 0:
-		var parent: Basis = sk.get_bone_global_pose(sk.get_bone_parent(spine)).basis.orthonormalized()
-		var up: Vector3 = _axes(sk)[1]
-		var turn := Basis(parent.inverse() * up, deg_to_rad(lerpf(a[2], b[2], f)))
-		sk.set_bone_pose_rotation(spine, (turn * Basis(sk.get_bone_pose_rotation(spine))).get_rotation_quaternion())
+	_bend(sk, _axes(sk)[1], lerpf(a[2], b[2], f))
 	return save_pose(sk)
 
 ## [side, up] of the body in the space of the skeleton, from its rest.
