@@ -64,6 +64,8 @@ static func touches(capsule: Array, body: Array) -> bool:
 static func enemy_body(enemy) -> Array:
 	var r: float = float(enemy.stats.get("radius", 0.4))
 	var h: float = maxf(1.5 * float(enemy.stats.get("scale", 1.0)), r * 2.0 + 0.1)
+	if enemy.down:
+		h = 0.75
 	var at: Vector3 = enemy.global_position
 	return [at + Vector3(0, r, 0), at + Vector3(0, h - r, 0), r]
 
@@ -251,7 +253,9 @@ static func monster_claw(enemy, sk: Skeleton3D, view: Transform3D) -> Array:
 	var fore: Vector3 = bone_at(sk, view, "mixamorig_RightForeArm").origin
 	var hand: Vector3 = bone_at(sk, view, "mixamorig_RightHand").origin
 	var along: Vector3 = (hand - fore).normalized()
-	return [fore, hand + along * CLAW * size, CLAW_RADIUS * size]
+	# A weapon in the fist reaches past the claw.
+	var reach: float = CLAW * size + (0.35 if enemy.stats.has("arma") else 0.0)
+	return [fore, hand + along * reach, CLAW_RADIUS * size]
 
 ## The capsules a monster's attack goes through around its impact moment, with
 ## the claw moved forward by the lunge (the monster throws itself "lunge" metres
