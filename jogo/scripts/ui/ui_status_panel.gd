@@ -1,112 +1,95 @@
-extends PanelContainer
+extends Control
 class_name UiStatusPanel
-## Compact condition panel: icon, value and bar for each vital sign.
+## Life, breath and food as iron troughs at the foot of the screen. The number
+## of the life sits inside its trough; food only shows once it starts to matter.
 
 signal open_requested
 
 var game: DungeonGame
 var cells: Dictionary = {}
 
-## [id, icon, title]; the tooltip text comes from tip_text, with this adventurer's numbers.
-const ENTRIES := [
-	["health", "heart", "Vida"],
-	["stamina", "lungs", "Fôlego"],
-	["food", "bread", "Saciedade"],
-	["load", "weight", "Carga"],
-]
+## id: [title, place, size, liquid]
+const BARS := {
+	"health": ["Vida", Vector2(0, 0), Vector2(330, 30), "vida"],
+	"stamina": ["Fôlego", Vector2(0, 32), Vector2(262, 22), "folego"],
+	"food": ["Fome", Vector2(0, 56), Vector2(170, 18), "fome"],
+}
 
-## Tooltip of a cell, from the rules as they are now for this adventurer.
+## Tooltip of a bar, from the rules as they are now for this adventurer.
 func tip_text(id: String) -> String:
 	match id:
 		"health":
-			return "Vida atual. Não se recupera sozinha: uma bandagem restaura %d." % UiMoodles.bandage_heal(game)
+			return "Não volta sozinha. Uma atadura cura %d." % UiMoodles.bandage_heal(game)
 		"stamina":
-			return "Gasto ao correr, golpear e esquivar. Recupera %s por segundo parado ou caminhando." % UiStyle.fmt(game.player.stamina_regen(game.player.food <= DungeonPlayer.HUNGRY), 1)
+			return "Correr, bater e esquivar gastam. Volta %s por segundo." % UiStyle.fmt(game.player.stamina_regen(game.player.food <= DungeonPlayer.HUNGRY), 1)
 		"food":
-			return "Cai com o tempo, mais rápido correndo. Abaixo de %d, o fôlego recupera devagar." % roundi(DungeonPlayer.HUNGRY)
+			return "Cai com o tempo, e mais rápido se você correr. Abaixo de %d o fôlego demora a voltar." % roundi(DungeonPlayer.HUNGRY)
 		"load":
-			return "Peso na mochila. " + UiMoodles.load_rule(game)
+			return UiMoodles.load_rule(game)
 	return ""
 
 func _init(game_ref: DungeonGame) -> void:
 	game = game_ref
-	custom_minimum_size = Vector2(320, 0)
-	add_theme_stylebox_override("panel", UiStyle.box(UiStyle.PANEL, UiStyle.BORDER_SOFT, 1, Vector4(8, 5, 8, 7)))
-	mouse_filter = Control.MOUSE_FILTER_STOP
-	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	tooltip_text = "Abrir condição física  [H]"
-	gui_input.connect(func(event):
-		if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
-			open_requested.emit()
-	)
-	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 5)
-	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(column)
-	var head := HBoxContainer.new()
-	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(head)
-	var title := UiStyle.caps("Condição", 11, UiStyle.MUTED)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	head.add_child(title)
-	head.add_child(UiStyle.caps("H", 10, UiStyle.DIM))
-	var grid := HBoxContainer.new()
-	grid.add_theme_constant_override("separation", 10)
-	grid.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	column.add_child(grid)
-	for entry in ENTRIES:
-		var cell := Cell.new()
-		cell.title = entry[2]
-		cell.text_of = tip_text.bind(entry[0])
-		cell.add_theme_constant_override("separation", 3)
-		cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		cell.mouse_filter = Control.MOUSE_FILTER_PASS
-		cell.tooltip_text = entry[2]
-		grid.add_child(cell)
-		var row := HBoxContainer.new()
-		row.add_theme_constant_override("separation", 5)
-		row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		cell.add_child(row)
-		var icon := UiIcon.new(entry[1], UiStyle.TEXT, 18)
-		row.add_child(icon)
-		var value := UiStyle.label("", 14, UiStyle.TEXT, "semibold")
-		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		value.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
-		row.add_child(value)
-		var meter := UiStyle.bar(Vector2(0, 5), UiStyle.GOOD)
-		cell.add_child(meter)
-		var caption := UiStyle.caps(entry[2], 9, UiStyle.DIM)
-		cell.add_child(caption)
-		cells[entry[0]] = {"icon": icon, "value": value, "bar": meter, "last": ""}
+	custom_minimum_size = Vector2(330, 74)
+	size = custom_minimum_size
+	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for id in BARS:
+		var bar := Bar.new()
+		bar.title = BARS[id][0]
+		bar.text_of = tip_text.bind(id)
+		bar.liquid = BARS[id][3]
+		bar.position = BARS[id][1]
+		bar.size = BARS[id][2]
+		bar.tooltip_text = bar.title
+		bar.gui_input.connect(func(event):
+			if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+				open_requested.emit())
+		add_child(bar)
+		var value := UiStyle.shadowed(UiStyle.label("", 14, UiStyle.TEXT, "bold"))
+		value.position = Vector2(16, 2)
+		value.visible = id == "health"
+		bar.add_child(value)
+		cells[id] = {"bar": bar, "value": value}
 
 func refresh() -> void:
 	var p = game.player
 	if p == null:
 		return
-	_set_cell("health", p.health / p.max_health * 100.0, str(ceili(p.health)), p.health / p.max_health)
-	_set_cell("stamina", p.stamina / p.max_stamina * 100.0, str(ceili(p.stamina)), p.stamina / p.max_stamina)
-	_set_cell("food", p.food, str(ceili(p.food)), p.food / 100.0)
-	var w: float = game.inventory.weight()
-	var load_ratio: float = 1.0 if w <= game.inventory.comfort else (0.45 if w <= lerpf(game.inventory.comfort, game.inventory.capacity, 0.57) else 0.15)
-	_set_cell("load", w / game.inventory.capacity * 100.0, UiStyle.fmt(w) + " kg", load_ratio)
+	_set_bar("health", p.health / p.max_health, str(ceili(p.health)))
+	_set_bar("stamina", p.stamina / p.max_stamina, str(ceili(p.stamina)))
+	_set_bar("food", p.food / 100.0, str(ceili(p.food)))
+	cells["health"]["bar"].liquid = "sangrando" if p.bleeding else "vida"
+	cells["food"]["bar"].visible = p.food < 60.0
 
-func _set_cell(id: String, bar_value: float, text: String, ratio: float) -> void:
-	var cell: Dictionary = cells[id]
-	var color: Color = UiStyle.value_color(ratio)
-	if id == "health" and game.player.bleeding:
-		color = UiStyle.BLOOD
-	var key := "%s|%s" % [text, color.to_html()]
-	cell["bar"].value = bar_value
-	if cell["last"] == key:
-		return
-	cell["last"] = key
-	cell["value"].text = text
-	cell["value"].add_theme_color_override("font_color", UiStyle.TEXT if ratio >= 0.3 else color.lightened(0.2))
-	cell["icon"].set_kind(cell["icon"].kind, UiStyle.TEXT if ratio >= 0.6 else color.lightened(0.15))
-	UiStyle.set_bar_color(cell["bar"], color)
+func _set_bar(id: String, ratio: float, text: String) -> void:
+	cells[id]["bar"].ratio = ratio
+	if cells[id]["value"].text != text:
+		cells[id]["value"].text = text
 
-class Cell extends VBoxContainer:
+class Bar extends Control:
 	var title: String = ""
 	var text_of: Callable
+	var liquid: String = "vida"
+	var ratio: float = 1.0
+	## What was just lost stays pale for a moment before it drains.
+	var _trail: float = 1.0
+	var _wait: float = 0.0
+	var _drawn: String = ""
+	func _init() -> void:
+		mouse_filter = Control.MOUSE_FILTER_STOP
+	func _process(delta: float) -> void:
+		if ratio < _trail:
+			_wait += delta
+			if _wait > 0.35:
+				_trail = maxf(ratio, _trail - delta * 0.7)
+		else:
+			_trail = ratio
+			_wait = 0.0
+		var key := "%s%d|%d" % [liquid, roundi(ratio * size.x), roundi(_trail * size.x)]
+		if key != _drawn:
+			_drawn = key
+			queue_redraw()
+	func _draw() -> void:
+		UiStyle.draw_bar(self, Rect2(Vector2.ZERO, size), ratio, liquid, _trail)
 	func _make_custom_tooltip(_for_text: String) -> Object:
-		return UiStyle.tip(title, str(text_of.call()) + "\nClique para abrir a condição física  [H].")
+		return UiStyle.tip(title, str(text_of.call()))
