@@ -99,16 +99,18 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 
 ## Acerto por toque
 
-Desde 16/10/2026 (`systems/hitbox.gd`):
+Desde 24/12/2026 (`systems/swing.gd` e `systems/hitbox.gd`):
 
-- **Corpos:** cápsulas em pé. Monstro: a mesma do colisor (`radius` e altura pela `scale`). Aventureiro: 0,35 m de raio, 1,75 m de altura.
-- **Arma:** cápsula da mão até a ponta do modelo. A ponta sai dos vértices do modelo (`Hitbox.extent`, uma vez por arma), com a mesma pega da mão (`DungeonPlayer.MOUNTS`, `rest_rotation`, `hand_scale`). Hastes com `alinhar_ao_golpe` apontam na linha do golpe. Espessura por estilo (`Hitbox.RADIUS`). Punhos: antebraço até um pouco além da mão.
-- **Varredura:** quando o golpe acerta (`Combat.resolve_player_attack`), o esqueleto é posto na animação do golpe direto das trilhas (`Hitbox.pose_at`, sem depender do que o `AnimationPlayer` está tocando ou misturando), de `BEFORE` antes do impacto até `AFTER` depois, em `STEPS` passos, e depois volta. O corpo é considerado virado para a linha do golpe (`attack_facing`). Posições com a ponta atrás do corpo não contam (preparo nas costas). Quem a cápsula tocou é atingido, na ordem do toque, até `targets`; parede entre o aventureiro e o monstro segura o golpe.
-- **Habilidades e talentos** (`Hitbox.extras`, diferença para a arma pura): `range` a mais estica a ponta; `angle` a mais estica o trecho do movimento que conta e engrossa um pouco; `area_radius` e `width` a mais engrossam. `angle` ≥ 150 (Corte giratório) gira a lâmina, na posição mais longe, à volta inteira.
-- **Rastro:** `Vfx.swing_trail` desenha por onde a lâmina passou, com as mesmas cápsulas.
-- **Alcance mostrado:** `range` das armas corpo a corpo (e dos punhos) é o alcance da hitbox, medido por `tools/medir_alcance.gd`; um teste confere que continuam iguais. Rodar de novo depois de trocar modelo, pega ou animação de golpe.
-- **Monstros:** garra = antebraço direito até 0,32 × escala além da mão, na animação `attack`, adiantada pelo `lunge` (`Hitbox.monster_samples`, `monster_hits`). O modelo avança o mesmo no fim do preparo e volta na recuperação (`DungeonEnemy._lean`). A pancada do capataz continua em área (`slam_radius`), avisada pelo anel.
-- Captura: `tests/hitbox_capture.gd` (cápsulas de cada arma e monstro, rastro e bote).
+- **O golpe dura.** `Swing` acompanha a animação do ataque: a cada quadro de física varre a forma da arma do ponto anterior ao atual, em passos curtos, e chama `on_touch` na hora em que ela encosta em um corpo, uma vez por corpo. A pose vem do relógio do golpe, então dá o mesmo resultado em qualquer taxa de quadros. Não existe raio, cone nem limite de alvos.
+- **Forma da arma** (`Hitbox.shape`): cápsulas medidas dos vértices do modelo: fio, cabeça atravessada (martelo, machado, foice…) e cabo, que fere pouco (`SHAFT_DAMAGE`).
+- **Corpos** (`Hitbox.enemy_body`): uma cápsula em pé ou, para os bichos baixos e largos, a lista `corpo` do monstro em `inimigos.json`.
+- **Quem apanha depois** no mesmo golpe recebe a fração `corte` do dano (`Combat.land`).
+- **Passos** (`golpes` em `itens.json` e `tecnicas.json`): animação, tempo, recuperação, dano, avanço do corpo, giro, empurrão. `Techniques.step` resolve as stats de cada um; `player.gd` toca a sequência; `technique_moves.gd` faz o que vai além do golpe.
+- **Monstros:** `Swing.of_monster` (garra ou arma na mão) e `BodySweep` (investida, salto, garra esquerda e as partes animadas de `CreatureVisual.strike_capsules`). No máximo dois agressores por vez (`Encounters`).
+- **O que ainda é zona, de propósito:** explosão e fogo no chão (`Danger`) e a onda (`EnemyShot.Wave`), que só acerta na frente do anel.
+- **Alcance mostrado:** `range` é medido por `tools/medir_alcance.gd`. Rodar de novo depois de trocar modelo, pega ou animação de golpe.
+- **Corpos em movimento** usam o modo flutuante do Godot, travados na altura: o jogo é plano, e a lógica de chão parava o corpo ao raspar numa quina.
+- F3 mostra as cápsulas no jogo. Captura: `tests/hitbox_capture.gd`. Testes: `tests/hitbox_test.gd`, `fluidez_test.gd`, `tecnicas_test.gd`, `monstros_test.gd`; `tests/partida_bot.gd` joga a descida inteira.
 
 ## Loja
 
@@ -193,10 +195,10 @@ Decisões de 15/10/2026: só físicas por enquanto (a magia vem depois); montar 
 
 ## Filtro PSX
 
-- **Pós-processamento** (`PsxFilter.POST_SHADER`) num `CanvasLayer` de camada 0, abaixo do HUD (camada 1): a imagem é tirada em blocos de cerca de 300 linhas (`LINES`; 3 px numa janela de 900), cada bloco é a média dos seus pixels, e a cor cai para 15 bits (`COLOR_LEVELS` = 32 por canal) com pontilhado ordenado 4×4.
+- **Pós-processamento** (`PsxFilter.POST_SHADER`) num `CanvasLayer` de camada 0, abaixo do HUD (camada 1): a imagem é tirada em blocos (`STRENGTHS`: cerca de 540 linhas no leve, 300 no forte), cada bloco é a média dos seus pixels, e a cor cai para 15 bits (`COLOR_LEVELS` = 32 por canal) com pontilhado ordenado 4×4.
 - **Materiais:** todo `StandardMaterial3D` opaco e iluminado vira um `ShaderMaterial` (`SURFACE_SHADER`) com a mesma cor, textura, cor de vértice, rugosidade, metal e emissão, textura lida sem suavização e vértices presos à mesma grade de 300 linhas (o tremido do PS1). A troca acontece quando o nó entra na árvore (`node_added`, adiada para o fim do quadro); lotes de `MultiMeshInstance3D` recebem uma cópia da malha. Materiais transparentes, sem sombra (anéis, chamas) e com `no_depth_test` ficam como estão.
 - **Texto do mundo:** cada `Label3D` sai da câmera (`layers = 0`) e é desenhado como `Label` 2D nítido na posição projetada, com o mesmo tamanho na tela (`font_size × pixel_size × altura da janela / camera.size`).
-- **Liga/desliga:** botão "Filtro PSX" na pausa; `main.set_psx` guarda a escolha em `user://configuracoes.cfg` (`[video] psx`). Desligar devolve os materiais originais, guardados em metadados de cada nó. Padrão: ligado.
+- **Liga/desliga:** botão "Filtro PSX" na pausa (desligado, leve, forte); `main.set_psx_strength` guarda a escolha em `user://configuracoes.cfg` (`[video] psx_forca`). Desligar devolve os materiais originais, guardados em metadados de cada nó. Padrão: ligado.
 - Captura de comparação: `tests/psx_capture.gd`.
 
 ## Câmera
