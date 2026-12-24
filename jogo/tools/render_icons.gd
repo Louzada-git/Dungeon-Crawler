@@ -7,7 +7,8 @@ extends SceneTree
 
 const SIZE: int = 128
 const OUT: String = "res://assets/ui/icones"
-# Framing per item or container: [rotation in degrees, framing margin, camera pitch].
+# Framing per item or container: [rotation in degrees, framing margin, camera pitch,
+# optional share of the length to show, from the tip: poles are too thin whole].
 const FRAMING = {
 	"coin": [Vector3(0, -8, 0), 1.14, 42.0],
 	"mapa": [Vector3(0, 18, 0), 1.10, 62.0],
@@ -17,6 +18,10 @@ const FRAMING = {
 	"cenoura": [Vector3(0, 0, -35), 1.10, 14.0],
 	"anel_prata": [Vector3(0, 28, 0), 1.14, 30.0],
 	"bandage": [Vector3(0, 24, 0), 1.14, 32.0],
+	"spear": [Vector3(0, 0, -45), 1.06, 35.0, 0.36],
+	"lanca_longa": [Vector3(0, 0, -45), 1.06, 35.0, 0.32],
+	"alabarda": [Vector3(0, 0, -45), 1.06, 35.0, 0.34],
+	"tridente": [Vector3(0, 0, -45), 1.06, 35.0, 0.45],
 	"bau": [Vector3(0, 30, 0), 1.18, 30.0],
 	"saco": [Vector3(0, 20, 0), 1.25, 30.0],
 }
@@ -115,6 +120,12 @@ func render_all() -> void:
 			extent = maxf(extent, absf(corner.dot(basis.x)))
 			extent = maxf(extent, absf(corner.dot(basis.y)))
 		camera.size = extent * 2.0 * entry[2]
+		if framing.size() > 3:
+			var share: float = framing[3]
+			var tip: Vector3 = holder.transform.basis.y * bounds.size.length() * 0.5
+			var ahead: Vector3 = basis.x * tip.dot(basis.x) + basis.y * tip.dot(basis.y)
+			camera.position += ahead * (1.0 - share)
+			camera.size *= share
 		camera.near = 0.05
 		camera.far = 40.0
 		for i in 6:
