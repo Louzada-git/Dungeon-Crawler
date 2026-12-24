@@ -382,11 +382,11 @@ func _build_pause() -> void:
 	sound_button.custom_minimum_size.y = 34
 	left.add_child(sound_button)
 	psx_button = UiStyle.button(psx_label(), func():
-		game.set_psx(not game.psx.enabled)
+		game.set_psx_strength((game.psx.strength + 1) % 3)
 		psx_button.text = psx_label()
 	)
 	psx_button.custom_minimum_size.y = 34
-	psx_button.tooltip_text = "Visual de PlayStation: imagem em pixels grandes, cores com pontilhado\ne vértices que tremem. O HUD continua nítido."
+	psx_button.tooltip_text = "Visual de PlayStation: pixels grandes, cores com pontilhado e vértices que\ntremem. Leve deixa ver as texturas; forte é o de 1997. O HUD continua nítido."
 	left.add_child(psx_button)
 	camera_button = UiStyle.button(camera_label(), func():
 		game.set_camera_mode(GameCamera.ISO if game.third_person() else GameCamera.THIRD)
@@ -805,7 +805,7 @@ func _build_crosshair() -> void:
 	crosshair.visible = false
 
 func psx_label() -> String:
-	return "Filtro PSX: ligado" if game.psx.enabled else "Filtro PSX: desligado"
+	return "Filtro PSX: %s" % PsxFilter.NAMES[game.psx.strength]
 
 func toggle_inventory() -> void:
 	if game.ended:
