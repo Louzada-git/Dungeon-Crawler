@@ -81,7 +81,7 @@ static func action_name(game: DungeonGame, id: String) -> String:
 func use(game: DungeonGame, slot: int) -> bool:
 	var id: String = at(slot)
 	if id == "":
-		game.message("Espaço %d vazio. Arraste um item da mochila para ele, ou selecione o item na mochila e aperte %d." % [slot + 1, slot + 1], 3)
+		game.message("Nada na tecla %d. Arraste um item da mochila para a barra." % (slot + 1), 3)
 		return false
 	var data: Dictionary = Items.info(id)
 	var name: String = str(data.get("name", id))
