@@ -7,19 +7,19 @@ cd "$(dirname "$0")"
 OUT="${1:-../entrega}"
 mkdir -p "$OUT"
 OUT="$(cd "$OUT" && pwd)"
-rm -f "$OUT"/Dungepm-*.zip "$OUT"/Dungepm-*.tar.xz
+rm -f "$OUT"/Fundo-*.zip "$OUT"/Fundo-*.tar.xz
 # 1. Executável Linux, com licenças e créditos.
-tar -C outputs -cJf "$OUT/Dungepm-linux.tar.xz" linux
+tar -C outputs -cJf "$OUT/Fundo-linux.tar.xz" linux
 # 1b. Executável Windows (o jogo vai dentro do .exe), com as mesmas licenças e créditos.
-if [ -f outputs/windows/Dungepm.exe ]; then
+if [ -f outputs/windows/Fundo.exe ]; then
     TMPW="$(mktemp -d)"
-    mkdir "$TMPW/Dungepm"
-    cp outputs/windows/Dungepm.exe outputs/linux/*.txt "$TMPW/Dungepm/"
-    (cd "$TMPW" && zip -qr "$OUT/Dungepm-windows.zip" Dungepm)
+    mkdir "$TMPW/Fundo"
+    cp outputs/windows/Fundo.exe outputs/linux/*.txt "$TMPW/Fundo/"
+    (cd "$TMPW" && zip -qr "$OUT/Fundo-windows.zip" Fundo)
     rm -rf "$TMPW"
 fi
 # 2. Projeto do jogo (pasta jogo/ da Godot) e o guia de como jogar.
-zip -qr "$OUT/Dungepm-jogo.zip" jogo outputs/LEIA-ME.md -x "jogo/.godot/*" "*__pycache__*" "*.blend1"
+zip -qr "$OUT/Fundo-jogo.zip" jogo outputs/LEIA-ME.md -x "jogo/.godot/*" "*__pycache__*" "*.blend1"
 # 3. Capturas de revisão, em JPG para caber no limite de envio (originais ficam em revisao/).
 TMP="$(mktemp -d)"
 python3 - "$TMP" <<'PY'
@@ -37,8 +37,8 @@ for root, _, files in os.walk("revisao"):
             with open(src, "rb") as a, open(os.path.join(out_dir, f), "wb") as b:
                 b.write(a.read())
 PY
-(cd "$TMP" && zip -qr "$OUT/Dungepm-revisao.zip" revisao)
+(cd "$TMP" && zip -qr "$OUT/Fundo-revisao.zip" revisao)
 rm -rf "$TMP"
 # 4. Planejamento, verificação e fontes de arte.
-zip -qr "$OUT/Dungepm-documentos-e-arte.zip" *.md outputs/VERIFICACAO.md arte empacotar.sh -x "*.blend1"
+zip -qr "$OUT/Fundo-documentos-e-arte.zip" *.md outputs/VERIFICACAO.md arte empacotar.sh -x "*.blend1"
 ls -la "$OUT"
