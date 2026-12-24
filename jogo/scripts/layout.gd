@@ -17,6 +17,8 @@ var rooms: Array[Dictionary] = []
 ## Finding the room of a position is asked many times per frame (every monster
 ## checks the shelter), so it is a lookup instead of a walk over all rooms.
 var room_of_cell: Dictionary = {}
+## Pools: cell -> "agua", "ossos" (both slow the step) or "lava" (burns; monsters go around it).
+var liquids: Dictionary = {}
 var pathfinder = AStarGrid2D.new()
 
 static func load_world(id: String) -> Dictionary:
@@ -35,7 +37,7 @@ func _init(description: Dictionary = {}) -> void:
 	camp = cell(world["camp"])
 	camp_exit = cell(world["camp_exit"])
 	for entry in world["rooms"]:
-		rooms.append({"id": entry["id"], "name": str(TranslationServer.translate(entry["name"])), "rect": rect(entry["rect"]), "safe": entry.get("safe", false)})
+		rooms.append({"id": entry["id"], "name": str(TranslationServer.translate(entry["name"])), "rect": rect(entry["rect"]), "safe": entry.get("safe", false), "type": str(entry.get("type", ""))})
 	for i in rooms.size():
 		var r: Rect2i = rooms[i]["rect"]
 		carve(r)
@@ -59,6 +61,12 @@ func _init(description: Dictionary = {}) -> void:
 	for x in size.x:
 		for y in size.y:
 			pathfinder.set_point_solid(Vector2i(x, y), not floors.has(Vector2i(x, y)))
+	for entry in world.get("liquid", []):
+		var c: Vector2i = cell(entry)
+		if floors.has(c):
+			liquids[c] = str(world.get("liquid_kind", "agua"))
+			if liquids[c] == "lava":
+				pathfinder.set_point_solid(c, true)
 
 func carve(area: Rect2i) -> void:
 	for x in range(area.position.x, area.end.x):
@@ -70,6 +78,10 @@ func to_world(c: Vector2i) -> Vector3:
 
 func to_cell(pos: Vector3) -> Vector2i:
 	return Vector2i(roundi(pos.x / CELL), roundi(pos.z / CELL))
+
+## What the ground is made of at a position: "", "agua", "ossos" or "lava".
+func liquid_at(pos: Vector3) -> String:
+	return str(liquids.get(to_cell(pos), ""))
 
 func is_floor(c: Vector2i) -> bool:
 	return floors.has(c)
