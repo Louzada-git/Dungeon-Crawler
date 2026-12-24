@@ -44,18 +44,18 @@ func fill(list: Array, color: Color, outline: bool = true) -> void:
 	if outline:
 		var closed := poly.duplicate()
 		closed.append(poly[0])
-		draw_polyline(closed, outline_color, maxf(1.0, _f() * 0.9), true)
+		draw_polyline(closed, outline_color, maxf(1.0, _f() * 0.9), false)
 
 func stroke(list: Array, color: Color, width: float = 1.6) -> void:
-	draw_polyline(pts(list), color, maxf(1.0, width * _f()), true)
+	draw_polyline(pts(list), color, maxf(1.0, width * _f()), false)
 
 func disc(x: float, y: float, r: float, color: Color, outline: bool = true) -> void:
 	draw_circle(P(x, y), r * _f(), color)
 	if outline:
-		draw_arc(P(x, y), r * _f(), 0, TAU, 32, outline_color, maxf(1.0, _f() * 0.9), true)
+		draw_arc(P(x, y), r * _f(), 0, TAU, 32, outline_color, maxf(1.0, _f() * 0.9), false)
 
 func ring(x: float, y: float, r: float, color: Color, width: float = 1.6, a0: float = 0.0, a1: float = TAU) -> void:
-	draw_arc(P(x, y), r * _f(), a0, a1, 32, color, maxf(1.0, width * _f()), true)
+	draw_arc(P(x, y), r * _f(), a0, a1, 32, color, maxf(1.0, width * _f()), false)
 
 func ellipse(cx: float, cy: float, rx: float, ry: float, a0: float = 0.0, a1: float = TAU, steps: int = 24) -> Array:
 	var out: Array = []
