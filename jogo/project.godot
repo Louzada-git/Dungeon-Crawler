@@ -11,10 +11,12 @@ window/size/viewport_height=900
 window/size/window_width_override=1280
 window/size/window_height_override=800
 window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
 
 [rendering]
 renderer/rendering_method="gl_compatibility"
-limits/opengl/max_lights_per_object=16
+limits/opengl/max_renderable_lights=128
+limits/opengl/max_lights_per_object=24
 renderer/rendering_method.mobile="gl_compatibility"
 textures/default_filters/use_nearest_mipmap_filter=false
 environment/defaults/default_clear_color=Color(0.027,0.04,0.047,1)
