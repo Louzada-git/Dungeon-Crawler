@@ -235,9 +235,12 @@ func run(target, capture: bool) -> void:
 	enemy.stagger = 0
 	enemy.windup = 0
 	enemy.set_physics_process(true)
-	await wait_frames(4)
-	check(enemy.windup > 0 and enemy.telegraph.visible,"Monstro sinaliza o golpe antes de causar dano")
-	await wait_frames(48)
+	for i in 60:
+		await wait_frames(1)
+		if enemy.telegraph.visible:
+			break
+	check(enemy.windup > 0 and enemy.telegraph.visible and p.health == 100,"Monstro sinaliza o golpe antes de causar dano")
+	await wait_frames(70)
 	check(p.health < 100,"Máquina de estados do monstro conclui ataque real")
 	enemy.position = game.layout.to_world(Vector2i(9,12))
 	enemy.aggro = true
@@ -1027,24 +1030,26 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	var foe = e0
 	fresh(foe,at+Vector3(1.6,0,0))
 	foe.committed = Vector3.LEFT
-	var claw: Array = Hitbox.monster_samples(foe)
-	check(not claw.is_empty() and claw.all(func(c): return (c[1]-foe.global_position).dot(Vector3.LEFT) > 0.0),"Garra do monstro varre à frente dele")
-	check(Hitbox.monster_hits(game,foe),"Garra acerta o aventureiro na distância em que o monstro ataca")
+	var near: float = MonsterMoves.reach(foe,"attack")
+	foe.position = at+Vector3(near-0.1,0,0)
+	check(claw_touches(foe),"Garra acerta quem está ao alcance dela (%.2f m)" % near)
 	foe.committed = Vector3.RIGHT
-	check(not Hitbox.monster_hits(game,foe),"Garra não acerta quem está atrás do monstro")
+	check(not claw_touches(foe),"Garra não acerta quem está atrás do monstro")
 	foe.committed = Vector3.LEFT
-	foe.position = at+Vector3(foe.reach+0.7,0,0)
-	check(not Hitbox.monster_hits(game,foe),"Garra não acerta além do alcance do golpe")
-	foe.position = at+Vector3(1.6,0,0)
-	var base_lunge: float = float(foe.stats.get("lunge",0.0))
-	foe.stats["lunge"] = 0.0
-	foe.position = at+Vector3(foe.reach,0,0)
-	var without: bool = Hitbox.monster_hits(game,foe)
-	foe.stats["lunge"] = base_lunge
-	check(not without and Hitbox.monster_hits(game,foe),"O bote do monstro (lunge) leva a garra até o alcance de ataque")
-	foe._lean(1.0)
-	check(absf(foe.visual.position.x+base_lunge) < 0.01,"Modelo do monstro avança com o bote")
-	foe._lean(0.0)
+	foe.position = at+Vector3(near+0.15,0,0)
+	check(not claw_touches(foe),"Garra não acerta além do alcance do golpe")
+	# The step of the blow is the body moving: from past the claw's reach it still gets there.
+	var from: float = MonsterMoves.start_at(foe,foe.blows["curto"])-0.05
+	fresh(foe,at+Vector3(from,0,0))
+	p.position = at
+	p.invulnerable = 0
+	p.health = 100
+	foe.plan = foe.blows["curto"]
+	foe._begin_attack(p)
+	foe.set_physics_process(true)
+	await wait_frames(75)
+	foe.set_physics_process(false)
+	check(from > near and foe.position.x < at.x+from-0.15 and p.health < 100,"O passo do golpe leva o corpo e a garra até quem está a %.2f m" % from)
 	# The real state machine: the claw lands when the player stays, misses when the player steps back.
 	p.position = at
 	p.invulnerable = 0
@@ -1057,16 +1062,27 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	foe.attack_recovery = 0
 	foe.memory = 3.0
 	foe.set_physics_process(true)
-	await wait_frames(4)
+	for i in 60:
+		await wait_frames(1)
+		if foe.windup > 0:
+			break
 	check(foe.windup > 0,"Monstro começa o golpe ao alcance")
-	p.position = at+Vector3(-1.6,0,0)
+	p.position = at+Vector3(-2.4,0,0)
 	await wait_frames(60)
 	check(p.health == 100,"Recuar durante o preparo escapa da garra")
 	foe.set_physics_process(false)
-	foe._lean(0.0)
+	foe.cancel_blow()
 	p.position = at
 	inv.remove("sword")
 	inv.remove("katana")
+
+## The claw of `foe` goes through its whole blow, standing: does it touch the adventurer?
+func claw_touches(foe) -> bool:
+	var got: Array = [false]
+	var blow = foe.make_sweep("attack")
+	blow.on_touch = func(_target, _point, _direction): got[0] = true
+	blow.finish()
+	return got[0]
 
 func test_proficiencies() -> void:
 	get_tree().paused = false
@@ -2422,10 +2438,9 @@ func test_characters() -> void:
 	e.animator.speed_scale = 0.6
 	e._begin_attack(game.player)
 	var playing: String = e.animator.current_animation
-	var length: float = e.animator.get_animation(playing).length
-	var hit_at: float = Animacoes.impact(str(e.stats.get("model","")),playing,0.0) * length
-	check(playing == "attack" and is_equal_approx(e.animator.get_playing_speed(),hit_at / e.windup),"Golpe do monstro chega no fim do preparo")
-	e.windup = 0
+	var raising: float = e._raised_at/e.animator.get_playing_speed()
+	check(playing != "" and is_equal_approx(raising+e._strike_time,e.windup),"Golpe do monstro chega no fim do preparo: ergue a garra, segura e desce de uma vez")
+	e.cancel_blow()
 	e.animator.play("idle")
 
 ## Third-person camera option: camera behind the character, mouse look, walls whole.
