@@ -2,7 +2,8 @@ extends Node
 class_name Encounters
 ## Rooms that close on the adventurer: the ambushes, with their waves, and the
 ## fight with the guard of the floor. Gates rise in every opening of the room
-## and fall when it is over.
+## and fall when it is over. It also says who may strike: at most CLOSE monsters
+## hand to hand and FAR shooting at the same moment, the others circle and wait.
 
 var game: DungeonGame
 ## Room rect closed now, and its gates: [{node, body}].
@@ -13,6 +14,44 @@ var ambush: Dictionary = {}
 var _wave: int = 0
 var _wait: float = 0.0
 var _foes: Array = []
+
+const CLOSE := 2
+const FAR := 2
+## Monsters with leave to strike now.
+var _striking: Array = []
+var _hunters: Array = []
+var _hunters_at: int = -1000
+
+## Leave to strike for `enemy`; it gives it back with end_turn (or it expires).
+func ask_turn(enemy: DungeonEnemy) -> bool:
+	_striking = _striking.filter(func(e): return is_instance_valid(e) and e.alive and not e.down and e.turn_time > 0)
+	if _striking.has(enemy):
+		return true
+	var shooter: bool = _shoots(enemy)
+	var busy: int = _striking.filter(func(e): return _shoots(e) == shooter).size()
+	if busy >= (FAR if shooter else CLOSE) and not enemy.boss:
+		return false
+	enemy.turn_time = 3.0
+	_striking.append(enemy)
+	return true
+
+## A blow that began without asking counts too.
+func take_turn(enemy: DungeonEnemy) -> void:
+	if not _striking.has(enemy):
+		_striking.append(enemy)
+
+func end_turn(enemy: DungeonEnemy) -> void:
+	_striking.erase(enemy)
+
+static func _shoots(enemy: DungeonEnemy) -> bool:
+	return enemy.ia in ["atirador", "conjurador", "voador"]
+
+## Monsters after the adventurer, looked up a few times per second.
+func hunters() -> Array:
+	if Engine.get_physics_frames() - _hunters_at > 12:
+		_hunters_at = Engine.get_physics_frames()
+		_hunters = game.enemies.filter(func(e): return e.alive and e.aggro and not e.down)
+	return _hunters
 
 func locked() -> bool:
 	return closed.size != Vector2i.ZERO

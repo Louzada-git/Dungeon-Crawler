@@ -63,21 +63,21 @@ func run(target) -> void:
 	check(game.interaction_text().contains("trancada") and game.interaction()["action"] == "descida_trancada", "Descida aparece trancada com o capataz vivo")
 	game.interact()
 	check(game.current_floor == 1, "Não desce enquanto o chefe vive")
-	# Boss slam hits around it, even behind; fury below half life.
+	# The slam: the weapon comes down and a wave runs from where it met the floor.
 	p.position = boss.position + Vector3(-2.4, 0, 0)
 	p.health = 100
 	p.invulnerable = 0
 	boss.aggro = true
-	boss.attacks_done = boss.stats["golpes"].find("pancada")
+	boss.attacks_done = boss.stats["sequencia"].find("pancada")
 	boss.cooldown = 0
 	boss.attack_recovery = 0
 	boss.visual.rotation.y = 0
 	boss._begin_attack(p)
-	check(boss.slamming and boss.windup > 1.0, "Na vez da pancada o guarda bate em área, com aviso longo")
+	check(boss.slamming and boss.windup > 1.0, "Na vez da pancada o guarda ergue a arma por mais de 1 s")
 	boss.set_physics_process(true)
 	await frames(80)
 	boss.set_physics_process(false)
-	check(p.health < 100, "Golpe em área acerta o personagem ao redor do chefe")
+	check(p.health < 100, "A arma ou a onda da pancada fere quem está na frente")
 	var base_speed: float = boss.speed
 	boss.receive_damage(boss.maximum_health * 0.55, Vector3.RIGHT)
 	check(boss.enraged and boss.speed > base_speed, "Chefe fica furioso abaixo da metade da vida")

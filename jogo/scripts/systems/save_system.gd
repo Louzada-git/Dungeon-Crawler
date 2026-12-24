@@ -144,7 +144,7 @@ static func restore_enemy(enemy, data: Dictionary) -> void:
 	enemy.rush_time = 0
 	enemy.burn_time = 0
 	enemy.attack_recovery = 0
-	enemy.telegraph.hide()
+	enemy.cancel_blow()
 	enemy.stuck = {}
 	var stuck = data.get("stuck", {})
 	if stuck is Dictionary:

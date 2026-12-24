@@ -41,8 +41,7 @@ func run() -> void:
 			if column == 4:
 				c.die()
 			if column == 3 and kind == "mimico":
-				c.lash(2.0)
-				c._tongue = 0.2
+				c.tongue = 2.0
 			for i in 10:
 				c.animate(pose[0] * 0.1 if column != 3 else 0.0, pose[1], pose[2], pose[3])
 			column += 1
