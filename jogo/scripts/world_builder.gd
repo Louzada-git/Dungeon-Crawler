@@ -469,7 +469,7 @@ static func campfire(world: Node3D, pos: Vector3) -> Node3D:
 	return fire
 
 ## The merchant of the floor, with a crate, a barrel and a sack beside him.
-## His model is MERCHANT_MODEL ("mercador" once it exists, else the adventurer, tinted).
+const MERCHANT_MODEL := "res://assets/regioes/bichos/mercador.glb"
 static func merchant(game: DungeonGame, pos: Vector3, facing_point: Vector3) -> Node3D:
 	var holder := Node3D.new()
 	holder.name = "Mercador"
@@ -479,12 +479,9 @@ static func merchant(game: DungeonGame, pos: Vector3, facing_point: Vector3) -> 
 	dir.y = 0
 	if dir.length() > 0.05:
 		holder.rotation.y = atan2(dir.x, dir.z)
-	var own: bool = ResourceLoader.exists("res://assets/originais/mercador.glb")
-	var body: Node3D = Visuals.model("mercador" if own else DungeonPlayer.MODEL)
+	var body: Node3D = Visuals.scene(MERCHANT_MODEL)
 	body.name = "Corpo"
 	holder.add_child(body)
-	if not own:
-		Visuals.tint(body, Color("c9b49a"))
 	Visuals.play(Visuals.animation(body), "idle")
 	var solid := StaticBody3D.new()
 	var shape := CollisionShape3D.new()
