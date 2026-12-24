@@ -2,6 +2,28 @@
 
 Mapa rápido de onde cada coisa vive. Atualizado em 18/10/2026 (revisão do código: tipos, desempenho dos andares grandes, iluminação, leitura dos dados).
 
+## Reforma de 23/12/2026
+
+O que mudou por cima do que está descrito abaixo:
+
+| Peça | Onde |
+| --- | --- |
+| Regiões, tamanho dos andares, monstros por andar, guardas, cores | `data/regioes.json`, `systems/regions.gd` |
+| Formas das salas, líquidos, armadilhas, emboscadas, arcos | `systems/labyrinth_generator.gd` |
+| Relíquias | `data/reliquias.json`, `systems/relics.gd`, `ui/ui_relic_window.gd` |
+| Altar, fonte, lápide, relicário | `systems/features.gd`, `data/lapides.json` |
+| Grades, ondas e luta com o guarda | `systems/encounters.gd` |
+| Golpes dos guardas | `systems/boss_moves.gd`; a lista de cada um está em `golpes`, no `inimigos.json` |
+| Tiros, onda, círculos de perigo e fogo no chão | `systems/enemy_shot.gd`, `systems/danger.gd` |
+| Água, ossos e lava | `systems/liquids.gd` |
+| Peças que quebram | `systems/breakables.gd` |
+| Bichos sem esqueleto | `systems/creature_visual.gd` |
+| Modelos e texturas das regiões | `assets/regioes/`, gerados por `../arte/fontes/forja/` |
+
+- **Andares:** 9, 11, 13, 12, 14, 16, 14, 16 e 18 salas; depois do final, 24, 40, 60, 100, 200, 400 e daí dobra.
+- **Força por andar:** +12% de vida e +5,5% de dano.
+- **Save versão 3:** guarda também relíquias, preço pago nos altares e `marks` (o que já foi usado ou quebrado no andar). O save anterior fica como `.anterior`; um save que não abre vira `.recusado` e nunca apaga o mapa conhecido.
+
 ## Dados (`data/`)
 
 | Arquivo | Conteúdo |
