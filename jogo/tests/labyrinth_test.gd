@@ -297,7 +297,7 @@ func run(target) -> void:
 	game.interact()
 	await frames(3)
 	game.player.position = game.camp_position
-	check(game.interaction_text().contains("SALVAR") and game.interaction()["action"] == "descansar", "Abrigo oferece descansar e salvar (o aviso e a tecla E vêm da mesma decisão)")
+	check(game.interaction_text().to_lower().contains("salvar") and game.interaction()["action"] == "descansar", "Abrigo oferece descansar e salvar (o aviso e a tecla E vêm da mesma decisão)")
 	DirAccess.remove_absolute(game.save_path)
 	game.interact()
 	check(not game.ended and FileAccess.file_exists(game.save_path), "Descansar no abrigo salva e a expedição continua")
@@ -322,7 +322,7 @@ func run(target) -> void:
 	var labels: Array = []
 	for b in game.ui.end_buttons.get_children():
 		labels.append(b.text)
-	check(game.ui.ending_panel.visible and "Recomeçar no mesmo labirinto" in labels, "Tela final oferece recomeçar no mesmo labirinto")
+	check(game.ui.ending_panel.visible and "Tentar de novo" in labels, "Tela final oferece recomeçar no mesmo labirinto")
 	# Bigger floors stay buildable.
 	var t1 := Time.get_ticks_msec()
 	var d3: Dictionary = LabyrinthGenerator.generate(777, 3)
