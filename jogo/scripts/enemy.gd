@@ -1,8 +1,11 @@
 extends CharacterBody3D
 class_name DungeonEnemy
 ## Monster driven by its type in data/inimigos.json, scaled by the floor level.
-## Bosses add a telegraphed area slam every third attack and get furious below
-## half health. Monsters far from the player sleep to keep big floors cheap.
+## "ia" in the data picks how it fights: most walk up and strike; others leap,
+## shoot, cast, fly or burst when they fall. Guards (boss) go through a list of
+## blows (BossMoves) and get furious below half health. Skeletons ("remonta")
+## put themselves together again unless they are finished on the ground.
+## Monsters far from the player sleep to keep big floors cheap.
 
 const SLEEP_DISTANCE := 26.0
 ## How far a monster sees when its type does not say ("sight" in inimigos.json).
@@ -59,6 +62,37 @@ var stuck: Dictionary = {}
 var sneak_budget: float = 0.0
 ## Far from the adventurer and not hunting: hidden, and its animation stopped.
 var asleep: bool = false
+## Way of fighting ("corpo", "saltador", "atirador", "conjurador", "voador", "bomba").
+var ia: String = "corpo"
+## Came during play (ambush, boss, Carpideira): it is not in the floor's
+## description, so saves and floor states leave it out.
+var summoned: bool = false
+## Leaves something behind when it dies.
+var loot: bool = true
+## Fallen skeleton waiting to rise: seconds left. Any blow now ends it.
+var down: bool = false
+var down_time: float = 0.0
+var burn_time: float = 0.0
+var burn_dps: float = 0.0
+var _burn_fx: float = 0.0
+var slow_time: float = 0.0
+var slow_share: float = 0.0
+## Shield knocked aside: seconds without it.
+var guard_open: float = 0.0
+## A rush or a leap: seconds left, its velocity and whether it already hit.
+var rush_time: float = 0.0
+var rush_velocity: Vector3 = Vector3.ZERO
+var rush_hit: bool = false
+var leaping: bool = false
+## Blow a guard is preparing ("golpe", "pancada", "investida"...).
+var move: String = "golpe"
+## Seconds hunting without reaching the adventurer (guards change blow).
+var chase: float = 0.0
+## Warning lane of a rush.
+var lane: MeshInstance3D
+var creature: CreatureVisual
+var casts: int = 0
+var born: float = 0.0
 
 func _ready() -> void:
 	stats = EnemyTypes.info(kind)
@@ -81,8 +115,26 @@ func _ready() -> void:
 	shape.shape = capsule
 	shape.position.y = capsule.height * 0.5 + 0.01
 	add_child(shape)
-	visual = Visuals.model(stats.get("model", "afogado"), scale_factor)
+	ia = str(stats.get("ia", "corpo"))
+	var model: String = str(stats.get("model", "afogado"))
+	if CreatureVisual.handles(model):
+		creature = CreatureVisual.make(model)
+		creature.scale = Vector3.ONE * scale_factor
+		visual = creature
+	elif stats.has("pasta"):
+		visual = Visuals.scene("res://assets/regioes/%s/%s.glb" % [stats["pasta"], model], scale_factor)
+	else:
+		visual = Visuals.model(model, scale_factor)
 	add_child(visual)
+	_arm()
+	if stats.has("luz"):
+		# What burns inside lights the room.
+		var shine := OmniLight3D.new()
+		shine.light_color = Color(str(stats["luz"]))
+		shine.light_energy = 1.6 if boss else 1.0
+		shine.omni_range = 4.0 * scale_factor
+		shine.position = Vector3(0, 1.3 * scale_factor, 0)
+		add_child(shine)
 	var tint: String = str(stats.get("tint", ""))
 	if tint != "":
 		Visuals.tint(visual, Color(tint))
@@ -96,6 +148,14 @@ func _ready() -> void:
 		add_child(slam_ring)
 		slam_ring.position.y = 0.08
 		slam_ring.visible = false
+		lane = MeshInstance3D.new()
+		var strip := BoxMesh.new()
+		strip.size = Vector3(1.5 * scale_factor * 0.7, 0.01, 9.0)
+		lane.mesh = strip
+		lane.material_override = Visuals.material(Color(0.95, 0.30, 0.18, 0.4), true)
+		lane.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		lane.visible = false
+		add_child(lane)
 	health_label = Label3D.new()
 	health_label.position.y = 2.05 * scale_factor
 	health_label.font_size = 32
@@ -111,14 +171,50 @@ func _ready() -> void:
 	sneak_budget = float(stats.get("xp", 20)) * (1.0 + 0.25 * (level - 1)) * 0.5
 	health = maximum_health
 
+## The weapon in the monster's fist ("arma": an item id).
+func _arm() -> void:
+	var id: String = str(stats.get("arma", ""))
+	var skel: Skeleton3D = Visuals.skeleton(visual)
+	if id == "" or skel == null:
+		return
+	var hand: Node3D = DungeonPlayer.mount(skel, "hand-left" if str(Items.info(id).get("mao", "direita")) == "esquerda" else "hand-right")
+	var weapon: Node3D = Visuals.item_model(id)
+	hand.add_child(weapon)
+	weapon.position = Vector3(0, 0.035, 0)
+
+## Comes out of the ground: a moment of dust before it acts.
+func rise() -> void:
+	born = 0.7
+	aggro = true
+	last_seen = game.player.global_position
+	memory = 6.0
+	Vfx.dust_ring(game, global_position, 0.8)
+	Vfx.burst(game, "fumaca_morte", global_position + Vector3(0, 0.6, 0), 0.9)
+	game.sound.play_at("pedra", global_position, 0.4)
+	visual.position.y = -1.6
+	visual.create_tween().tween_property(visual, "position:y", 0.0, 0.6).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+
 func display_name() -> String:
 	return EnemyTypes.display_name(kind)
 
 func _physics_process(delta: float) -> void:
+	if not alive and creature:
+		creature.animate(delta, 0, 0, 0)
+		return
 	if not alive or game.player.health <= 0:
 		return
 	tick_bleed(delta)
+	if alive:
+		tick_burn(delta)
 	if not alive:
+		return
+	if down:
+		_tick_down(delta)
+		return
+	slow_time = maxf(0, slow_time - delta)
+	guard_open = maxf(0, guard_open - delta)
+	if born > 0:
+		born -= delta
 		return
 	var player = game.player
 	var distance: float = global_position.distance_to(player.global_position)
@@ -128,7 +224,7 @@ func _physics_process(delta: float) -> void:
 	_sleep(false)
 	# One ray a frame: it decides whether the monster is drawn and whether it sees you.
 	var can_see: bool = game.clear_line(global_position, player.global_position)
-	visible = distance < 20 and can_see
+	visible = distance < 20 and (can_see or aggro)
 	health_label.visible = not boss and (aggro or health < maximum_health)
 	health_label.text = "%s  %d%s" % [display_name(), ceil(health), "  · sangrando" if bleed_time > 0 else ""]
 	health_label.modulate = Color("ff8f7a") if bleed_time > 0 else Color("ecb9a7")
@@ -137,6 +233,11 @@ func _physics_process(delta: float) -> void:
 	firm = maxf(0, firm - delta)
 	memory = maxf(0, memory - delta)
 	attack_recovery = maxf(0, attack_recovery - delta)
+	if creature:
+		creature.animate(delta, clampf(Vector2(velocity.x, velocity.z).length() / maxf(speed, 0.1), 0.0, 1.0), clampf(1.0 - windup / maxf(0.1, float(stats.get("windup", 0.6))), 0.0, 1.0) if windup > 0 else 0.0, sin(PI * clampf(rush_time / 0.4, 0.0, 1.0)) if leaping else 0.0)
+	if rush_time > 0:
+		_rush(delta, player)
+		return
 	if stagger > 0:
 		velocity = impulse
 		velocity.y = -2
@@ -148,6 +249,19 @@ func _physics_process(delta: float) -> void:
 		if slamming:
 			slam_ring.visible = true
 			slam_ring.scale = Vector3.ONE * (0.92 + 0.08 * sin(windup * 30))
+		elif boss and move != "golpe":
+			if lane.visible:
+				lane.position = committed * 4.5 + Vector3(0, 0.06, 0)
+				lane.rotation.y = atan2(committed.x, committed.z)
+		elif ia in ["atirador", "conjurador", "voador"]:
+			# Keeps aiming until just before the shot.
+			if windup > 0.25 and can_see:
+				committed = (player.global_position - global_position)
+				committed.y = 0
+				committed = committed.normalized()
+				visual.rotation.y = atan2(committed.x, committed.z)
+		elif ia == "saltador":
+			pass
 		else:
 			telegraph.visible = true
 			telegraph.scale = Vector3.ONE * (1.0 + sin(windup * 24) * 0.035)
@@ -175,8 +289,21 @@ func _physics_process(delta: float) -> void:
 		aggro = false
 	if attack_recovery > 0:
 		return
-	if aggro and distance < reach and can_see and cooldown <= 0:
+	if boss and aggro and cooldown <= 0 and can_see:
+		chase += delta
+		var next: String = _next_move()
+		if next in BossMoves.FAR and distance < 12.0 and (next != "investida" or distance > 2.5) or distance < reach:
+			_begin_attack(player)
+			return
+		if chase > 2.6:
+			# The adventurer keeps away: go on to a blow that reaches.
+			chase = 0.0
+			attacks_done += 1
+	elif aggro and distance < reach and can_see and cooldown <= 0:
 		_begin_attack(player)
+		return
+	if aggro and can_see and ia in ["atirador", "conjurador", "voador"] and distance < reach:
+		_keep_away(delta, player, distance)
 		return
 	var target: Vector3 = last_seen if aggro else home
 	var direction := Vector3.ZERO
@@ -193,7 +320,7 @@ func _physics_process(delta: float) -> void:
 		elif can_see and aggro:
 			direction = (target - global_position).normalized()
 	direction.y = 0
-	velocity = direction * speed
+	velocity = direction * speed * pace()
 	velocity.y = -2
 	move_and_slide()
 	if direction.length() > 0.1:
@@ -212,20 +339,65 @@ func _sleep(on: bool) -> void:
 	asleep = on
 	if on:
 		visible = false
-	if animator:
+	if animator and not down:
 		animator.active = not on
+
+## Speed share now: pools, chills.
+func pace() -> float:
+	var share: float = 1.0 - (slow_share if slow_time > 0 else 0.0)
+	var ground: String = game.layout.liquid_at(global_position)
+	if ground != "" and ia != "voador":
+		share *= 1.25 if ia == "saltador" else (1.0 if stats.get("pasta", "") == "bichos" and ground == "ossos" else Liquids.slow(ground))
+	return share
+
+## Shooters step back when the adventurer is close and circle when he is not.
+func _keep_away(delta: float, player, distance: float) -> void:
+	var toward: Vector3 = player.global_position - global_position
+	toward.y = 0
+	toward = toward.normalized()
+	var side: float = 1.0 if (get_instance_id() / 3) % 2 == 0 else -1.0
+	var want: Vector3 = Vector3.UP.cross(toward) * side * (0.75 if ia == "voador" else 0.35)
+	if distance < 4.5:
+		want -= toward
+	elif distance > 7.5:
+		want += toward * 0.6
+	if ia != "voador":
+		var next: Vector2i = game.layout.to_cell(global_position + want.normalized() * 1.2)
+		if not game.layout.is_floor(next) or game.layout.pathfinder.is_point_solid(next):
+			want = Vector3.ZERO
+	velocity = velocity.move_toward(want.normalized() * speed * pace() * (0.8 if want != Vector3.ZERO else 0.0), delta * 14.0)
+	velocity.y = -2
+	move_and_slide()
+	visual.rotation.y = lerp_angle(visual.rotation.y, atan2(toward.x, toward.z), minf(1, delta * 8))
+	if cooldown < 0.75:
+		Visuals.play(animator, "walk" if want != Vector3.ZERO else "guard")
+
+func _next_move() -> String:
+	var list: Array = stats.get("golpes", ["golpe", "golpe", "pancada"])
+	return str(list[attacks_done % list.size()])
 
 func _begin_attack(player) -> void:
 	_sleep(false)
-	slamming = boss and attacks_done % 3 == 2
-	windup = float(stats.get("slam_windup", 1.1)) if slamming else float(stats.get("windup", 0.65))
+	chase = 0.0
+	move = _next_move() if boss else "golpe"
+	if move in BossMoves.FAR and move != "leque" and not game.clear_line(global_position, player.global_position):
+		move = "golpe"
+	slamming = move == "pancada"
+	windup = float(stats.get("slam_windup", 1.1)) if slamming else (BossMoves.windup(move) if move != "golpe" else float(stats.get("windup", 0.65)))
 	if enraged:
 		windup *= 0.75
-	committed = (player.global_position - global_position).normalized()
+	committed = (player.global_position - global_position)
+	committed.y = 0
+	committed = committed.normalized()
 	visual.rotation.y = atan2(committed.x, committed.z)
 	telegraph.rotation.y = visual.rotation.y
+	if boss and move != "golpe":
+		BossMoves.begin(self, move)
+	if creature or animator == null:
+		game.sound.play_at("chiado", global_position, 0.4)
+		return
 	# The slam has its own animation; both are timed so the blow lands when the windup ends.
-	var anim: String = "pancada" if slamming and animator.has_animation("pancada") else "attack"
+	var anim: String = "pancada" if move in ["pancada", "onda", "chuva", "invocar"] and animator.has_animation("pancada") else "attack"
 	if animator.has_animation(anim):
 		var length: float = animator.get_animation(anim).length
 		var hit_at: float = Animacoes.impact(str(stats.get("model", "")), anim, 0.0) * length
@@ -237,21 +409,119 @@ func _strike(player) -> void:
 	telegraph.visible = false
 	if slam_ring:
 		slam_ring.visible = false
+	if lane:
+		lane.visible = false
 	attack_recovery = 0.30
 	attacks_done += 1
 	game.sound.play_at("swing", global_position, 0.45 if not boss else 0.9)
 	var offset: Vector3 = player.global_position - global_position
 	offset.y = 0
 	var sees: bool = game.clear_line(global_position, player.global_position)
+	var amount: float = float(stats.get("damage", 17.0)) * damage_scale
+	if boss and move != "golpe" and not slamming:
+		BossMoves.strike(self, move)
+		cooldown = (1.0 if not enraged else 0.7) if move != "sumir" else 0.15
+		return
+	if ia == "saltador":
+		leaping = true
+		rush_hit = false
+		rush_time = 0.4
+		rush_velocity = committed * float(stats.get("salto", 4.0)) / rush_time
+		cooldown = 1.7
+		return
+	if ia in ["atirador", "conjurador", "voador"]:
+		_shoot(amount)
+		return
 	if slamming:
 		game.camera_impact(0.16)
+		Vfx.dust_ring(game, global_position, float(stats.get("slam_radius", 3.0)) * 0.8)
+		game.sound.play_at("estouro", global_position, 0.6)
 		if not game.is_safe() and offset.length() < float(stats.get("slam_radius", 3.0)) and sees:
 			player.receive_damage(float(stats.get("slam_damage", 30.0)) * damage_scale, offset.normalized(), false)
 	elif not game.is_safe() and sees and Hitbox.monster_hits(game, self):
 		# The claw has to touch the adventurer over the swing (see Hitbox).
-		player.receive_damage(float(stats.get("damage", 17.0)) * damage_scale, committed)
+		_wound(player, amount, committed)
+	if stats.get("rastro", false):
+		Danger.Fire.place(game, global_position + committed * 1.3, 0.8, 3.5)
 	slamming = false
 	cooldown = 1.2 if not enraged else 0.85
+
+## A blow of this monster lands: damage, and what comes with it.
+func _wound(player, amount: float, from: Vector3) -> void:
+	var before: float = player.health
+	player.receive_damage(amount, from)
+	if player.health >= before:
+		if game.relics.on("guarda") and player.can_block():
+			receive_damage(4.0, -from, {"stagger": 0.9, "knockback": 8.0, "eco": true})
+		return
+	if stats.get("sangra", false):
+		player.bleeding = true
+	if stats.get("incendeia", false):
+		player.catch_fire(2.5)
+	if game.relics.on("espinhos"):
+		receive_damage(game.relics.sum("espinhos"), -from, {"stagger": 0.15, "eco": true})
+
+func _shoot(amount: float) -> void:
+	cooldown = 1.9
+	casts += 1
+	var hand: Vector3 = global_position + Vector3(0, float(stats.get("altura", 1.2)), 0) + committed * 0.6
+	if ia == "conjurador":
+		# The Carpideira calls the fallen before she wails.
+		for other in game.enemies:
+			if other.down and other.global_position.distance_to(global_position) < 11.0:
+				other.stand_up()
+				game.sound.play_at("lamento", global_position, 0.7)
+				return
+		if casts % 3 == 0 and game.enemies.filter(func(e): return e.alive and e.summoned).size() < 4:
+			var cell: Vector2i = game.layout.to_cell(global_position + committed * 2.0)
+			if game.layout.is_floor(cell) and not game.layout.pathfinder.is_point_solid(cell):
+				game.spawn_enemy("ossada", game.layout.to_world(cell), level).rise()
+				game.sound.play_at("lamento", global_position, 0.7)
+				return
+		cooldown = 2.4
+	EnemyShot.fire(game, hand, committed, str(stats.get("tiro", "flecha")), float(stats.get("tiro_vel", 11.0)), amount)
+	game.sound.play_at({"fogo": "fogo", "lamento": "lamento"}.get(str(stats.get("tiro", "")), "swing"), global_position, 0.5)
+
+## A guard's rush: `length` metres at `pace_now` m/s along the committed line.
+func charge(length: float, pace_now: float) -> void:
+	rush_hit = false
+	leaping = false
+	rush_time = length / pace_now
+	rush_velocity = committed * pace_now
+	Visuals.play(animator, "run", 1.8)
+
+func _rush(delta: float, player) -> void:
+	rush_time -= delta
+	velocity = rush_velocity
+	velocity.y = -2
+	move_and_slide()
+	if not leaping:
+		burn_step(delta)
+	var gap: Vector3 = player.global_position - global_position
+	gap.y = 0
+	if not rush_hit and gap.length() < float(stats.get("radius", 0.4)) + 0.65 and not game.is_safe():
+		rush_hit = true
+		_wound(player, float(stats.get("damage", 17.0)) * damage_scale * (1.0 if leaping else 1.15), rush_velocity.normalized())
+	if is_on_wall() and not leaping:
+		# Into the stone: a long moment to punish it.
+		rush_time = 0.0
+		stagger = 1.3
+		impulse = Vector3.ZERO
+		game.camera_impact(0.2)
+		game.sound.play_at("estouro", global_position, 0.7)
+		Vfx.dust_ring(game, global_position, 1.2)
+		if animator and animator.has_animation("hit"):
+			animator.play("hit", 0.05, 0.5)
+	if rush_time <= 0:
+		leaping = false
+		attack_recovery = 0.35
+
+var _step_fx: float = 0.0
+func burn_step(delta: float) -> void:
+	_step_fx -= delta
+	if _step_fx <= 0.0:
+		_step_fx = 0.07
+		Vfx.dust(game, global_position, 1, 0.3, 1.3)
 
 ## The body throws itself forward into the claw ("lunge" metres at the blow,
 ## amount 0..1), the same reach the hitbox gives it. Only the model moves.
@@ -264,6 +534,14 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 	if not alive:
 		return
 	_sleep(false)
+	if down:
+		# Finished on the ground.
+		_die()
+		return
+	amount = _shielded(amount, direction, hit)
+	if creature == null or not leaping:
+		flash()
+	Vfx.number(game, self, amount, bool(hit.get("forte", false)))
 	health -= amount
 	# Bosses flinch briefly instead of being stun-locked; the others are stunned
 	# and lose their attack, then stay steady for a while.
@@ -275,9 +553,11 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 		firm = stagger + float(stats.get("firmeza", 1.0))
 	if not steady:
 		impulse = direction.normalized() * float(stats.get("knockback", 3.0)) * float(hit.get("knockback", 3.0)) / 3.0
-		if animator.has_animation("hit") and not (boss and windup > 0):
+		if animator and animator.has_animation("hit") and not (boss and windup > 0):
 			animator.play("hit", 0.04, animator.get_animation("hit").length / maxf(0.25, minf(stagger, 0.6)))
 	if not boss and not steady:
+		rush_time = 0
+		leaping = false
 		windup = 0
 		telegraph.visible = false
 	aggro = true
@@ -288,13 +568,126 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 		speed *= 1.35
 		Visuals.tint(visual, Color(1.35, 0.75, 0.65))
 		game.message("%s se enfurece!" % display_name(), 3)
+		game.sound.play_at("rugido", global_position, 1.0)
 		game.camera_impact(0.12)
+	if health <= 0:
+		if stats.get("remonta", false) and not hit.has("crush") and not hit.has("queda"):
+			_fall_apart()
+		else:
+			_die()
+
+## Part of a blow from the front stops on the shield, unless the monster is
+## striking, or the blow is heavy enough to knock the shield aside.
+func _shielded(amount: float, direction: Vector3, hit: Dictionary) -> float:
+	var share: float = float(stats.get("escudo", 0.0))
+	if share <= 0.0 or guard_open > 0 or windup > 0 or attack_recovery > 0 or stagger > 0 or not aggro or hit.has("eco"):
+		return amount
+	var front := Vector3(sin(visual.rotation.y), 0, cos(visual.rotation.y))
+	if direction.length() < 0.01 or front.dot(-direction.normalized()) < 0.35:
+		return amount
+	Vfx.burst(game, "faisca", Vfx.body_point(self) + front * 0.4)
+	game.sound.play_at("escudo", global_position, 0.7)
+	if hit.has("crush") or float(hit.get("stagger", 0.0)) >= 0.9 or float(hit.get("knockback", 0.0)) >= 6.0:
+		guard_open = 3.5
+		game.message("O escudo abriu!", 1.5)
+		return amount * 0.6
+	return amount * (1.0 - share)
+
+## A skeleton comes down in pieces and will rise unless it is hit there.
+func _fall_apart() -> void:
+	down = true
+	down_time = 4.5
+	health = 1.0
+	windup = 0
+	stagger = 0
+	rush_time = 0
+	bleed_time = 0
+	burn_time = 0
+	telegraph.visible = false
+	health_label.visible = false
+	collision_layer = 0
+	collision_mask = 1
+	Visuals.play(animator, "die")
+	Vfx.shards(game, global_position + Vector3(0, 0.8, 0), Color("cdbd92"), 10)
+	game.sound.play_at("ossos", global_position, 0.8)
+	game.hint("ossada", "Os ossos ainda se mexem. Bata neles no chão, ou use uma arma de esmagar.")
+
+func _tick_down(delta: float) -> void:
+	down_time -= delta
+	visible = true
+	if down_time < 1.0:
+		visual.position.x = sin(down_time * 60.0) * 0.03
+	if down_time <= 0:
+		stand_up()
+
+func stand_up() -> void:
+	if not down or not alive:
+		return
+	down = false
+	health = maximum_health * 0.6
+	collision_layer = 4
+	collision_mask = 1 | 2 | 4
+	visual.position = Vector3.ZERO
+	born = 0.6
+	aggro = true
+	last_seen = game.player.global_position
+	memory = 4.0
+	if animator:
+		animator.speed_scale = 1.0
+		animator.play_backwards("die", 0.05)
+		animator.seek(minf(animator.get_animation("die").length, 0.8), true)
+	game.sound.play_at("ossos", global_position, 0.6)
+
+## White flash of a blow that landed.
+static var _flash_material: StandardMaterial3D
+func flash() -> void:
+	if game.test_mode:
+		return
+	if _flash_material == null:
+		_flash_material = StandardMaterial3D.new()
+		_flash_material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		_flash_material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		_flash_material.albedo_color = Color(1, 0.95, 0.88, 0.75)
+	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
+		if not mesh.has_meta("efeito"):
+			mesh.material_overlay = _flash_material
+	get_tree().create_timer(0.07, true, false, true).timeout.connect(_unflash)
+
+func _unflash() -> void:
+	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
+		mesh.material_overlay = null
+
+## The ring of "onda"; furious guards send a second one.
+func send_wave() -> void:
+	if not alive:
+		return
+	var tint: Color = Color(1.0, 0.45, 0.15, 0.95) if str(stats.get("tiro", "")) != "osso" else Color(0.55, 0.95, 0.85, 0.95)
+	EnemyShot.Wave.send(game, global_position, float(stats.get("slam_damage", 28.0)) * 0.8 * damage_scale, tint)
+
+func apply_burn(dps: float, time: float) -> void:
+	if not alive or down or str(stats.get("sangue", "")) == "ff8a2e":
+		return  # what lives in the furnace does not burn
+	burn_dps = maxf(burn_dps, dps)
+	burn_time = maxf(burn_time, time)
+
+func tick_burn(delta: float) -> void:
+	if burn_time <= 0 or down:
+		return
+	burn_time -= delta
+	health -= burn_dps * delta
+	_burn_fx -= delta
+	if _burn_fx <= 0.0:
+		_burn_fx = 0.25
+		if visible:
+			Vfx.burst(game, "faisca", Vfx.body_point(self, 0.9) + Vfx.jitter(0.25), 0.8)
+	if burn_time <= 0:
+		burn_dps = 0
 	if health <= 0:
 		_die()
 
 func apply_bleed(dps: float, time: float, wound_path: Array = []) -> void:
-	if not alive:
-		return
+	if not alive or down or str(stats.get("sangue", "x")) != "x":
+		return  # bones and embers have nothing to bleed
 	bleed_path = wound_path
 	bleed_dps = maxf(bleed_dps, dps)
 	bleed_time = maxf(bleed_time, time)
@@ -321,7 +714,10 @@ func _die() -> void:
 	if not alive:
 		return
 	alive = false
+	down = false
 	bleed_time = 0
+	burn_time = 0
+	rush_time = 0
 	# A body stays where it fell, drawn even when it died far away (bleeding).
 	_sleep(false)
 	visible = true
@@ -332,6 +728,19 @@ func _die() -> void:
 	telegraph.visible = false
 	if slam_ring:
 		slam_ring.visible = false
-	Visuals.play(animator, "die")
+	if lane:
+		lane.visible = false
+	visual.position = Vector3.ZERO
+	if creature:
+		creature.die()
+		set_physics_process(true)
+	elif animator and animator.current_animation != "die":
+		Visuals.play(animator, "die")
+	if boss:
+		game.sound.play_at("rugido", global_position, 1.0)
+		game.hit_stop(0.25)
+	if stats.has("estouro"):
+		Danger.place(game, global_position, float(stats["estouro_raio"]), 0.85, float(stats["estouro"]) * damage_scale, 0.0, true)
+		game.sound.play_at("chiado", global_position, 0.7)
 	Vfx.burst(game, "fumaca_morte", global_position + Vector3(0, 0.7, 0), float(stats.get("scale", 1.0)))
 	game.enemy_defeated(self)
