@@ -2,8 +2,7 @@ Fundo — créditos de assets de terceiros
 
 Personagens
 - Characters PSX, por Elbolilloduro (https://elbolilloduro.itch.io/characters-psx) — CC0.
-  O aventureiro e o mercador são o Character_16, com textura repintada para o jogo.
-  Monstros das Cisternas: só os esqueletos (corpos e texturas feitos para o jogo).
+  Só os esqueletos do aventureiro e dos monstros das Cisternas (corpos e texturas feitos para o jogo).
 
 Cenário, monstros, armas, munição, objetos, texturas e sons: feitos para o jogo.
 

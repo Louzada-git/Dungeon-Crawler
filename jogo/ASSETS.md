@@ -6,7 +6,7 @@
 | --- | --- | --- |
 | Cenário, móveis, baús, tochas, moeda e os modelos antigos | Criação própria (Blender), `assets/originais/` | do projeto |
 | Os cinco monstros das Cisternas | Criação própria (`../arte/fontes/forja/originais.py`), sobre os esqueletos do Characters PSX | do projeto / CC0 |
-| Aventureiro | ver seção "Personagens" | CC0 |
+| Aventureiro e armaduras | Criação própria (`../arte/fontes/forja/heroi.py`, `heroi_animacoes.py`, `armaduras.py`), sobre o esqueleto do Characters PSX | do projeto / CC0 |
 | Animações | Universal Animation Library (Quaternius), um golpe do Mixamo e poses escritas no projeto | CC0 / termos do Mixamo |
 | Armas, munição, comida, remédios, ferramentas e tesouros | Criação própria (`../arte/fontes/forja/`: `armas.py`, `armas_comuns.py`, `itens.py`) | do projeto |
 | Efeitos visuais | Brackeys VFX Bundle | CC0 |
@@ -51,8 +51,8 @@ O aventureiro e o mercador antigo usam modelos do pacote [Characters PSX](https:
 
 | No jogo | Arquivo | Modelo do pacote |
 | --- | --- | --- |
-| Aventureiro | `assets/originais/aventureiro_psx.glb` | `Character_16`, textura repintada para o jogo (roupa medieval; rosto, mãos e cabelo do original) |
-| Mercador | `assets/originais/mercador.glb` | `Character_16`, com a túnica vinho |
+| Aventureiro | `assets/originais/aventureiro_psx.glb` | Refeito em 24/12/2026 (`heroi.py`); do pacote sobra só o esqueleto do `Character_16` |
+| Mercador | `assets/regioes/bichos/mercador.glb` | Criação própria (`bichos_soltos.py`) |
 
 Os cinco monstros das Cisternas foram refeitos em 24/12/2026 por `../arte/fontes/forja/originais.py` (corpo, cabeça e texturas próprios). Do pacote sobram só o esqueleto e as proporções dos ossos, guardados com as animações em `../arte/fontes/forja/base/`.
 
