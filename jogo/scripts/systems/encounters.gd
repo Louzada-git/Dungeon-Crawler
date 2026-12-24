@@ -66,6 +66,12 @@ func _room_of(boss: DungeonEnemy) -> Rect2i:
 func _run_ambush(delta: float) -> void:
 	_foes = _foes.filter(func(e): return is_instance_valid(e) and e.alive)
 	if not _foes.is_empty():
+		# Nobody gives up behind closed gates.
+		for enemy in _foes:
+			if not enemy.down:
+				enemy.aggro = true
+				enemy.last_seen = game.player.global_position
+				enemy.memory = maxf(enemy.memory, 1.0)
 		return
 	var waves: Array = ambush["waves"]
 	if _wave >= waves.size():
