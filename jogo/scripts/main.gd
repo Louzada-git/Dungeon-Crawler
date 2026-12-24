@@ -105,7 +105,8 @@ func _ready() -> void:
 		settings_path = "user://teste_configuracoes.cfg"
 	psx = PsxFilter.new()
 	psx.name = "FiltroPSX"
-	psx.enabled = load_setting("video", "psx", true)
+	psx.strength = int(load_setting("video", "psx_forca", 1 if load_setting("video", "psx", true) else 0))
+	psx.enabled = psx.strength > 0
 	add_child(psx)
 	show_numbers = load_setting("jogo", "numeros", true)
 	# Progression is off in the fixed test world so its exact numbers stay put.
@@ -326,8 +327,13 @@ func _input(event: InputEvent) -> void:
 
 ## Turns the PlayStation-style filter on or off and remembers the choice.
 func set_psx(on: bool) -> void:
-	psx.set_enabled(on)
-	save_setting("video", "psx", on)
+	set_psx_strength(maxi(1, psx.strength) if on else 0)
+
+## 0 off, 1 soft, 2 strong.
+func set_psx_strength(value: int) -> void:
+	psx.set_strength(value)
+	save_setting("video", "psx", value > 0)
+	save_setting("video", "psx_forca", value)
 
 ## Seed and floor: from --seed=N, from the expedition save, from the knowledge
 ## kept after a death, or a new random labyrinth.
@@ -876,6 +882,9 @@ func interaction() -> Dictionary:
 			if current_floor == Regions.last_floor() and not marks.has("final"):
 				return {"action": "final", "text": "E   ATRÁS DO FORNO  ·  decidir"}
 			return {"action": "descer", "text": "E   DESCER  ·  para o %dº andar" % (current_floor + 1)}
+	var bait: DungeonEnemy = near_mimic()
+	if bait != null:
+		return {"action": "mimico", "enemy": bait, "text": "E   VASCULHAR  ·  " + str(tr("RECIPIENTE_BAU"))}
 	var loot: Dictionary = nearest_container()
 	if loot.is_empty():
 		return {}
@@ -889,6 +898,13 @@ func interaction() -> Dictionary:
 		return {"action": "arrombar", "container": loot, "text": "E   ARROMBAR  ·  %s  ·  fechadura %s, %d%% de chance" % [loot["name"], LOCK_NAMES[difficulty], roundi(pick_chance_with(tool, difficulty) * 100)]}
 	var empty: bool = loot["items"].is_empty()
 	return {"action": "abrir", "container": loot, "text": ("E   ABRIR  ·  " if empty else "E   VASCULHAR  ·  ") + loot["name"] + ("  (vazio)" if empty else "")}
+
+## A mimic within reach that still passes for a chest.
+func near_mimic() -> DungeonEnemy:
+	for enemy in enemies:
+		if enemy.disguised and enemy.alive and enemy.position.distance_to(player.position) < ContainerSystem.REACH and clear_line(player.position, enemy.position):
+			return enemy
+	return null
 
 func interaction_text() -> String:
 	return str(interaction().get("text", ""))
@@ -919,6 +935,8 @@ func interact() -> void:
 			ui.show_final_choice()
 		"arrombar", "sem_gazua":
 			attempt_lockpick(what["container"])
+		"mimico":
+			what["enemy"].reveal()
 		"abrir":
 			var loot: Dictionary = what["container"]
 			sound.play_at("loot", player.global_position, 0.6)
@@ -940,10 +958,16 @@ func camera_impact(strength: float) -> void:
 func enemy_defeated(enemy: DungeonEnemy) -> void:
 	kills += 1
 	relics.on_kill(self, enemy)
+	Uniques.on_kill(self, enemy)
 	if not enemy.loot:
 		return
 	var title: String = str(tr("RECIPIENTE_DESPOJOS" if enemy.boss else "RECIPIENTE_PERTENCES"))
 	var items: Dictionary = EnemyTypes.info(enemy.kind).get("loot", {}).duplicate()
+	# The weapon of a guard comes only once per run.
+	var prize: String = str(EnemyTypes.info(enemy.kind).get("unico", ""))
+	if prize != "" and not marks.has("unico_" + prize):
+		marks["unico_" + prize] = true
+		items[prize] = 1
 	for ammo in enemy.stuck:
 		items[ammo] = int(items.get(ammo, 0)) + int(enemy.stuck[ammo])
 	enemy.stuck.clear()
