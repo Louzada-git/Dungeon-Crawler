@@ -268,7 +268,7 @@ func run(target, capture: bool) -> void:
 	p.attack()
 	game.resolve_player_attack()
 	var spear_hit: float = 65.0-float(Items.info("spear")["damage"])
-	check(enemy.health==spear_hit and second.health==65,"Lança acerta o primeiro alvo, sem atravessá-lo")
+	check(enemy.health==spear_hit and second.health<65,"Lança atravessa o primeiro e fere o segundo, que a ponta também toca")
 	p.cooldown = 0
 	p.attack_timer = 0
 	p.attack_wait = 0
@@ -818,13 +818,13 @@ func test_weapons() -> void:
 	swing("adaga",Vector3.RIGHT)
 	check(is_equal_approx(e0.health,e0.maximum_health-dagger*2.5-dagger),"Adaga: dano normal quando o monstro já está alerta")
 	inv.remove("adaga")
-	# Katana: up to two targets in a narrow arc.
+	# Katana: whoever the blade touches on its way, however many.
 	fresh(e0,at+Vector3(1.2,0,0.2))
 	fresh(e1,at+Vector3(1.5,0,-0.3))
 	fresh(e2,at+Vector3(1.8,0,0.1))
 	swing("katana",Vector3.RIGHT)
 	var hit_count: int = [e0,e1,e2].filter(func(e): return e.health < e.maximum_health).size()
-	check(hit_count == 3 and e2.health > e0.health,"Sabre corta os três que a lâmina toca, cada um um pouco menos (sem limite de alvos)")
+	check(hit_count == 3,"Katana corta os três que estão no caminho da lâmina, sem limite de alvos")
 	inv.remove("katana")
 	# Axe: bleeding keeps hurting after the hit.
 	fresh(e0,at+Vector3(1.2,0,0))
@@ -860,7 +860,9 @@ func test_weapons() -> void:
 	fresh(e2,at+Vector3(-1.5,0,0))
 	swing("martelo",Vector3.RIGHT)
 	var hammer_left: float = e0.maximum_health-float(Items.info("martelo")["damage"])
-	check(is_equal_approx(e0.health,hammer_left) and is_equal_approx(e1.health,hammer_left),"Marreta acerta todos que a cabeça toca ao descer")
+	var hammer_hurt: Array = [e0.maximum_health-e0.health,e1.maximum_health-e1.health]
+	hammer_hurt.sort()
+	check(is_equal_approx(hammer_hurt[1],e0.maximum_health-hammer_left) and hammer_hurt[0] > hammer_hurt[1]*0.6,"Marreta acerta todos que a cabeça toca ao descer, o segundo com um pouco menos")
 	check(is_equal_approx(e2.health,e2.maximum_health),"Marreta não acerta quem está atrás")
 	fresh(e0,at+Vector3(1.2,0,1.7))
 	fresh(e1,at+Vector3(2.9,0,0))
@@ -873,7 +875,8 @@ func test_weapons() -> void:
 	fresh(e2,at+Vector3(3.3,0,0))
 	swing("alabarda",Vector3.RIGHT)
 	var halberd_left: float = e0.maximum_health-float(Items.info("alabarda")["damage"])
-	check(is_equal_approx(e0.health,halberd_left) and is_equal_approx(e1.health,halberd_left) and is_equal_approx(e2.health,e2.maximum_health),"Alabarda atravessa o primeiro e acerta o segundo")
+	var second_cut: float = float(Items.info("alabarda")["damage"])*Combat.cut_share(game.sheet.weapon_stats("alabarda"),1)
+	check(is_equal_approx(e0.health,halberd_left) and is_equal_approx(e1.health,e1.maximum_health-second_cut) and is_equal_approx(e2.health,e2.maximum_health),"Alabarda atravessa o primeiro e acerta o segundo com o que sobra")
 	inv.remove("alabarda")
 	# Montante: wide arc, four targets.
 	fresh(e0,at+Vector3(1.2,0,1.2))

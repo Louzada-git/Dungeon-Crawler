@@ -6,7 +6,7 @@ class_name Hitbox
 ## a radius. Swing moves the shapes along the blow; nothing here decides who is
 ## hit by distance, circle or cone.
 
-const PLAYER_RADIUS := 0.30
+const PLAYER_RADIUS := 0.33
 const PLAYER_HEIGHT := 1.75
 ## Share of the collision radius that counts as flesh: the collider keeps
 ## monsters apart, the body a blade touches is a little slimmer.
@@ -17,7 +17,7 @@ const THICK := 0.24
 ## The fist, from the wrist on, in the frame of the forearm (+Y to the knuckles).
 const FIST := [[Vector3(0, -0.04, 0), Vector3(0, 0.12, 0), 0.11, false]]
 ## The claw of a monster of size 1, in the same frame.
-const CLAW := [[Vector3(0, -0.10, 0), Vector3(0, 0.26, 0), 0.13, false]]
+const CLAW := [[Vector3(0, -0.10, 0), Vector3(0, 0.32, 0), 0.14, false]]
 ## What the shaft of a hammer or a spear does: a share of the damage, no wound.
 ## It shoves whoever got inside the reach of the head.
 const SHAFT_DAMAGE := 0.4
