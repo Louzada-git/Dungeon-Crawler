@@ -25,7 +25,7 @@ RECIPIENTE_BAU_GUARDA,Baú da guarda
 RECIPIENTE_DEPOSITO_FERRO,Pilha de minério
 RECIPIENTE_MANTIMENTOS,Caixa de mantimentos
 RECIPIENTE_RELICARIO,Cofre da câmara
-RECIPIENTE_PERTENCES,Pertences do afogado
+RECIPIENTE_PERTENCES,Restos
 RECIPIENTE_DEIXADOS,Coisas no chão
 ITEM_ESPADA_GUARDA_NOME,Espada de oficial
 ITEM_ESPADA_GUARDA_DESC,"Aço melhor que o da espada de soldado, e um pouco mais pesada. Era dos oficiais da guarnição."
@@ -42,7 +42,7 @@ INIMIGO_BRUTAMONTES_NOME,Inchado
 INIMIGO_CHEFE_NOME,Capataz
 MUNDO_LABIRINTO_NOME,O Labirinto
 RECIPIENTE_BAU,Baú
-RECIPIENTE_BAU_CHEFE,Cofre do capataz
+RECIPIENTE_BAU_CHEFE,Cofre do guarda
 RECIPIENTE_DESPOJOS,Despojos
 ITEM_ADAGA_NOME,Adaga
 ITEM_ADAGA_DESC,"Curta e rápida. Pegando o bicho distraído, um golpe resolve."
@@ -177,3 +177,18 @@ ITEM_CASTICAL_NOME,Castiçal de latão
 ITEM_CASTICAL_DESC,"Pesado para o que vale, mas vale."
 ITEM_DENTE_OURO_NOME,Dente de ouro
 ITEM_DENTE_OURO_DESC,Melhor não perguntar de onde veio.
+INIMIGO_SANGUESSUGA_NOME,Sanguessuga
+INIMIGO_CARCEREIRO_MOR_NOME,Carcereiro-mor
+INIMIGO_OSSADA_NOME,Ossada
+INIMIGO_ARQUEIRO_NOME,Arqueiro sem carne
+INIMIGO_CAVALEIRO_NOME,Cavaleiro da vigília
+INIMIGO_CARPIDEIRA_NOME,Carpideira
+INIMIGO_ABADE_NOME,Abade de ferro
+INIMIGO_PRIORESA_NOME,Prioresa dos Ossos
+INIMIGO_FULIGEM_NOME,Fuligem
+INIMIGO_BRASA_NOME,Brasa viva
+INIMIGO_FUNDIDO_NOME,Fundido
+INIMIGO_FERREIRO_NOME,Ferreiro
+INIMIGO_FUNDIDOR_NOME,Fundidor
+INIMIGO_FORNEIRO_NOME,O Forneiro
+RECIPIENTE_QUEBRADO,Cacos
