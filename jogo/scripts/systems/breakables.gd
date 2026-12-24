@@ -7,24 +7,36 @@ class_name Breakables
 const CHANCE := 0.4
 const FINDS := [["coin", 7, 2], ["pao", 2, 1], ["cogumelo", 2, 1], ["bandage", 2, 1], ["erva", 2, 1], ["pedra", 2, 3], ["flecha", 2, 3], ["gazua", 1, 1], ["tonico", 1, 1]]
 
-## Breaks everything the swept blade passes over.
+## The piece as a capsule in the world (all of them stand about knee to hip high).
+static func body(game: DungeonGame, piece: Dictionary) -> Array:
+	var at: Vector3 = game.layout.to_world(piece["cell"])
+	return [at + Vector3(0, 0.3, 0), at + Vector3(0, 0.5, 0), 0.40]
+
+## Breaks everything the swept weapon passes through.
 static func swing(game: DungeonGame, samples: Array) -> int:
 	var broken: int = 0
+	if samples.is_empty():
+		return broken
+	var near: Vector3 = samples[0][0]
 	for piece in game.breakables.duplicate():
-		var at: Vector3 = game.layout.to_world(piece["cell"])
-		var body: Array = [at + Vector3(0, 0.15, 0), at + Vector3(0, 0.6, 0), 0.42]
+		var form: Array = body(game, piece)
+		if Vector2(form[0].x - near.x, form[0].z - near.z).length() > 5.0:
+			continue
 		for cap in samples:
-			if Hitbox.touches(cap, body):
+			if Hitbox.touches(cap, form):
 				smash(game, piece)
 				broken += 1
 				break
 	return broken
 
+## Is this collider one of the pieces that break?
+static func owns(game: DungeonGame, collider) -> bool:
+	return game.breakables.any(func(piece): return piece["body"] == collider)
+
+## Breaks the piece a shot going from one point to the other runs into.
 static func at_point(game: DungeonGame, from: Vector3, to: Vector3) -> bool:
 	for piece in game.breakables.duplicate():
-		var at: Vector3 = game.layout.to_world(piece["cell"])
-		var near: Vector3 = Geometry3D.get_closest_point_to_segment(at, Vector3(from.x, 0, from.z), Vector3(to.x, 0, to.z))
-		if near.distance_to(at) < 0.5:
+		if Hitbox.touches([from, to, 0.08], body(game, piece)):
 			smash(game, piece)
 			return true
 	return false
