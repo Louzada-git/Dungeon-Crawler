@@ -193,7 +193,7 @@ func newcomers() -> void:
 	m.aggro = false
 	await frames(20)
 	check(m.disguised and not m.aggro and not m.health_label.visible, "O baú faminto finge: parado, sem nome")
-	check(str(game.interaction().get("action", "")) == "mimico" and game.interaction_text() == "E   VASCULHAR  ·  " + str(game.tr("RECIPIENTE_BAU")), "Ele oferece o mesmo convite de um baú")
+	check(str(game.interaction().get("action", "")) == "mimico" and game.interaction_text() == "E   Vasculhar " + str(game.tr("RECIPIENTE_BAU")).to_lower(), "Ele oferece o mesmo convite de um baú")
 	game.interact()
 	check(not m.disguised and m.aggro, "Mexer nele o acorda")
 	p.position = m.position + Vector3(-3.6, 0, 0)
