@@ -83,7 +83,7 @@ func _physics_process(delta: float) -> void:
 		_end()
 		return
 	global_position = to
-	if not _spent and player.health > 0 and not game.is_safe() and Hitbox.touches([from, to, float(look["raio"])], Hitbox.player_body(player)):
+	if not _spent and player.health > 0 and not game.is_safe() and BodySweep.reaches([from, to, float(look["raio"])], player):
 		var rolling: bool = player.dodge_timer > 0
 		if not rolling or player.invulnerable > 0:
 			player.receive_damage(damage, direction)
