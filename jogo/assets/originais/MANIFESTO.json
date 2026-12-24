@@ -136,5 +136,35 @@
     "triangles": 1300,
     "source": "arte/fontes/gerar_modelos.py",
     "authorship": "Original para Dungepm"
+  },
+  "afogado": {
+    "meshes": 1,
+    "triangles": 8252,
+    "source": "arte/fontes/forja/originais.py",
+    "authorship": "Original para o jogo; esqueleto Mixamo do Characters PSX (CC0) em arte/fontes/forja/base/"
+  },
+  "carcereiro": {
+    "meshes": 1,
+    "triangles": 7682,
+    "source": "arte/fontes/forja/originais.py",
+    "authorship": "Original para o jogo; esqueleto Mixamo do Characters PSX (CC0) em arte/fontes/forja/base/"
+  },
+  "carnical": {
+    "meshes": 1,
+    "triangles": 8684,
+    "source": "arte/fontes/forja/originais.py",
+    "authorship": "Original para o jogo; esqueleto Mixamo do Characters PSX (CC0) em arte/fontes/forja/base/"
+  },
+  "inchado": {
+    "meshes": 1,
+    "triangles": 9238,
+    "source": "arte/fontes/forja/originais.py",
+    "authorship": "Original para o jogo; esqueleto Mixamo do Characters PSX (CC0) em arte/fontes/forja/base/"
+  },
+  "capataz": {
+    "meshes": 1,
+    "triangles": 8180,
+    "source": "arte/fontes/forja/originais.py",
+    "authorship": "Original para o jogo; esqueleto Mixamo do Characters PSX (CC0) em arte/fontes/forja/base/"
   }
 }

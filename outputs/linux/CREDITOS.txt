@@ -3,27 +3,14 @@ Fundo — créditos de assets de terceiros
 Personagens
 - Characters PSX, por Elbolilloduro (https://elbolilloduro.itch.io/characters-psx) — CC0.
   O aventureiro e o mercador são o Character_16, com textura repintada para o jogo.
-  Monstros: Character_Monster_06, 07 e 08, Character_Killer_08 e Character_Killer_05.
+  Monstros das Cisternas: só os esqueletos (corpos e texturas feitos para o jogo).
 
-Cenário das regiões, bichos do Ossário e das Fornalhas, texturas e sons: feitos para o jogo.
+Cenário, monstros, armas, munição, objetos, texturas e sons: feitos para o jogo.
 
 Animações
 - Universal Animation Library, por Quaternius (https://quaternius.com) — CC0.
 - Corte do sabre: Mixamo (Adobe).
 - Os outros golpes são poses feitas para o jogo.
-
-Armas
-- RPG Weapons, por Binbun (https://binbun3d.itch.io/rpg-weapons) — CC0.
-  Adaga, faca, espada curta, montante, machado, maça, marreta, lança de guarda e pique.
-- Low Poly Weapon Pack, por Kickin' It Studios (itch.io) — uso livre em jogos.
-  Sabre, alabarda, arco curto, besta, flecha e virote.
-- 3D Fantasy Weapons Pack, por Polyy (polyy.ai) — CC0. Modelos gerados por IA.
-  Espada larga, florete, alfanje, espadão, punhal, maça de cravos, estrela-da-manhã,
-  malho, martelo de guerra, machado de duas lâminas, picareta de guerra, tridente e foice.
-
-Objetos
-- Fantasy Props MegaKit, por Quaternius (https://quaternius.com) — CC0.
-  Cenoura, chave-mestra, mapa, cálice, castiçal, caneca, garrafas, frascos e pote de mel.
 
 Efeitos visuais
 - Brackeys VFX Bundle, por Brackeys — CC0.
