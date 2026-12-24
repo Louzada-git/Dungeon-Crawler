@@ -6,13 +6,19 @@ static var material_cache: Dictionary = {}
 
 ## A model of assets/originais/<id>.glb, scaled by `factor` (scenes cached).
 static func model(id: String, factor: float = 1.0) -> Node3D:
-	var path: String = "res://assets/originais/%s.glb" % id
+	return scene("res://assets/originais/%s.glb" % id, factor)
+
+## A model by its path. The region kit (assets/regioes) is painted with vertex
+## colours, which the import leaves off.
+static func scene(path: String, factor: float = 1.0) -> Node3D:
 	var first: bool = not cache.has(path)
 	if first:
 		cache[path] = load(path)
 	var instance: Node3D = cache[path].instantiate()
 	if first:
 		_set_loops(instance)
+		if path.begins_with("res://assets/regioes/"):
+			use_vertex_colors(instance)
 	instance.scale = Vector3.ONE * factor
 	return instance
 
