@@ -17,6 +17,7 @@ import xatlas
 from PIL import Image
 from scipy import ndimage
 from scipy.sparse import coo_matrix
+from scipy.spatial import cKDTree
 from scipy.sparse.csgraph import connected_components
 from skimage import measure
 
@@ -300,6 +301,10 @@ class Escultura:
             if len(f2) > triangulos * 1.4:
                 v2, f2 = fast_simplification.simplify(v2, f2, 1.0 - triangulos * 1.3 / len(f2), agg=3)
         v2 = v2.astype(np.float64)
+        # A redução às vezes atira um vértice longe: volta para o ponto mais perto da malha cheia.
+        longe, perto = cKDTree(v).query(v2)
+        fora = longe > passo * 2.5
+        v2[fora] = v[perto[fora]]
         v2 = self._encosta(M, v2, 2)
         N = self._normal(M, v2)
         fn = np.cross(v2[f2[:, 1]] - v2[f2[:, 0]], v2[f2[:, 2]] - v2[f2[:, 0]])
