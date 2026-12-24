@@ -258,7 +258,7 @@
    "requer": {
     "contundentes": 7
    },
-   "texto": "Salta 2,4 m e desce com a arma de cima. Passa por cima de poça e armadilha e derruba quem levar.",
+   "texto": "Salta 2,4 m para a frente e desce com a arma de cima. Derruba quem levar.",
    "golpes": [
     {
      "animacao": "salto_golpe",
