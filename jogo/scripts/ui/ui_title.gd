@@ -9,34 +9,28 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 func build(loaded: bool, floor_number: int) -> void:
-	var shade := TextureRect.new()
-	var gradient := Gradient.new()
-	gradient.set_color(0, Color(0.02, 0.03, 0.03, 0.96))
-	gradient.set_color(1, Color(0.02, 0.03, 0.03, 0.0))
-	var texture := GradientTexture2D.new()
-	texture.gradient = gradient
-	texture.fill_from = Vector2(0.22, 0)
-	texture.fill_to = Vector2(0.75, 0)
-	shade.texture = texture
-	shade.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	var shade := ColorRect.new()
+	shade.color = Color(0.01, 0.012, 0.012, 0.6)
 	shade.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(shade)
+	var name_label := UiStyle.shadowed(UiStyle.heading("Fundo", 260))
+	name_label.add_theme_font_override("font", UiStyle.font("logo"))
+	name_label.set_anchors_and_offsets_preset(Control.PRESET_TOP_WIDE)
+	name_label.offset_top = 120
+	name_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	add_child(name_label)
 	var col := VBoxContainer.new()
-	col.position = Vector2(110, 230)
+	col.set_anchors_preset(Control.PRESET_CENTER)
+	col.position = Vector2(-130, 110)
+	col.custom_minimum_size.x = 260
 	col.add_theme_constant_override("separation", 10)
 	add_child(col)
-	var name_label := UiStyle.label("FUNDO", 118, Color("efe6d2"), "bold")
-	name_label.add_theme_constant_override("line_spacing", -20)
-	col.add_child(name_label)
-	col.add_child(UiStyle.label("Nove andares até quem alimenta o fogo.", 19, Color("b9b19c")))
-	var gap := Control.new()
-	gap.custom_minimum_size.y = 34
-	col.add_child(gap)
-	var entries: Array = [["Continuar  ·  %dº andar" % floor_number, "continuar"], ["Nova descida", "nova"]] if loaded else [["Descer", "continuar"]]
+	var entries: Array = [["Continuar no andar %d" % floor_number, "continuar"], ["Começar de novo", "nova"]] if loaded else [["Começar", "continuar"]]
 	entries.append(["Sair", "sair"])
 	for entry in entries:
-		var b := UiStyle.flat_button(entry[0], func(): chosen.emit(entry[1]), 24)
-		b.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		var b := UiStyle.button(entry[0], func(): chosen.emit(entry[1]))
+		b.add_theme_font_size_override("font_size", UiStyle.fs(17))
+		b.custom_minimum_size.y = 46
 		b.name = "Botao_" + entry[1]
 		col.add_child(b)
