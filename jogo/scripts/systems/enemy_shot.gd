@@ -1,11 +1,12 @@
 extends Node3D
 class_name EnemyShot
-## What monsters throw: arrows, bones, fire and the Carpideira's lament, which
+## What monsters throw: arrows, bones, webs, fire and the Carpideira's lament, which
 ## turns after the adventurer. The guard holds them, the dodge goes through.
 
 const LOOK := {
 	"flecha": {"giro": 0.0, "luz": "", "raio": 0.42},
 	"osso": {"giro": 16.0, "luz": "", "raio": 0.45},
+	"teia": {"giro": 9.0, "luz": "", "raio": 0.55},
 	"fogo": {"giro": 5.0, "luz": "ff7a2e", "raio": 0.5},
 	"lamento": {"giro": 0.0, "luz": "7fe8d6", "raio": 0.5, "persegue": 1.5},
 }
@@ -40,6 +41,8 @@ func _ready() -> void:
 			_model.position.z = -0.4
 		"osso":
 			_model = Visuals.scene("res://assets/regioes/bichos/osso_voador.glb", 1.5)
+		"teia":
+			_model = Visuals.scene("res://assets/regioes/bichos/teia_bola.glb", 1.5)
 		"fogo":
 			_model = Visuals.scene("res://assets/regioes/bichos/brasa_caco.glb", 2.0)
 			Vfx.flame(self, Vector3(0, -0.2, 0), 1.6)
@@ -83,6 +86,8 @@ func _physics_process(delta: float) -> void:
 		player.receive_damage(damage, direction)
 		if kind == "fogo":
 			player.catch_fire(1.5)
+		elif kind == "teia":
+			player.hold(2.6, 0.6, "A teia gruda nas pernas.")
 		_end()
 
 func _end() -> void:
