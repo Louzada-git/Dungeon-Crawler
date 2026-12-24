@@ -192,3 +192,17 @@ INIMIGO_FERREIRO_NOME,Ferreiro
 INIMIGO_FUNDIDOR_NOME,Fundidor
 INIMIGO_FORNEIRO_NOME,O Forneiro
 RECIPIENTE_QUEBRADO,Cacos
+INIMIGO_MIMICO_NOME,Baú faminto
+INIMIGO_CARANGUEJO_NOME,Casca-funda
+INIMIGO_TECELA_NOME,Tecelã de ossos
+INIMIGO_ARTILHEIRO_NOME,Artilheiro das fornalhas
+ITEM_MACA_CARCEREIRO_NOME,Maça do Carcereiro-mor
+ITEM_MACA_CARCEREIRO_DESC,"Os cravos nunca foram limpos. Abre feridas fundas e bate mais forte em quem já está sangrando."
+ITEM_MALHO_CAPATAZ_NOME,Malho do Capataz
+ITEM_MALHO_CAPATAZ_DESC,"Marcava o ritmo do turno. A cada três pancadas que acertam, o chão treme e derruba quem está em volta."
+ITEM_MONTANTE_ABADE_NOME,Montante do Abade
+ITEM_MONTANTE_ABADE_DESC,"Benzido para que os mortos fiquem mortos. O que ele derruba não levanta mais, e cada queda devolve um pouco da sua vida."
+ITEM_FOICE_PRIORESA_NOME,Foice da Prioresa
+ITEM_FOICE_PRIORESA_DESC,"Ela nunca colhia um só. Cada corte salta para até dois inimigos por perto."
+ITEM_MARTELO_FORNALHA_NOME,Martelo da primeira fornalha
+ITEM_MARTELO_FORNALHA_DESC,"Ainda está quente. Põe fogo no que acerta, e o que morre queimando estoura."
