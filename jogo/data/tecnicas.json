@@ -16,7 +16,7 @@
     "slash"
    ],
    "recarga": 1.5,
-   "texto": "A sequência inteira da arma num aperto só, com o que você puser nos slots.",
+   "texto": "A sequência da arma num aperto só, com os objetos que você colocar.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -27,7 +27,7 @@
     "thrust"
    ],
    "recarga": 1.5,
-   "texto": "A sequência de estocadas da arma num aperto só, com o que você puser nos slots.",
+   "texto": "A sequência de estocadas num aperto só, com os objetos que você colocar.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -38,7 +38,7 @@
     "smash"
    ],
    "recarga": 1.5,
-   "texto": "As pancadas da arma, uma atrás da outra num aperto só, com o que você puser nos slots.",
+   "texto": "As pancadas da arma num aperto só, com os objetos que você colocar.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -49,7 +49,7 @@
     "shoot"
    ],
    "recarga": 1.5,
-   "texto": "Um tiro normal de arco, besta ou funda, com o que você puser nos slots.",
+   "texto": "Um tiro com os objetos que você colocar.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -60,7 +60,7 @@
     "punhos"
    ],
    "recarga": 1.0,
-   "texto": "A sequência de socos num aperto só, com o que você puser nos slots.",
+   "texto": "A sequência de socos num aperto só, com os objetos que você colocar.",
    "slots": 2,
    "slot_a_cada": 5
   },
@@ -74,7 +74,7 @@
    "requer": {
     "laminas": 4
    },
-   "texto": "Gira o corpo inteiro com a lâmina esticada. Corta quem estiver dos lados e atrás, na ordem em que ela passa.",
+   "texto": "Gira com a lâmina esticada. Pega dos lados e atrás.",
    "golpes": [
     {
      "animacao": "giro",
@@ -113,7 +113,7 @@
    "requer": {
     "hastes": 4
    },
-   "texto": "Corre 3,2 m com a ponta na frente. Fere quem a ponta tocar no caminho.",
+   "texto": "Corre 3,2 m com a ponta na frente e fere quem ela tocar.",
    "golpes": [
     {
      "animacao": "investida",
@@ -151,7 +151,7 @@
    "requer": {
     "contundentes": 4
    },
-   "texto": "Levanta a arma (ou o punho) e desce com tudo. É lento, mas quem leva cai no chão.",
+   "texto": "Golpe de cima, lento. Derruba.",
    "golpes": [
     {
      "animacao": "@ultimo",
@@ -183,7 +183,7 @@
    "requer": {
     "pontaria": 4
    },
-   "texto": "Segura a mira um instante. Bate mais forte e atravessa mais um.",
+   "texto": "Demora a sair. Mais dano e atravessa um a mais.",
    "golpes": [
     {
      "tempo": 2.2,
@@ -213,7 +213,7 @@
    "requer": {
     "desarmado": 4
    },
-   "texto": "Esquerda, direita e um direto no fim. O terceiro joga longe.",
+   "texto": "Dois socos e um direto que joga longe.",
    "golpes": [
     {
      "animacao": "soco",
@@ -258,7 +258,7 @@
    "requer": {
     "contundentes": 7
    },
-   "texto": "Salta 2,4 m para a frente e desce com a arma de cima. Derruba quem levar.",
+   "texto": "Salta 2,4 m para a frente e bate na queda. Derruba.",
    "golpes": [
     {
      "animacao": "salto_golpe",
@@ -292,7 +292,7 @@
    "requer": {
     "espadas": 5
    },
-   "texto": "Corta e já sai: o segundo corte vem com o corpo recuando 1,8 m e pega quem tentar seguir.",
+   "texto": "Corta e recua 1,8 m cortando de novo.",
    "golpes": [
     {
      "animacao": "@1",
@@ -331,7 +331,7 @@
    "requer": {
     "bloqueio": 4
    },
-   "texto": "Só sai logo depois de aparar um golpe. É rápida, bate dobrado e deixa a guarda do bicho aberta.",
+   "texto": "Só funciona logo depois de aparar. Rápido, dano dobrado, abre a guarda.",
    "golpes": [
     {
      "animacao": "@1",
@@ -365,7 +365,7 @@
    "requer": {
     "lanca": 5
    },
-   "texto": "Três estocadas no mesmo lugar, sem recolher a haste toda. A última entra fundo.",
+   "texto": "Três estocadas seguidas no mesmo lugar. A última é a mais forte.",
    "golpes": [
     {
      "animacao": "@1",
@@ -414,7 +414,7 @@
    "requer": {
     "hastes": 6
    },
-   "texto": "Engancha a lâmina e traz o bicho 2 m para perto. O segundo golpe pega ele ainda tonto.",
+   "texto": "Puxa o inimigo 2 m para perto e bate enquanto ele está tonto.",
    "golpes": [
     {
      "animacao": "@1",
@@ -453,7 +453,7 @@
    "requer": {
     "alabarda": 4
    },
-   "texto": "Passa a haste rente ao chão, de um lado ao outro. Machuca pouco, mas derruba quem tocar.",
+   "texto": "Passa a haste rente ao chão. Pouco dano, mas derruba.",
    "golpes": [
     {
      "animacao": "golpe_foice",
@@ -490,7 +490,7 @@
    "requer": {
     "foice": 5
    },
-   "texto": "A foice dá a volta inteira e traz para perto quem ela pegar. O corte seguinte colhe todos juntos.",
+   "texto": "Volta inteira que puxa quem pegar, e um corte em todos.",
    "golpes": [
     {
      "animacao": "giro",
@@ -537,7 +537,7 @@
    "requer": {
     "espada_reta": 5
    },
-   "texto": "Bate com o punho da arma, bem de perto. Abre a guarda e o próximo golpe entra limpo.",
+   "texto": "Batida curta com o cabo. Abre a guarda.",
    "golpes": [
     {
      "animacao": "soco",
@@ -577,7 +577,7 @@
    "requer": {
     "montante": 5
    },
-   "texto": "Três voltas seguidas andando para a frente. Você não vira nem para no meio.",
+   "texto": "Três voltas andando para a frente. Não dá para virar no meio.",
    "golpes": [
     {
      "animacao": "giro",
@@ -637,7 +637,7 @@
    "requer": {
     "katana": 5
    },
-   "texto": "Um passo de 2,6 m com a lâmina saindo no caminho. Pega quem ainda não te viu de jeito.",
+   "texto": "Avança 2,6 m cortando. Dano extra em quem não te viu.",
    "golpes": [
     {
      "animacao": "golpe_katana",
@@ -673,7 +673,7 @@
    "requer": {
     "florete": 5
    },
-   "texto": "Recua 0,9 m, deixa o golpe dele passar e entra 2 m com a ponta.",
+   "texto": "Recua 0,9 m e volta 2 m com a ponta.",
    "golpes": [
     {
      "animacao": "@1",
@@ -711,7 +711,7 @@
    "requer": {
     "adagas": 4
    },
-   "texto": "Joga a arma da mão. Ela fica no bicho ou no chão, então busque depois ou leve outra.",
+   "texto": "Joga a arma. Ela fica no chão ou no inimigo até você pegar.",
    "golpes": [
     {
      "animacao": "arremesso",
@@ -760,7 +760,7 @@
    "requer": {
     "machados": 5
    },
-   "texto": "O machado sai girando e derruba quem levar. Sem ele na mão, sobram os punhos.",
+   "texto": "Joga o machado girando. Derruba. Você fica sem ele até pegar de volta.",
    "golpes": [
     {
      "animacao": "arremesso",
@@ -811,7 +811,7 @@
    "requer": {
     "maca": 5
    },
-   "texto": "Uma pancada na perna, que põe o bicho no chão, e outra por cima enquanto ele levanta.",
+   "texto": "Pancada na perna que derruba e outra por cima.",
    "golpes": [
     {
      "animacao": "@2",
@@ -849,7 +849,7 @@
    "requer": {
     "martelo": 5
    },
-   "texto": "Três pancadas sem sair do lugar, cada uma mais forte que a outra.",
+   "texto": "Três pancadas no lugar, cada uma mais forte.",
    "golpes": [
     {
      "animacao": "@1",
@@ -892,7 +892,7 @@
    "requer": {
     "picareta": 4
    },
-   "texto": "O bico entra na junta e arranca a proteção por 4 s. O golpe seguinte já pega na carne.",
+   "texto": "Tira a armadura do inimigo por 4 s. O segundo golpe já pega sem ela.",
    "golpes": [
     {
      "animacao": "@1",
@@ -935,7 +935,7 @@
    "requer": {
     "arcos": 5
    },
-   "texto": "Salta 1,5 m para trás e solta cinco flechas abertas. De perto, várias pegam no mesmo bicho.",
+   "texto": "Salta 1,5 m para trás e atira cinco flechas em leque.",
    "golpes": [
     {
      "tempo": 1.3,
@@ -972,7 +972,7 @@
    "requer": {
     "bestas": 5
    },
-   "texto": "Encosta a besta no peito dele. Só alcança 3 m, mas joga longe e derruba.",
+   "texto": "Tiro de 3 m de alcance que joga longe e derruba.",
    "golpes": [
     {
      "tempo": 0.8,
@@ -1003,7 +1003,7 @@
    "requer": {
     "laminas": 3
    },
-   "texto": "Abre um corte que sangra 3 por segundo durante 4 s (na flecha, vira ponta larga). Não serve em pancada nem soco.",
+   "texto": "Faz sangrar 3 por segundo durante 4 s. Não serve em pancada nem soco.",
    "efeitos": [
     {
      "campo": "bleed.dps",
@@ -1034,7 +1034,7 @@
    "requer": {
     "contundentes": 3
    },
-   "texto": "+30% de dano, inclusive no sangramento que vier antes. Gasta mais fôlego e demora mais para preparar.",
+   "texto": "+30% de dano, contando o sangramento que vier antes. Mais fôlego e preparo mais lento.",
    "efeitos": [
     {
      "campo": "damage",
@@ -1064,7 +1064,7 @@
    "requer": {
     "hastes": 3
    },
-   "texto": "Segura a arma mais na ponta do cabo: +0,3 m de lâmina (+3 m em disparos). Prepara um pouco mais devagar.",
+   "texto": "+0,3 m de alcance (+3 m em tiros). Preparo um pouco mais lento.",
    "efeitos": [
     {
      "campo": "range",
@@ -1101,7 +1101,7 @@
    "requer": {
     "acrobacia": 3
    },
-   "texto": "Preparo 40% mais curto (inclusive o que veio antes), mas o golpe bate 15% menos.",
+   "texto": "Preparo 40% mais curto, contando o que veio antes. 15% menos dano.",
    "efeitos": [
     {
      "campo": "windup",
@@ -1151,7 +1151,7 @@
    "requer": {
     "atletismo": 3
    },
-   "texto": "O primeiro golpe avança 1,2 m a mais. Não serve em disparos.",
+   "texto": "O primeiro golpe avança 1,2 m a mais. Não serve em tiros.",
    "efeitos": [
     {
      "golpes": "primeiro",
@@ -1179,7 +1179,7 @@
    "requer": {
     "furtividade": 3
    },
-   "texto": "Dano ×1,5 em monstro que ainda não te viu.",
+   "texto": "Dano ×1,5 em quem não te viu.",
    "efeitos": [
     {
      "campo": "sneak_mult",
@@ -1201,7 +1201,7 @@
    "requer": {
     "espadas": 4
    },
-   "texto": "Repete o último golpe, com 65% do dano dele.",
+   "texto": "Repete o último golpe com 65% do dano.",
    "efeitos": [
     {
      "repete": 1,
@@ -1224,7 +1224,7 @@
    "requer": {
     "pontaria": 3
    },
-   "texto": "O golpe perde bem menos força a cada corpo que atravessa. Em disparos, atravessa mais um inimigo.",
+   "texto": "Perde menos força a cada corpo que atravessa. Tiros atravessam um a mais.",
    "efeitos": [
     {
      "campo": "corte",
@@ -1272,7 +1272,7 @@
    "requer": {
     "katana": 4
    },
-   "texto": "Preparo 0,06 s mais curto, igual em qualquer arma. A Rapidez depois dele ainda corta o resto.",
+   "texto": "Preparo 0,06 s mais curto. Se a Rapidez vier depois, ela corta o resto.",
    "efeitos": [
     {
      "campo": "windup",
@@ -1289,7 +1289,7 @@
    "requer": {
     "florete": 4
    },
-   "texto": "Cada golpe avança 0,3 m a mais e bate 10% mais. Não serve em disparos.",
+   "texto": "Cada golpe avança 0,3 m a mais e dá 10% mais dano. Não serve em tiros.",
    "efeitos": [
     {
      "golpes": "todos",
@@ -1321,7 +1321,7 @@
    "requer": {
     "montante": 4
    },
-   "texto": "O corpo gira junto com o golpe: cada um varre 45° a mais. Não serve em disparos.",
+   "texto": "Cada golpe varre 45° a mais. Não serve em tiros.",
    "efeitos": [
     {
      "golpes": "todos",
@@ -1349,7 +1349,7 @@
    "requer": {
     "adagas": 4
    },
-   "texto": "+4 de dano fixo. Rende mais antes da Força, que multiplica o que já está montado.",
+   "texto": "+4 de dano fixo. Rende mais antes da Força.",
    "efeitos": [
     {
      "campo": "damage",
@@ -1366,7 +1366,7 @@
    "requer": {
     "maca": 4
    },
-   "texto": "Sangra 2 por segundo durante 3 s e deixa tonto 0,2 s a mais. Não serve em disparo.",
+   "texto": "Sangra 2 por segundo durante 3 s e atordoa 0,2 s a mais. Não serve em tiros.",
    "efeitos": [
     {
      "campo": "bleed.dps",
@@ -1401,7 +1401,7 @@
    "requer": {
     "martelo": 4
    },
-   "texto": "Uma cabeça mais larga: +0,1 m para cada lado, e o último golpe derruba por 0,5 s a mais. Só em pancadas.",
+   "texto": "Golpe 0,1 m mais largo de cada lado, e o último derruba por 0,5 s a mais. Só em pancadas.",
    "efeitos": [
     {
      "campo": "forma.largura",
@@ -1430,7 +1430,7 @@
    "requer": {
     "machados": 4
    },
-   "texto": "Sangramento já montado ×1,6. Tem que vir depois do que faz sangrar (Lâmina afiada, Cravos ou a própria arma, como o machado).",
+   "texto": "Sangramento ×1,6. Tem que vir depois do que faz sangrar.",
    "efeitos": [
     {
      "campo": "bleed.dps",
@@ -1451,7 +1451,7 @@
    "requer": {
     "picareta": 4
    },
-   "texto": "O bico prende na carne: deixa tonto 0,4 s a mais e sangra 2 por segundo durante 3 s. Não serve em disparo.",
+   "texto": "Atordoa 0,4 s a mais e sangra 2 por segundo durante 3 s. Não serve em tiros.",
    "efeitos": [
     {
      "campo": "stagger",
@@ -1503,7 +1503,7 @@
    "requer": {
     "alabarda": 4
    },
-   "texto": "O último golpe puxa o bicho 0,9 m para perto e atordoa mais. Não serve em disparos.",
+   "texto": "O último golpe puxa 0,9 m e atordoa mais. Não serve em tiros.",
    "efeitos": [
     {
      "golpes": "ultimo",
@@ -1535,7 +1535,7 @@
    "requer": {
     "foice": 4
    },
-   "texto": "A lâmina escorrega de um corpo para o outro perdendo menos força, e o corte sangra 2 por segundo a mais. Só em cortes.",
+   "texto": "Perde menos força entre um corpo e outro. +2 de sangramento por segundo. Só em cortes.",
    "efeitos": [
     {
      "campo": "corte",
@@ -1588,7 +1588,7 @@
    "requer": {
     "armadura_pesada": 3
    },
-   "texto": "Põe o peso do corpo no golpe: +10% de dano e empurra bem mais longe. Gasta mais fôlego.",
+   "texto": "+10% de dano e empurra bem mais. Gasta mais fôlego.",
    "efeitos": [
     {
      "campo": "damage",
@@ -1613,7 +1613,7 @@
    "requer": {
     "arcos": 4
    },
-   "texto": "Mais dois projéteis em leque, cada um com 50% do dano montado. Gasta uma munição por projétil.",
+   "texto": "Mais dois projéteis, cada um com 50% do dano. Gasta uma munição por projétil.",
    "efeitos": [
     {
      "campo": "hits",
@@ -1682,7 +1682,7 @@
    "requer": {
     "arrombamento": 3
    },
-   "texto": "Procura a junta da armadura: ×1,4 em monstro blindado (soma com o esmagar da arma).",
+   "texto": "Dano ×1,4 em monstro blindado.",
    "efeitos": [
     {
      "campo": "crush",
