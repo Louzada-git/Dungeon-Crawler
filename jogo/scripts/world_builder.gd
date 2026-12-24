@@ -68,8 +68,7 @@ static func apply_region(game: DungeonGame, region: Dictionary) -> void:
 	var holder = game.get_node_or_null("Ambiente")
 	if holder:
 		var env: Environment = holder.environment
-		# With the glow on, the renderer converts this colour once more.
-		env.background_color = Regions.color(region["fundo"]).srgb_to_linear()
+		backdrop(env, region, game.third_person())
 		env.fog_light_color = Regions.color(region["neblina"])
 		env.fog_density = float(region["densidade"])
 		env.ambient_light_color = Regions.color(region["ambiente"][0])
@@ -78,6 +77,12 @@ static func apply_region(game: DungeonGame, region: Dictionary) -> void:
 	if sun:
 		sun.light_color = Regions.color(region["sol"][0])
 		sun.light_energy = float(region["sol"][1])
+
+## What shows where there is nothing: darkness from above; in third person the
+## fog itself, or a gap at the end of a hall would be a black hole.
+static func backdrop(env: Environment, region: Dictionary, third: bool) -> void:
+	# With the glow on, the renderer converts this colour once more.
+	env.background_color = Regions.color(region["neblina" if third else "fundo"]).srgb_to_linear()
 
 ## Removes the current floor: scene, containers and monsters.
 static func clear(game: DungeonGame) -> void:
@@ -277,22 +282,17 @@ static func build(game: DungeonGame) -> void:
 	if layout.world.get("has_shelter", true):
 		var camp = _way_up(world, layout, layout.camp_exit)
 		camp.name = "SaidaDoAbrigo"
-		var camp_ring = Visuals.ring(1.1, Color("b3c6a1"), 0.035)
-		world.add_child(camp_ring)
-		camp_ring.position = game.camp_position + Vector3(0, 0.06, 0)
-		_sign(world, "ABRIGO", game.camp_position + Vector3(0, 1.8, 0), Color("c7d1b3"))
 		campfire(world, game.camp_position)
 	if layout.world.get("stairs_up") != null:
 		var up: Vector2i = DungeonLayout.cell(layout.world["stairs_up"])
 		_way_up(world, layout, up).name = "EscadaSobe"
-		_sign(world, "SUBIDA", layout.to_world(up) + Vector3(0, 2.7, 0), Color("a9c8d6"))
 	if layout.world.has("stairs_down"):
 		var down: Vector2i = DungeonLayout.cell(layout.world["stairs_down"])
 		var turn: float = room_turn(layout, down)
 		var gate = prop(world, "descida", layout.to_world(down), turn)
 		gate.name = "EscadaDesce"
 		glow(world, layout.to_world(down) + Vector3(0, 1.4, 0).rotated(Vector3.UP, turn) + Vector3(sin(turn), 0, cos(turn)) * 0.4, Color("8fe0d0"), 0.9, 4.0)
-		game.stairs_sign = _sign(world, "DESCIDA", layout.to_world(down) + Vector3(0, 2.7, 0), Color("d98a6a"))
+		game.stairs_sign = _sign(world, "Descida", layout.to_world(down) + Vector3(0, 2.7, 0), Color("d98a6a"))
 	Features.build(game)
 
 ## The way back up: a doorway in the wall, or loose steps away from one.
@@ -495,7 +495,6 @@ static func merchant(game: DungeonGame, pos: Vector3, facing_point: Vector3) -> 
 	prop(holder, "caixote", Vector3(0.78, 0, -0.4), 0.3, 0.8)
 	prop(holder, "barril", Vector3(-0.78, 0, -0.4), 0.0, 0.8)
 	prop(holder, "saco", Vector3(0.78, 0.53, -0.4), 0.0, 0.6)
-	_sign(holder, "MERCADOR", Vector3(0, 2.1, 0), Color("e2c98f"))
 	return holder
 
 static func add_container(game: DungeonGame, data: Dictionary) -> Node3D:
