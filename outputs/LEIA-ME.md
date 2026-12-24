@@ -1,4 +1,17 @@
-# Dungepm — As Cisternas
+# Fundo — guia e novidades
+
+## Fundo: combate de verdade (24/12/2026)
+
+- **Hitbox no lugar de área.** Cada golpe acompanha a arma quadro a quadro e só acerta quem ela encosta, na hora em que encosta. O giro virou giro, o martelo só acerta onde a cabeça bate, e a lança só fura quem está na linha. O cabo bate fraco. F3 mostra as hitboxes.
+- **Monstros também.** Garras, línguas, investidas e saltos ferem ao encostar. A pancada dos chefes é a arma caindo, e depois uma onda que corre pelo chão e dá para atravessar rolando.
+- **Sequência de golpes.** Cada arma tem a sua, com o último golpe mais forte. Dá para clicar antes da hora, emendar técnica, cancelar a recuperação com a esquiva e atacar saindo da corrida ou da rolagem.
+- **Aparo perfeito:** guarda erguida bem na hora desequilibra o monstro.
+- **28 técnicas**, 18 novas, cada uma com movimento próprio.
+- **Monstros com mais de um golpe**, que cercam em vez de bater todos juntos. Chefes têm sequências, e furiosos mudam de padrão.
+- **Quatro monstros novos:** baú faminto, casca-funda, tecelã de ossos e artilheiro. **Cinco armas únicas**, uma de cada guarda.
+- **Tudo refeito no visual:** aventureiro, monstros, armas, armaduras, itens, móveis, paredes e pisos, com relevo que reage à luz. O filtro PSX tem três níveis.
+- Corrigido: o personagem parava de repente ao raspar num batente; uma emboscada podia ficar trancada sem ninguém atacando; monstros empurrados para dentro de um móvel não saíam mais.
+- Saves da versão anterior não abrem: os andares mudaram.
 
 ## Reforma: Fundo (23/12/2026)
 
