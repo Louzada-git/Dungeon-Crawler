@@ -53,10 +53,9 @@ static func _grow(player, step: Dictionary, length: float) -> void:
 	var shape: Dictionary = step.get("forma", {})
 	if shape.is_empty() or not is_instance_valid(player.held_weapon):
 		return
-	var id: String = str(player.attack_item)
-	var tall: float = maxf(0.2, Hitbox.extent(id).y)
-	var wide: float = float(Hitbox.RADIUS.get(str(step.get("style", "slash")), 0.12))
-	var by := Vector3(1.0 + float(shape.get("largura", 0.0)) / wide, 1.0 + float(shape.get("comprimento", 0.0)) / tall, 1.0 + float(shape.get("largura", 0.0)) / wide)
+	var size: AABB = _size(player.held_weapon)
+	var wide: float = 1.0 + float(shape.get("largura", 0.0)) / maxf(0.03, size.size.x * 0.5)
+	var by := Vector3(wide, 1.0 + float(shape.get("comprimento", 0.0)) / maxf(0.2, size.end.y), wide)
 	# The parts, not the mount: the player rewrites the mount's scale every frame.
 	for part in player.held_weapon.get_children():
 		if not part is Node3D:
@@ -67,6 +66,23 @@ static func _grow(player, step: Dictionary, length: float) -> void:
 		var back: Tween = part.create_tween()
 		back.tween_interval(length)
 		back.tween_property(part, "transform", rest, 0.12)
+
+## Box of the weapon's meshes at rest, in the hand's space (metres).
+static func _size(weapon: Node3D) -> AABB:
+	if weapon.has_meta("tamanho"):
+		return weapon.get_meta("tamanho")
+	var box := AABB()
+	for mesh in weapon.find_children("*", "MeshInstance3D", true, false):
+		var at := Transform3D.IDENTITY
+		var walk: Node = mesh
+		while walk != weapon:
+			at = (walk as Node3D).transform * at if walk is Node3D else at
+			walk = walk.get_parent()
+		var one: AABB = at * mesh.get_aabb()
+		box = one if box.size == Vector3.ZERO else box.merge(one)
+	box = AABB(box.position * weapon.scale, box.size * weapon.scale)
+	weapon.set_meta("tamanho", box)
+	return box
 
 ## What the blow strikes with: the hand that holds the weapon ("punho", the
 ## pommel) or the weapon itself.

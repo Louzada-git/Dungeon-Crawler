@@ -454,7 +454,7 @@ func moves() -> void:
 	var rest: Transform3D = part.transform
 	TechniqueMoves.begin(p, Techniques.step(Techniques.stats(sheet, "corte", ["alcance"], "sword"), 0), 0.2)
 	var grown: float = part.transform.basis.y.length() / rest.basis.y.length()
-	check(absf((grown - 1.0) * Hitbox.extent("sword").y - 0.3) < 0.01, "Braço longo estica também a lâmina que se vê")
+	check(absf((grown - 1.0) * TechniqueMoves._size(p.held_weapon).end.y - 0.3) < 0.01, "Braço longo estica também a lâmina que se vê")
 	await create_timer(0.5).timeout
 	check(part.transform.is_equal_approx(rest), "Depois do golpe a lâmina volta ao tamanho")
 
