@@ -22,7 +22,7 @@ O que mudou por cima do que está descrito abaixo:
 
 - **Andares:** 9, 11, 13, 12, 14, 16, 14, 16 e 18 salas; depois do final, 24, 40, 60, 100, 200, 400 e daí dobra.
 - **Força por andar:** +12% de vida e +5,5% de dano.
-- **Save versão 3:** guarda também relíquias, preço pago nos altares e `marks` (o que já foi usado ou quebrado no andar). O save anterior fica como `.anterior`; um save que não abre vira `.recusado` e nunca apaga o mapa conhecido.
+- **Save versão 4:** guarda também relíquias, preço pago nos altares e `marks` (o que já foi usado ou quebrado no andar). O save anterior fica como `.anterior`; um save que não abre vira `.recusado` e nunca apaga o mapa conhecido.
 
 ## Dados (`data/`)
 
@@ -59,7 +59,7 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 | --- | --- |
 | `main.gd` | `DungeonGame`, a raiz do jogo: monta o mundo a partir dos dados, guarda o estado da expedição (`current_floor`, `labyrinth_seed`, `deepest`...) e liga os sistemas. Os outros scripts recebem `game: DungeonGame` tipado, então um nome errado aparece ao abrir o projeto, não no meio do jogo. `interaction()` decide numa função só o que a tecla E faz e o aviso que aparece (`interaction_text()` e `interact()` usam ela). |
 | `layout.gd` | Grade de piso, salas, sala segura e navegação, lidas da descrição do mundo. `room_of_cell` diz a sala de cada célula numa consulta (`room_at`, `is_safe`, `room_name`), em vez de percorrer as salas. |
-| `world_builder.gd` | Ambiente, pisos, paredes, tochas, fogueira do abrigo, mobília e recipientes em 3D. Chão e paredes vão em lotes (`MultiMeshInstance3D`) por área de `CHUNK` × `CHUNK` células: o renderizador de compatibilidade ilumina cada objeto com no máximo 8 luzes, e com um lote só para o andar inteiro quase nenhuma tocha iluminava. As colisões das paredes são caixas retangulares que juntam células vizinhas (`_wall_colliders`). |
+| `world_builder.gd` | Ambiente, pisos, paredes, tochas, fogueira do abrigo, mobília e recipientes em 3D. Chão e paredes vão em lotes (`MultiMeshInstance3D`) por área de `CHUNK` × `CHUNK` células: o renderizador de compatibilidade ilumina cada objeto com um número limitado de luzes (24, em `project.godot`), e com um lote só para o andar inteiro quase nenhuma tocha iluminava. As colisões das paredes são caixas retangulares que juntam células vizinhas (`_wall_colliders`). |
 | `data_file.gd` | `DataFile.read`: leitura dos JSON de dados com erro claro. |
 | `items.gd`, `enemy_types.gd` | Leitura dos catálogos; textos traduzidos em `Items.info()`. |
 | `inventory.gd` | Mochila: pilhas, peso, equipar, transferir. |
@@ -70,7 +70,7 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 | `systems/shop.gd`, `ui/ui_shop_window.gd` | Mercador (`ShopSystem`): estoque por andar, preços, comprar, vender e o lugar dele na sala de entrada; janela da loja. |
 | `systems/containers.gd` | Baús e pilhas no chão: ids, proximidade, guardar, deixar. |
 | `systems/item_use.gd` | Comer, beber, tratar, ler o mapa e equipar a partir dos dados do item. |
-| `systems/save_system.gd` | Save JSON (versão 2), validação, estado por andar e conhecimento. |
+| `systems/save_system.gd` | Save JSON (versão 4), validação, estado por andar e conhecimento. |
 | `systems/labyrinth_generator.gd` | Gera um andar por semente e o valida (alcance, chefe, selo, ids). |
 | `systems/projectile.gd` | Flechas e virotes em voo: paredes, monstros atravessados, munição presa e recuperável. |
 | `proficiency_tree.gd` | Leitura de `proficiencias.json`: atributos, curva, ramos e habilidades. |
@@ -114,7 +114,7 @@ Desde 24/12/2026 (`systems/swing.gd` e `systems/hitbox.gd`):
 
 ## Loja
 
-- **Mercador** na sala de entrada de cada andar, encostado numa parede, fora do caminho (`ShopSystem.merchant_cell`); a célula dele é sólida para os monstros. Modelo `assets/originais/mercador.glb`, com placa "MERCADOR".
+- **Mercador** na sala de entrada de cada andar, encostado numa parede, fora do caminho (`ShopSystem.merchant_cell`); a célula dele é sólida para os monstros. Modelo `assets/originais/mercador.glb`.
 - **Estoque** sorteado por (semente, andar) a partir de `loja.json` (`ShopSystem.roll_stock`); guardado por andar (`floor_states["shop"]`) e no save (`loja`).
 - **Preços:** compra = `valor` × (1 + `compra` × (andar − 1)), arredondado para cima, mínimo 1; venda = `valor` × `venda`, arredondado para baixo (0 = ele não compra). A arma em mãos e a armadura vestida não aparecem para vender. O dinheiro é o vintém (`coin`, peso 0). Ferro e ametista só servem para vender.
 - **Janela** (E perto do mercador): estoque e mochila lado a lado, com preço, botões e arrastar entre as listas. O jogo pausa enquanto ela está aberta.
@@ -136,7 +136,7 @@ Desde 24/12/2026 (`systems/swing.gd` e `systems/hitbox.gd`):
 
 ## Atributos e proficiências
 
-- **Atributos** (Força, Vigor, Agilidade, Destreza) são escolhidos no início de cada run (painel "Novo aventureiro"): 25 pontos (`criacao.pontos`), começando em 5 cada, ou seja, 5 livres; de 2 a 9 por atributo. Mudam carga, vida, fôlego, esquiva e passo, e definem o potencial de cada ramo: velocidade de aprendizado (0,6 + 0,08 × atributo) e nível máximo (10 + 4 × atributo).
+- **Atributos** (Força, Vigor, Agilidade, Destreza) são escolhidos no início de cada run (painel "Novo personagem"): 25 pontos (`criacao.pontos`), começando em 5 cada, ou seja, 5 livres; de 2 a 9 por atributo. Mudam carga, vida, fôlego, esquiva e passo, e definem o potencial de cada ramo: velocidade de aprendizado (0,6 + 0,08 × atributo) e nível máximo (10 + 4 × atributo).
 - **Fôlego** (`folego` em `proficiencias.json`): recuperação 20,8/s (7,8 com fome), corrida 8/s, esquiva 12,5 (−0,5 por Agilidade acima de 5, −0,3 por nível de Acrobacia, mínimo 5), guarda metade do dano segurado (mínimo 2). Gastos pela metade e recuperação ×1,3 em 15/10/2026, junto com os custos das armas, dos objetos e dos talentos.
 - **Arma inicial:** o mesmo painel deixa escolher qualquer arma de `itens.json` (as que têm `style`) ou os punhos; `main.choose_weapon` troca a espada pela escolhida. Arco e besta vêm com `criacao.municao_inicial` (20) flechas ou virotes.
 - **Árvore** (`proficiencias.json`, versão 3), inspirada nas perícias de Oblivion e agrupada em três `grupos`:

@@ -135,7 +135,7 @@ O primeiro testa o mundo fixo (combate, inventário, save, HUD, habilidades, câ
 
 ## Créditos
 
-Engine: [Godot](https://godotengine.org/) (MIT). Fonte: [Inter](https://github.com/rsms/inter) (SIL OFL 1.1).
+Engine: [Godot](https://godotengine.org/) (MIT). Fontes: Grenze, Jacquard 24, uma letra gótica feita a partir da Pirata One, e [Inter](https://github.com/rsms/inter) para os sinais (todas SIL OFL 1.1).
 
 | Asset | Autor | Licença |
 |---|---|---|
