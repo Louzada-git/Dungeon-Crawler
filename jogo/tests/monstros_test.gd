@@ -173,10 +173,13 @@ func claws(kind: String, blow: Dictionary) -> void:
 		if p.health < health:
 			hits.append(e.windup)
 			if hits.size() == 1:
-				clean_until = e._after >= 0.0 or e.windup <= e._strike_time + 0.02
+				clean_until = e.step_index > 0 or e._after >= 0.0 or e.windup <= e._strike_time + 0.02
 			health = p.health
-		if e.blow.is_empty():
+		# A slam ends in a wave that runs for a moment after it.
+		if e.blow.is_empty() and get_nodes_in_group("perigos").is_empty():
 			break
+		if e.blow.is_empty():
+			e.set_physics_process(false)
 	check(not hits.is_empty() and clean_until and lights, "%s: avisa e fere na frente quando a garra chega (começa a %.2f m%s)" % [note, far, "" if clean_until and lights else "; antes da hora %s %s" % [hits, lights]])
 	# Out of the way when it comes down: beside and behind.
 	for spot in [["ao lado", Vector3(0.2, 0, 1.25)], ["atrás", Vector3(1.25, 0, 0)]]:
@@ -226,6 +229,8 @@ func bodies(kind: String, blow: Dictionary) -> void:
 			var caps: Array = e.body_capsules(DungeonEnemy.RUSH_SKIN + 0.3) if e.creature == null else e.creature.strike_capsules()
 			var nearest: float = INF
 			var body: Array = Hitbox.player_body(p)
+			if body[0] is Array:
+				body = body[0]
 			for cap in caps:
 				nearest = minf(nearest, Hitbox.segment_distance(cap[0], cap[1], body[0], body[1]) - cap[2] - body[2])
 			touched.append(nearest)
@@ -242,6 +247,13 @@ func steer(d: Vector3) -> void:
 	p.test_direction = Vector2((d.x - d.z) * 0.5, (d.x + d.z) * 0.5)
 
 func waves() -> void:
+	# The slam: at arm's length the weapon itself; farther, only the wave it lets go.
+	var boss := stage("chefe", "pancada", MonsterMoves.start_at(stage("chefe", "pancada", 2.0), EnemyTypes.blows("chefe")["pancada"]) + 0.9)
+	var hurt: Array = await follow(boss)
+	var early: bool = not hurt.is_empty() and hurt[0][0] >= 0.0
+	for i in 40:
+		await physics_frame
+	check(not early and p.health < 1000, "Longe da arma, a pancada só fere quando a onda chega")
 	clean()
 	p.position = center + Vector3(-3.0, 0, 0)
 	var wave = EnemyShot.Wave.send(game, center, 20.0, Color.WHITE, 6.0, 6.5)
