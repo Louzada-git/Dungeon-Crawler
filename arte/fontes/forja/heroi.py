@@ -16,20 +16,32 @@ from scipy.sparse import coo_matrix, diags
 from scipy.spatial import cKDTree
 from scipy.spatial.transform import Rotation as R
 
-import criaturas
 from boneco import HEROI, Boneco
-from criaturas import LADOS
 from escultor import Escultura, Ponto, _pesos, liso, mistura, rgb, tinta
-from malha import rot
+from malha import Glb, rot
 
 V = np.array
+LADOS = [("Left", 1), ("Right", -1)]
 DEDOS = {"Right": (70, 80, 60), "Left": (20, 25, 15)}
+
+
+def so_ossos():
+    """O glb do herói sem a pele: ossos, animações, posições de descanso e o número de cada osso na pele."""
+    glb = Glb(HEROI); g = glb.g
+    for k in ("meshes", "materials", "textures", "images", "samplers"): g[k] = []
+    s = g["skins"][0]
+    inv = glb.ler(s["inverseBindMatrices"]).reshape(-1, 4, 4).transpose(0, 2, 1)
+    P, J = {}, {}
+    for i, j in enumerate(s["joints"]):
+        n = g["nodes"][j]["name"].replace("mixamorig_", "")
+        x, y, z = np.linalg.inv(inv[i])[:3, 3]
+        P[n], J[n] = V([y, z, x]), i
+    return glb, P, J
 
 
 class Heroi(Escultura):
     def __init__(self, rugas=0.0):
-        criaturas.BASE = HEROI
-        self.glb, bind, J = criaturas.esqueleto_vazio()
+        self.glb, bind, J = so_ossos()
         super().__init__(J, rugas)
         b = self.b = Boneco()
         T, Q = b.repouso()
