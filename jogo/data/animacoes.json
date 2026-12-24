@@ -40,6 +40,42 @@
   "inchado": {
    "attack": 0.5,
    "pancada": 0.48
+  },
+  "ossada": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "arqueiro": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "cavaleiro": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "carpideira": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "prioresa": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "fuligem": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "fundido": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "ferreiro": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "forneiro": {
+   "attack": 0.5,
+   "pancada": 0.48
   }
  }
 }
