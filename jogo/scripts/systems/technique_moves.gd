@@ -15,6 +15,8 @@ class_name TechniqueMoves
 
 ## Friction of a stunned monster's slide (DungeonEnemy._physics_process), m/s².
 const SLIDE := 16.0
+## Seconds a monster resists being thrown again after it recovers.
+const RESIST := 2.5
 
 static var _parry_frame: int = -100000
 
@@ -90,24 +92,40 @@ static func edge(swing: Swing) -> void:
 
 # --- whoever is touched ----------------------------------------------------------
 
-## The blow landed on `enemy` (after its damage). Guards of the depths and
-## monsters that stand firm are not thrown around, only opened.
+## The blow landed on `enemy` (after its damage). The end of a combo throws even
+## a monster that stands firm against stuns, but not twice in a row: once thrown
+## it resists for RESIST seconds. Guards of the depths are only opened.
 static func on_land(game: DungeonGame, enemy, step: Dictionary, _direction: Vector3 = Vector3.ZERO) -> void:
 	if not is_instance_valid(enemy) or not enemy.alive:
 		return
 	if float(step.get("abre", 0.0)) > 0.0 and float(enemy.stats.get("escudo", 0.0)) > 0.0:
 		enemy.guard_open = maxf(enemy.guard_open, float(step["abre"]))
-	if enemy.boss or enemy.down or enemy.stagger <= 0.0:
+	var falls: float = float(step.get("derruba", 0.0))
+	var pulled: float = float(step.get("puxa", 0.0))
+	if (falls <= 0.0 and pulled <= 0.0) or enemy.boss or enemy.down or resists(enemy):
 		return
-	if float(step.get("derruba", 0.0)) > 0.0:
-		_knock_down(enemy, float(step["derruba"]))
-	if float(step.get("puxa", 0.0)) > 0.0:
-		_pull(game.player.global_position, enemy, float(step["puxa"]))
+	if enemy.stats.get("casca", false) and enemy.guard_open <= 0.0:
+		return
+	enemy.windup = 0.0
+	enemy.rush_time = 0.0
+	enemy.leaping = false
+	enemy.telegraph.visible = false
+	if falls > 0.0:
+		_knock_down(enemy, falls)
+	if pulled > 0.0:
+		_pull(game.player.global_position, enemy, pulled)
+	enemy.set_meta("resiste_ate", Engine.get_physics_frames() + int((enemy.stagger + RESIST) * Engine.physics_ticks_per_second))
 
-## Slides the monster toward the adventurer, stopping an arm away.
+## Was thrown a moment ago and will not be thrown again yet.
+static func resists(enemy) -> bool:
+	return int(enemy.get_meta("resiste_ate", -1)) > Engine.get_physics_frames()
+
+## Slides the monster toward the adventurer, stopping an arm away. Heavy ones
+## come less ("knockback" in inimigos.json, 3 is the common one).
 static func _pull(to: Vector3, enemy, metres: float) -> void:
 	var gap: Vector3 = to - enemy.global_position
 	gap.y = 0.0
+	metres *= clampf(float(enemy.stats.get("knockback", 3.0)) / 3.0, 0.3, 1.0)
 	metres = minf(metres, gap.length() - float(enemy.stats.get("radius", 0.4)) - 0.55)
 	if metres <= 0.02:
 		return
@@ -122,11 +140,7 @@ static func _knock_down(enemy, seconds: float) -> void:
 	enemy.set_meta("caido_ate", Engine.get_physics_frames() + int(seconds * Engine.physics_ticks_per_second))
 	if enemy.visual == null:
 		return
-	var old = enemy.get_meta("queda", null)
-	if old is Tween and old.is_valid():
-		old.kill()
 	var fall: Tween = enemy.create_tween()
-	enemy.set_meta("queda", fall)
 	fall.tween_property(enemy.visual, "rotation:x", deg_to_rad(-82.0), 0.16).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	fall.tween_interval(maxf(0.05, seconds - 0.46))
 	fall.tween_property(enemy.visual, "rotation:x", 0.0, 0.3).set_trans(Tween.TRANS_SINE)
