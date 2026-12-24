@@ -358,7 +358,7 @@ static func summary(s: Dictionary, _held: Dictionary = {}) -> Array:
 	elif s.has("corte"):
 		rows.append(["Atravessa", "%d%% do dano em cada corpo a mais" % roundi(float(s["corte"]) * 100)])
 	rows.append(["Fôlego", UiStyle.num(s["cost"])])
-	rows.append(["Tempo", "acerta em %s s%s  ·  recarga %s s" % [UiStyle.fmt(step(s, 0)["windup"], 2), "  ·  dura %s s" % UiStyle.fmt(duration(s)) if n > 1 else "", UiStyle.fmt(s.get("recarga", 0.0))]])
+	rows.append(["Tempo", "acerta em %s s%s, recarga de %s s" % [UiStyle.fmt(step(s, 0)["windup"], 2), ", dura %s s" % UiStyle.fmt(duration(s)) if n > 1 else "", UiStyle.fmt(s.get("recarga", 0.0))]])
 	var extra: PackedStringArray = []
 	if s.has("contra"):
 		extra.append("só até %s s depois de aparar" % UiStyle.fmt(s["contra"]))
@@ -407,12 +407,12 @@ static func step_text(s: Dictionary, index: int) -> String:
 		parts.append("empurra longe")
 	return ", ".join(parts)
 
-## One line per step: "1º  20 de dano  ·  avança 0,25 m".
+## One line per step: "1º  20 de dano, avança 0,25 m".
 static func step_lines(s: Dictionary) -> Array:
 	var out: Array = []
 	var hits: int = int(s.get("hits", 1)) if str(s.get("style", "")) == "shoot" else 1
 	for i in steps(s).size():
 		var what: String = step_text(s, i)
 		var damage: String = UiStyle.fmt(step(s, i)["damage"])
-		out.append("%dº  %s de dano%s" % [i + 1, ("%d × %s" % [hits, damage]) if hits > 1 else damage, "  ·  " + what if what != "" else ""])
+		out.append("%dº  %s de dano%s" % [i + 1, ("%d × %s" % [hits, damage]) if hits > 1 else damage, ", " + what if what != "" else ""])
 	return out
