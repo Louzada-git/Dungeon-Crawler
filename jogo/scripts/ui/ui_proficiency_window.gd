@@ -15,12 +15,12 @@ var rows: Dictionary = {}
 var list: VBoxContainer
 
 func _init(game_ref, ui_ref) -> void:
-	super._init("Proficiências", UiIcon.new("book", UiStyle.TEXT), 500, 760)
+	super._init("Proficiências", 500, 690)
 	game = game_ref
 	ui = ui_ref
-	position = Vector2(60, 56)
+	position = Vector2(340, 56)
 	close_requested.connect(func(): ui.toggle_proficiencies())
-	body.add_child(UiStyle.caps("Atributos · potencial", 10, UiStyle.DIM))
+	body.add_child(UiStyle.caps("Atributos", 10, UiStyle.DIM))
 	var chips := HBoxContainer.new()
 	chips.add_theme_constant_override("separation", 6)
 	body.add_child(chips)
@@ -28,7 +28,7 @@ func _init(game_ref, ui_ref) -> void:
 		var chip := Chip.new()
 		chip.attr_id = id
 		chip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		chip.add_theme_stylebox_override("panel", UiStyle.box(Color(1, 1, 1, 0.04), UiStyle.BORDER_SOFT, 1, Vector4(8, 4, 8, 5)))
+		chip.add_theme_stylebox_override("panel", UiStyle.recess("vao", Vector4(12, 5, 12, 8)))
 		chip.mouse_filter = Control.MOUSE_FILTER_STOP
 		chip.tooltip_text = id
 		var col := VBoxContainer.new()
@@ -44,7 +44,7 @@ func _init(game_ref, ui_ref) -> void:
 	rule.color = UiStyle.BORDER_SOFT
 	rule.custom_minimum_size.y = 1
 	body.add_child(rule)
-	body.add_child(UiStyle.caps("Em mãos · domínio", 10, UiStyle.DIM))
+	body.add_child(UiStyle.caps("Arma em uso", 10, UiStyle.DIM))
 	var head := HBoxContainer.new()
 	body.add_child(head)
 	weapon_title = UiStyle.label("", 16, UiStyle.TEXT, "semibold")
@@ -80,7 +80,7 @@ func _init(game_ref, ui_ref) -> void:
 		for root in ProficiencyTree.roots():
 			if ProficiencyTree.group_of(root) == group["id"]:
 				_add_tree(root, 0)
-	var hint := UiStyle.label("Experiência vem do que você faz: dano causado (dividido entre os ramos da arma), golpes bloqueados ou esquivados, golpes absorvidos pela armadura, corridas, andar furtivo perto de monstros, fechaduras abertas e ferimentos tratados. Monstros de andares rasos ensinam pouco a quem já domina.", 11, UiStyle.DIM)
+	var hint := UiStyle.label("Sobe com o uso. Monstro de andar raso ensina pouco.", 11, UiStyle.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 460
 	body.add_child(hint)
@@ -115,9 +115,9 @@ func refresh() -> void:
 	else:
 		var level: int = sheet.mastery(path)
 		var top: int = sheet.mastery_cap(path)
-		weapon_title.text = "%s  ·  nível %d de %d" % [Items.info(weapon).get("name", weapon) if weapon != "" else "Punhos", level, top]
+		weapon_title.text = "%s, nível %d de %d" % [Items.info(weapon).get("name", weapon) if weapon != "" else "Punhos", level, top]
 		weapon_path.text = ProficiencyTree.path_text(path) + "   (" + "  +  ".join(path.map(func(b): return "%s %d" % [ProficiencyTree.display_name(b), sheet.level(b)])) + ")"
-		weapon_bonus.text = "+%d%% dano  ·  −%d%% fôlego" % [roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)]
+		weapon_bonus.text = "+%d%% de dano, −%d%% de fôlego" % [roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)]
 		var low: float = ProficiencyTree.xp_for_level(level)
 		var high: float = ProficiencyTree.xp_for_level(level + 1)
 		mastery_bar.value = 100.0 if level >= top else clampf((sheet.path_xp(path) - low) / (high - low), 0, 1) * 100.0
@@ -138,7 +138,7 @@ class Chip extends PanelContainer:
 		for b in ProficiencyTree.DATA:
 			if ProficiencyTree.DATA[b].get("atributo", "") == attr_id:
 				governs.append(ProficiencyTree.display_name(b))
-		return UiStyle.tip(str(info.get("name", attr_id)), str(info.get("text", "")) + "\nPotencial (aprendizado e nível máximo): " + ", ".join(governs) + ".")
+		return UiStyle.tip(str(info.get("name", attr_id)), str(info.get("text", "")) + "\nAjuda em: " + ", ".join(governs) + ".")
 
 class Row extends Control:
 	var window
@@ -147,7 +147,7 @@ class Row extends Control:
 	var active: bool = false
 	var hovered: bool = false
 	func _init() -> void:
-		custom_minimum_size = Vector2(0, 34)
+		custom_minimum_size = Vector2(0, 36)
 		size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		tooltip_text = "ramo"
@@ -171,8 +171,8 @@ class Row extends Control:
 		var level: int = sheet.level(branch)
 		var top: int = sheet.cap(branch)
 		var attr: String = str(ProficiencyTree.ATTRIBUTES.get(sheet.branch_attribute(branch), {}).get("sigla", ""))
-		draw_string(name_font, Vector2(x, 15), ProficiencyTree.display_name(branch), HORIZONTAL_ALIGNMENT_LEFT, -1, 14, UiStyle.TEXT if level > 1 or active else Color("cfccc2"))
-		draw_string(regular, Vector2(x, 29), attr, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, UiStyle.DIM)
+		draw_string(name_font, Vector2(x, 15), ProficiencyTree.display_name(branch), HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(14), UiStyle.TEXT if level > 1 or active else Color("cfccc2"))
+		draw_string(regular, Vector2(x, 31), attr, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(11), UiStyle.DIM)
 		var next: Dictionary = sheet.next_perk(branch)
 		var perk_text: String = ""
 		var perk_color: Color = UiStyle.DIM
@@ -181,13 +181,13 @@ class Row extends Control:
 		elif not sheet.active_perks(branch).is_empty():
 			perk_text = "✓ " + str(sheet.active_perks(branch)[-1]["name"])
 			perk_color = UiStyle.ACCENT
-		draw_string(regular, Vector2(x + 42, 29), perk_text, HORIZONTAL_ALIGNMENT_LEFT, 200, 10, perk_color)
+		draw_string(regular, Vector2(x + 42, 31), perk_text, HORIZONTAL_ALIGNMENT_LEFT, 200, UiStyle.fs(11), perk_color)
 		var bar := Rect2(w - 170, 12, 110, 6)
 		draw_rect(bar, Color(0.13, 0.13, 0.12, 0.95))
 		draw_rect(Rect2(bar.position, Vector2(bar.size.x * sheet.progress(branch), bar.size.y)), UiStyle.ACCENT if level < top else UiStyle.GOOD)
 		draw_rect(bar, Color(0, 0, 0, 0.6), false, 1.0)
-		draw_string(semibold, Vector2(w - 52, 19), "%d" % level, HORIZONTAL_ALIGNMENT_RIGHT, 26, 15, UiStyle.TEXT)
-		draw_string(regular, Vector2(w - 24, 19), "/%d" % top, HORIZONTAL_ALIGNMENT_LEFT, -1, 11, UiStyle.DIM)
+		draw_string(semibold, Vector2(w - 52, 19), "%d" % level, HORIZONTAL_ALIGNMENT_RIGHT, 26, UiStyle.fs(15), UiStyle.TEXT)
+		draw_string(regular, Vector2(w - 24, 19), "/%d" % top, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(11), UiStyle.DIM)
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		var sheet = window.game.sheet
 		var data: Dictionary = ProficiencyTree.DATA.get(branch, {})
@@ -198,7 +198,7 @@ class Row extends Control:
 		var xp: float = float(sheet.xp.get(branch, 0.0))
 		var line: String = "Nível %d de %d" % [level, sheet.cap(branch)]
 		if level < sheet.cap(branch):
-			line += "  ·  faltam %d de experiência" % ceili(ProficiencyTree.xp_for_level(level + 1) - xp)
+			line += ", faltam %d de experiência" % ceili(ProficiencyTree.xp_for_level(level + 1) - xp)
 		box.add_child(UiStyle.label(line, 13, UiStyle.MUTED))
 		box.add_child(UiStyle.label("Atributo: %s (aprende ×%s)" % [ProficiencyTree.attribute_name(sheet.branch_attribute(branch)), UiStyle.fmt(sheet.potential(branch), 2)], 13, UiStyle.MUTED))
 		if data.has("text"):
@@ -211,5 +211,5 @@ class Row extends Control:
 			box.add_child(UiStyle.label("Treina com: " + ", ".join(weapons), 13, UiStyle.MUTED))
 		for perk in data.get("perks", []):
 			var unlocked: bool = level >= int(perk["nivel"])
-			box.add_child(UiStyle.label("%s Nível %d · %s: %s" % ["✓" if unlocked else "·", int(perk["nivel"]), perk["name"], perk["text"]], 13, UiStyle.ACCENT if unlocked else UiStyle.DIM))
+			box.add_child(UiStyle.label("%s Nível %d, %s: %s" % ["✓" if unlocked else "  ", int(perk["nivel"]), perk["name"], perk["text"]], 13, UiStyle.ACCENT if unlocked else UiStyle.DIM))
 		return box
