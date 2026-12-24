@@ -73,12 +73,12 @@ static func near(game: DungeonGame) -> Dictionary:
 static func prompt(game: DungeonGame, data: Dictionary) -> String:
 	match data["type"]:
 		"relicario":
-			return "E   RELICÁRIO  ·  escolha uma relíquia"
+			return "E   Abrir o relicário"
 		"altar":
-			return "E   ALTAR DE SANGUE  ·  %d de vida máxima por uma relíquia" % price(game)
+			return "E   Altar de sangue (custa %d de vida máxima)" % price(game)
 		"fonte":
-			return "E   BEBER DA FONTE  ·  cura tudo, uma vez só"
-	return "E   LER A LÁPIDE"
+			return "E   Beber da fonte"
+	return "E   Ler a lápide"
 
 static func price(game: DungeonGame) -> int:
 	return roundi(game.player.max_health * float(Relics.DATA.get("altar", {}).get("custo", 0.18)))
@@ -98,11 +98,11 @@ static func use(game: DungeonGame, data: Dictionary) -> void:
 			game.marks[data["id"]] = true
 			_fade(data)
 			game.sound.play_at("fonte", data["pos"], 0.8)
-			game.message("A água é morna. As feridas fecham.", 3)
+			game.message("Vida cheia.", 3)
 		"lapide":
 			var region: String = str(game.region()["id"])
 			var line: String = str(STONES.get("andares", {}).get(str(game.current_floor), STONES.get("sem_fundo", {}).get(region, "")))
-			game.message("“%s”" % line, 9)
+			game.message(line, 9)
 			game.sound.play_at("pedra", data["pos"], 0.3)
 
 static func _seed(game: DungeonGame, salt: int) -> int:
