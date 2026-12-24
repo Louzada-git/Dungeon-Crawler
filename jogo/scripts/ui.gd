@@ -12,7 +12,7 @@ const HELP_ROWS := [
 	[["Mouse"], "Terceira pessoa: virar a câmera  ·  Alt solta o cursor"],
 	[["C"], "Andar furtivo (agachado)"],
 	[["Botão esq."], "Atacar na direção do cursor"],
-	[["E"], "Vasculhar, abrir baú, descansar"],
+	[["E"], "Vasculhar, abrir, ler, beber, descansar"],
 	[["I", "Tab"], "Mochila (pausa o jogo)"],
 	[["M"], "Mapa explorado (pausa o jogo)"],
 	[["H"], "Condição física"],
@@ -25,6 +25,14 @@ var game: DungeonGame
 var root: Control
 var hud: Control
 var modal: Control
+var relic_window: UiRelicWindow
+var choice_panel: UiWindow
+var title_screen: UiTitle
+var relic_strip: GridContainer
+var _shown_relics: int = -1
+var title_card: VBoxContainer
+var _title_tween: Tween
+var numbers_button: Button
 ## The merchant's window (E next to him).
 var shop_window: UiShopWindow
 var dim: ColorRect
@@ -99,6 +107,7 @@ func _ready() -> void:
 	_build_effects()
 	_build_hud()
 	_build_modals()
+	_build_extras()
 	flash = ColorRect.new()
 	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	flash.color = Color(0.7, 0.12, 0.06, 0)
@@ -314,7 +323,7 @@ func _centered(window: UiWindow) -> void:
 	window.hide()
 
 func _build_map() -> void:
-	map_panel = UiWindow.new("Mapa explorado  ·  As Cisternas", UiIcon.new("map", UiStyle.TEXT), 1060, 740)
+	map_panel = UiWindow.new("Mapa explorado", UiIcon.new("map", UiStyle.TEXT), 1060, 740)
 	map_panel.close_requested.connect(close_all)
 	_centered(map_panel)
 	full_map = DungeonMapView.new()
@@ -385,10 +394,13 @@ func _build_pause() -> void:
 	camera_button.custom_minimum_size.y = 34
 	camera_button.tooltip_text = "Isométrica: vista de cima, mira pelo cursor.\nTerceira pessoa: câmera atrás do personagem, o mouse vira a câmera e\nos golpes vão para onde ela olha. Alt solta o cursor; janelas também."
 	left.add_child(camera_button)
-	var arsenal := UiStyle.button("Arsenal de teste", func(): game.spawn_test_arsenal(); close_all())
-	arsenal.custom_minimum_size.y = 34
-	arsenal.tooltip_text = "Ferramenta de desenvolvimento: um baú com todas as armas\ne munição aparece ao seu lado. Sai antes do lançamento."
-	left.add_child(arsenal)
+	numbers_button = UiStyle.button("", func():
+		game.show_numbers = not game.show_numbers
+		game.save_setting("jogo", "numeros", game.show_numbers)
+		numbers_button.text = "Números de dano: %s" % ("ligados" if game.show_numbers else "desligados"))
+	numbers_button.text = "Números de dano: %s" % ("ligados" if game.show_numbers else "desligados")
+	numbers_button.custom_minimum_size.y = 34
+	left.add_child(numbers_button)
 	var restart := UiStyle.button("Nova expedição", confirm_restart)
 	restart.custom_minimum_size.y = 34
 	left.add_child(restart)
@@ -457,6 +469,104 @@ func _build_ending() -> void:
 	ending_panel.body.add_child(buttons)
 	end_buttons = buttons
 
+## Relic strip, region name across the screen, relic choice and the last choice.
+func _build_extras() -> void:
+	relic_strip = GridContainer.new()
+	relic_strip.columns = 2
+	relic_strip.position = Vector2(9, 322)
+	relic_strip.add_theme_constant_override("h_separation", 3)
+	relic_strip.add_theme_constant_override("v_separation", 3)
+	hud.add_child(relic_strip)
+	title_card = VBoxContainer.new()
+	title_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	title_card.offset_top = 235
+	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	title_card.modulate.a = 0.0
+	for entry in [["Titulo", 54, Color("efe6d2"), "bold"], ["Frase", 19, Color("c9c0a8"), "regular"]]:
+		var line := UiStyle.shadowed(UiStyle.label("", entry[1], entry[2], entry[3]))
+		line.name = entry[0]
+		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		title_card.add_child(line)
+	root.add_child(title_card)
+	relic_window = UiRelicWindow.new(game)
+	relic_window.close_requested.connect(close_all)
+	_centered(relic_window)
+	relic_window.hide()
+	var ending: Dictionary = Features.STONES.get("final", {})
+	choice_panel = UiWindow.new(str(ending.get("titulo", "")), UiIcon.new("flag", UiStyle.TEXT), 640, 330)
+	choice_panel.close_requested.connect(close_all)
+	_centered(choice_panel)
+	choice_panel.hide()
+	var text := UiStyle.label(str(ending.get("texto", "")), 16, UiStyle.TEXT)
+	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	text.custom_minimum_size.x = 600
+	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	choice_panel.body.add_child(text)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 10)
+	choice_panel.body.add_child(row)
+	for entry in [["Abrir as comportas e subir", func(): game.finish_descent()], ["Ver o que há atrás do forno", func(): game.go_past_the_furnace()]]:
+		var b := UiStyle.button(entry[0], entry[1])
+		b.custom_minimum_size = Vector2(280, 38)
+		row.add_child(b)
+
+func big_title(title: String, text: String) -> void:
+	if title_card == null or game.test_mode:
+		return
+	title_card.get_node("Titulo").text = title
+	title_card.get_node("Frase").text = text
+	if _title_tween:
+		_title_tween.kill()
+	_title_tween = create_tween()
+	_title_tween.tween_property(title_card, "modulate:a", 1.0, 0.5)
+	_title_tween.tween_interval(2.6)
+	_title_tween.tween_property(title_card, "modulate:a", 0.0, 1.0)
+
+func open_relics(feature: Dictionary, offer: Array, cost: int) -> void:
+	if game.ended:
+		return
+	hide_panels()
+	modal.show()
+	dim.show()
+	relic_window.open(feature, offer, cost)
+	get_tree().paused = true
+	update_hud()
+
+func show_final_choice() -> void:
+	hide_panels()
+	modal.show()
+	dim.show()
+	choice_panel.show()
+	get_tree().paused = true
+
+func show_title(loaded: bool) -> void:
+	hud.hide()
+	title_screen = UiTitle.new()
+	root.add_child(title_screen)
+	title_screen.build(loaded, game.current_floor)
+	title_screen.chosen.connect(func(what: String):
+		if what == "sair":
+			get_tree().quit()
+			return
+		title_screen.queue_free()
+		title_screen = null
+		hud.show()
+		if what == "nova":
+			game.restart()
+		else:
+			game.leave_title(loaded))
+	get_tree().paused = true
+
+func _refresh_relics() -> void:
+	if relic_strip == null or _shown_relics == game.relics.owned.size():
+		return
+	_shown_relics = game.relics.owned.size()
+	for child in relic_strip.get_children():
+		child.queue_free()
+	for id in game.relics.owned:
+		relic_strip.add_child(UiRelicIcon.new(id, 21))
+
 # --- per frame -----------------------------------------------------------------
 
 func _process(delta: float) -> void:
@@ -512,6 +622,7 @@ func update_hud(every_frame: bool = false) -> void:
 		area_label.text = area
 	objective.text = game.objective_text()
 	boss_bar.refresh()
+	_refresh_relics()
 	if full:
 		_update_prompt()
 	_update_toast()
@@ -574,7 +685,7 @@ func _update_toast() -> void:
 # --- panels --------------------------------------------------------------------
 
 func _input(event: InputEvent) -> void:
-	if game == null or game.ended or game.choosing_character:
+	if game == null or game.ended or game.choosing_character or game.title_open:
 		return
 	if typing():
 		return
@@ -634,8 +745,9 @@ func any_panel() -> bool:
 	return modal.visible or (inventory != null and inventory.is_open)
 
 func hide_panels() -> void:
-	for p in [map_panel, pause_panel, ending_panel, shop_window]:
-		p.hide()
+	for p in [map_panel, pause_panel, ending_panel, shop_window, relic_window, choice_panel]:
+		if p:
+			p.hide()
 	if inventory.is_open:
 		inventory.set_open(false)
 	modal.hide()
@@ -893,7 +1005,14 @@ func show_ending(success: bool) -> void:
 		end_title.text = "Você morreu no %dº andar" % game.current_floor
 		end_note.text = "O labirinto continua o mesmo. Você recomeça do zero, mas o mapa que explorou fica com você."
 		rows = [["Andar mais fundo", "%dº" % game.deepest], ["Monstros derrotados", str(game.kills)], ["Moedas na mochila", str(game.inventory.count("coin"))], ["Golpes recebidos", str(game.hits_received)]]
+		rows.append(["Relíquias", str(game.relics.owned.size())])
 		_end_button("Recomeçar no mesmo labirinto", func(): game.restart_same())
+		_end_button("Sair", func(): get_tree().quit(), 110)
+	elif game.generated:
+		end_title.text = "A água desceu"
+		end_note.text = str(Features.STONES.get("final", {}).get("agua", ""))
+		rows = [["Monstros derrotados", str(game.kills)], ["Golpes recebidos", str(game.hits_received)], ["Relíquias", str(game.relics.owned.size())], ["Moedas na mochila", str(game.inventory.count("coin"))]]
+		_end_button("Outra descida, em outro labirinto", func(): game.restart())
 		_end_button("Sair", func(): get_tree().quit(), 110)
 	else:
 		end_title.text = "Você voltou vivo" if success else "A expedição terminou"
