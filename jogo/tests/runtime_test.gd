@@ -938,7 +938,7 @@ func test_weapons() -> void:
 		texts.append(node.text)
 	var joined: String = " | ".join(texts)
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
-	check(joined.contains("Pesado") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em 0,31 s") and joined.contains("inclui 0,65 s do peso") and joined.contains("13,5"),"Dica do martelo mostra o peso, a sequência, o delay depois do último golpe (com 0,65 s do peso), quando a esquiva volta e o fôlego")
+	check(joined.contains("Pesado") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em %s s" % UiStyle.fmt(0.625*DungeonPlayer.DODGE_AFTER,2)) and joined.contains("inclui 0,65 s do peso") and joined.contains("13,5"),"Dica do martelo mostra o peso, a sequência, o delay depois do último golpe (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
