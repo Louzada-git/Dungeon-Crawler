@@ -27,6 +27,16 @@ var target: Node3D
 var zoom: float = 16.0
 var shake: float = 0.0
 var strength: float = 0.0
+## Push of a blow: offset of the picture on the ground (m) and its speed, a
+## spring that comes back almost without swinging.
+var _push: Vector3 = Vector3.ZERO
+var _push_speed: Vector3 = Vector3.ZERO
+const SPRING := 420.0
+const DAMP := 27.0
+## How closely the camera follows (1/s), eased when the adventurer lunges or rolls.
+const FOLLOW := {"iso": 9.0, "terceira": 13.0}
+const FOLLOW_BURST := {"iso": 7.5, "terceira": 7.0}
+var _follow: float = 9.0
 ## Third person: turn (yaw), look up/down (pitch), arm length and mouse speed.
 var yaw: float = PI * 0.25
 var pitch: float = -0.26
@@ -121,6 +131,8 @@ func look_along(direction: Vector3) -> void:
 	_apply_third()
 
 func snap() -> void:
+	_push = Vector3.ZERO
+	_push_speed = Vector3.ZERO
 	if target:
 		position = target.position
 
@@ -131,16 +143,37 @@ func zoom_by(amount: float) -> void:
 	else:
 		zoom = clampf(zoom + amount, MIN_ZOOM, MAX_ZOOM)
 
-func impact(value: float) -> void:
+## A shake of `value` metres. With a direction most of it is a push that way.
+func impact(value: float, direction: Vector3 = Vector3.ZERO) -> void:
+	if direction.length() > 0.01:
+		push(direction, value)
+		value *= 0.45
+	strength = maxf(value, strength * shake / 0.16)
 	shake = 0.16
-	strength = value
+
+func push(direction: Vector3, value: float) -> void:
+	var way := Vector3(direction.x, 0, direction.z)
+	if way.length() < 0.01:
+		return
+	_push_speed += way.normalized() * value * 62.0
+	_push_speed = _push_speed.limit_length(0.22 * 62.0)
 
 func _process(delta: float) -> void:
 	if target == null:
 		return
-	position = position.lerp(target.position, 1.0 - exp(-delta * (14.0 if mode == THIRD else 9.0)))
+	var burst: bool = target is DungeonPlayer and (target.dodge_timer > 0 or target.attack_timer > 0)
+	_follow = lerpf(_follow, float((FOLLOW_BURST if burst else FOLLOW)[mode]), 1.0 - exp(-delta * 8.0))
+	position = position.lerp(target.position, 1.0 - exp(-delta * _follow))
 	iso_camera.size = lerpf(iso_camera.size, zoom, 1.0 - exp(-delta * 10))
 	shake = maxf(0, shake - delta)
-	var amount: float = strength * shake / 0.16 * (0.5 if mode == THIRD else 1.0)
-	camera.h_offset = sin(shake * 180) * amount
-	camera.v_offset = cos(shake * 155) * amount * 0.6
+	var amount: float = strength * shake / 0.16 * (0.35 if mode == THIRD else 1.0)
+	var left: float = minf(delta, 0.1)
+	while left > 0.0:
+		var dt: float = minf(left, 1.0 / 120.0)
+		left -= dt
+		_push_speed += (-_push * SPRING - _push_speed * DAMP) * dt
+		_push += _push_speed * dt
+	var soft: Vector3 = _push * (0.4 if mode == THIRD else 1.0)
+	var view: Basis = camera.global_transform.basis
+	camera.h_offset = sin(shake * 180) * amount + view.x.dot(soft)
+	camera.v_offset = cos(shake * 155) * amount * 0.6 + view.y.dot(soft)
