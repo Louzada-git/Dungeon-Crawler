@@ -1,10 +1,10 @@
 extends RefCounted
 class_name SaveSystem
-## Expedition save (JSON, format version 2): the current floor in full, the
+## Expedition save (JSON, format version 3): the current floor in full, the
 ## state of other visited floors, the labyrinth seed and the explored map.
 ## Knowledge that survives death is also written apart by main.write_knowledge().
 
-const VERSION := 2
+const VERSION := 3
 
 static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 	if game.ended and not game.won:
@@ -14,18 +14,23 @@ static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 		loot_data.append({"id": loot.get("id", ""), "name": loot["name"], "pos": loot["pos"], "items": loot["items"], "chest": loot["chest"], "lock": int(loot.get("lock", 0))})
 	var enemy_data: Array = []
 	for enemy in game.enemies:
+		if enemy.summoned:
+			continue  # an ambush or a guard's helpers start over
 		enemy_data.append({"id": enemy.uid, "health": enemy.health, "alive": enemy.alive, "pos": [enemy.position.x, enemy.position.z], "stuck": enemy.stuck.duplicate()})
 	var explored: Array = []
 	for cell in game.discovered:
 		explored.append([cell.x, cell.y])
 	var p = game.player
-	var data := {"sheet": game.sheet.snapshot(), "version": VERSION, "mode": "labirinto" if game.generated else "fixo", "seed": game.labyrinth_seed, "floor": game.current_floor, "deepest": game.deepest, "floors": _pack_floors(game), "knowledge": pack_knowledge(game.knowledge), "world": game.layout.world.get("id", ""), "inventory": game.inventory.snapshot(), "tecnicas": game.techniques.snapshot(), "barra_rapida": game.quick_bar.snapshot(), "municao": game.chosen_ammo, "loja": game.shop_stock, "player": {"pos": [p.position.x, p.position.z], "health": p.health, "stamina": p.stamina, "food": p.food, "bleeding": p.bleeding}, "containers": loot_data, "enemies": enemy_data, "explored": explored, "kills": game.kills, "hits": game.hits_received, "won": game.won}
+	var data := {"sheet": game.sheet.snapshot(), "version": VERSION, "mode": "labirinto" if game.generated else "fixo", "seed": game.labyrinth_seed, "floor": game.current_floor, "deepest": game.deepest, "floors": _pack_floors(game), "knowledge": pack_knowledge(game.knowledge), "world": game.layout.world.get("id", ""), "inventory": game.inventory.snapshot(), "tecnicas": game.techniques.snapshot(), "barra_rapida": game.quick_bar.snapshot(), "municao": game.chosen_ammo, "loja": game.shop_stock, "relics": game.relics.snapshot(), "blood": game.blood_paid, "marks": game.marks, "player": {"pos": [p.position.x, p.position.z], "health": p.health, "stamina": p.stamina, "food": p.food, "bleeding": p.bleeding}, "containers": loot_data, "enemies": enemy_data, "explored": explored, "kills": game.kills, "hits": game.hits_received, "won": game.won}
 	var file := FileAccess.open(game.save_path + ".tmp", FileAccess.WRITE)
 	if file == null:
 		game.message("Não foi possível salvar a expedição.")
 		return false
 	file.store_string(JSON.stringify(data))
 	file.close()
+	# The save before this one stays as a backup.
+	if FileAccess.file_exists(game.save_path):
+		DirAccess.rename_absolute(game.save_path, backup(game.save_path))
 	if DirAccess.rename_absolute(game.save_path + ".tmp", game.save_path) != OK:
 		game.message("Falha ao concluir o salvamento.")
 		return false
@@ -33,15 +38,41 @@ static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 		game.message("Expedição salva.")
 	return true
 
+static func backup(path: String) -> String:
+	return path + ".anterior"
+
+## The run is over: its save and the backup go.
+static func erase(path: String) -> void:
+	for file in [path, backup(path)]:
+		if FileAccess.file_exists(file):
+			DirAccess.remove_absolute(file)
+
+## A save that cannot be read is renamed, never deleted, and the backup (if
+## there is one) takes its place for the next try.
+static func set_aside(path: String) -> void:
+	if FileAccess.file_exists(path):
+		DirAccess.rename_absolute(path, path + ".recusado")
+	if FileAccess.file_exists(backup(path)):
+		DirAccess.rename_absolute(backup(path), path)
+
+static func parse_marks(raw) -> Dictionary:
+	var out: Dictionary = {}
+	if raw is Dictionary:
+		for key in raw:
+			out[str(key)] = true
+	return out
+
 static func read(game: DungeonGame) -> bool:
 	var raw = JSON.parse_string(FileAccess.get_file_as_string(game.save_path))
 	_drop_removed_items(raw)
 	if not valid(game, raw):
-		game.message("O save não pôde ser lido. Iniciando uma expedição nova.")
+		game.message("O save não pôde ser lido.")
 		return false
 	# The adventurer first: Força sets how much the backpack can hold.
 	if raw.has("sheet"):
 		game.sheet.restore(raw["sheet"])
+	game.relics.restore(raw.get("relics"))
+	game.blood_paid = maxi(0, int(raw.get("blood", 0)))
 	game.apply_attributes(false)
 	if not game.inventory.restore(raw["inventory"]):
 		return false
@@ -69,9 +100,10 @@ static func read(game: DungeonGame) -> bool:
 			data["id"] = _legacy_id(game, data)
 		game.containers.append(data)
 		WorldBuilder.add_container(game, data)
-	for i in game.enemies.size():
+	var natives: Array = game.enemies.filter(func(e): return not e.summoned)
+	for i in natives.size():
 		var data: Dictionary = raw["enemies"][i]
-		var enemy = game.enemies[i]
+		var enemy = natives[i]
 		# Match by id when the save has ids; older saves follow the order.
 		if str(data.get("id", "")) != "" and data["id"] != enemy.uid:
 			for other in raw["enemies"]:
@@ -94,6 +126,7 @@ static func read(game: DungeonGame) -> bool:
 	game.won = raw["won"]
 	game.last_discover = Vector2i(-99, -99)
 	game.camera_rig.position = p.position
+	game.refresh_reliquary()
 	game.message("Expedição retomada. I abre a mochila; M abre o mapa.", 6)
 	return true
 
@@ -107,6 +140,9 @@ static func restore_enemy(enemy, data: Dictionary) -> void:
 	enemy.aggro = false
 	enemy.memory = 0
 	enemy.stagger = 0
+	enemy.down = false
+	enemy.rush_time = 0
+	enemy.burn_time = 0
 	enemy.attack_recovery = 0
 	enemy.telegraph.hide()
 	enemy.stuck = {}
@@ -117,7 +153,10 @@ static func restore_enemy(enemy, data: Dictionary) -> void:
 				enemy.stuck[key] = int(stuck[key])
 	if not enemy.alive:
 		enemy.health_label.visible = false
-		Visuals.play(enemy.animator, "die")
+		if enemy.creature:
+			enemy.creature.die()
+		else:
+			Visuals.play(enemy.animator, "die")
 
 static func pack_knowledge(knowledge: Dictionary) -> Dictionary:
 	var out: Dictionary = {}
@@ -193,7 +232,7 @@ static func valid(game: DungeonGame, raw) -> bool:
 	for key in ["containers", "enemies", "explored"]:
 		if not raw.get(key) is Array:
 			return false
-	if raw["enemies"].size() != game.enemies.size():
+	if raw["enemies"].size() != game.enemies.filter(func(e): return not e.summoned).size():
 		return false
 	if game.generated and (int(raw.get("seed", -1)) != game.labyrinth_seed or int(raw.get("floor", -1)) != game.current_floor):
 		return false
@@ -203,7 +242,7 @@ static func valid(game: DungeonGame, raw) -> bool:
 	for key in ["health", "stamina", "food"]:
 		if not p.get(key) is float and not p.get(key) is int:
 			return false
-		if not is_finite(float(p[key])) or p[key] < (0.01 if key == "health" else 0.0) or p[key] > 400:
+		if not is_finite(float(p[key])) or p[key] < (0.01 if key == "health" else 0.0) or p[key] > 900:
 			return false
 	if not p.get("bleeding") is bool or not raw.get("won") is bool:
 		return false
