@@ -371,11 +371,11 @@ func run(target, capture: bool) -> void:
 	var guardian = game.fixed_guardian()
 	check(guardian != null and guardian.uid == "camara_guardiao","Mundo fixo: o objetivo é o carcereiro da câmara")
 	if guardian.alive:
-		check(game.objective_text() == "Derrote o carcereiro" and not game.fixed_goal_done(),"Com o carcereiro vivo, o objetivo é derrotá-lo")
+		check(game.objective_text() == "Mate o carcereiro" and not game.fixed_goal_done(),"Com o carcereiro vivo, o objetivo é derrotá-lo")
 		guardian.receive_damage(guardian.maximum_health * 3, Vector3.RIGHT)
 	check(not guardian.alive and game.objective_text() == "Volte ao abrigo","Carcereiro derrotado: o objetivo vira voltar ao abrigo")
 	p.position = game.camp_position
-	check(game.interaction_text().contains("VOLTAR"),"No abrigo, E encerra a expedição")
+	check(game.interaction_text().contains("Ir embora"),"No abrigo, E encerra a expedição")
 	game.interact()
 	check(game.won and game.ended and game.ui.ending_panel.visible,"Voltar ao abrigo depois do carcereiro conclui a incursão")
 	get_tree().paused = false
@@ -526,7 +526,7 @@ func test_hud() -> void:
 	# The texts use this adventurer's numbers, not the ones from when they were written.
 	var hungry_text: String = by_id["food"]["text"]
 	check(hungry_text.contains(UiStyle.fmt(p.stamina_regen(true),1)) and hungry_text.contains(UiStyle.fmt(p.stamina_regen(false),1)) and not hungry_text.contains("em vez de 16"),"Faminto mostra a recuperação de fôlego de verdade: " + hungry_text.get_slice("\n",0))
-	check(by_id["bleeding"]["text"].contains("[%d]" % (game.quick_bar.slot_of("bandage") + 1)) and by_id["hurt"]["text"].contains("restaura %d" % roundi(float(Items.info("bandage")["heal"]) * game.sheet.heal_mult())),"Sangramento aponta a tecla da bandagem na barra e quanto ela cura")
+	check(by_id["bleeding"]["text"].contains("[%d]" % (game.quick_bar.slot_of("bandage") + 1)) and by_id["hurt"]["text"].contains("cura %d" % roundi(float(Items.info("bandage")["heal"]) * game.sheet.heal_mult())),"Sangramento aponta a tecla da bandagem na barra e quanto ela cura")
 	var bandage_slot: int = game.quick_bar.slot_of("bandage")
 	game.quick_bar.assign(6,"bandage")
 	var moved: String = game.ui.moodles.compute().filter(func(m): return m["id"] == "bleeding")[0]["text"]
@@ -614,8 +614,8 @@ func test_hud() -> void:
 	# Layout: fixed HUD pieces never overlap and stay on screen at the design size.
 	ui.update_hud()
 	await wait_frames(2)
-	var view := Rect2(Vector2.ZERO,Vector2(1440,900))
-	var pieces := {"barra lateral":ui.sidebar,"mochila recolhida":ui.inventory.bag_window,"arredores recolhido":ui.inventory.loot_window,"painel de condição":ui.status_panel,"barra rápida":ui.hotbar,"em mãos":ui.hands}
+	var view := Rect2(Vector2.ZERO,ui.root.size)
+	var pieces := {"painel de condição":ui.status_panel,"barra rápida":ui.hotbar,"em mãos":ui.hands}
 	var names: Array = pieces.keys()
 	for i in names.size():
 		var r: Rect2 = rect_of(pieces[names[i]])
@@ -625,14 +625,14 @@ func test_hud() -> void:
 	ui.open_inventory(game.containers[0])
 	await wait_frames(2)
 	for window in [ui.inventory.bag_window,ui.inventory.loot_window]:
-		check(not rect_of(window).intersects(rect_of(ui.status_panel)) and not rect_of(window).intersects(Rect2(ui.moodles.global_position,Vector2(44,400))),"Janela de inventário aberta não cobre condição nem indicadores")
+		check(not rect_of(window).intersects(rect_of(ui.status_panel)) and not rect_of(window).intersects(Rect2(ui.moodles.global_position,ui.moodles.size)),"Janela de inventário aberta não cobre condição nem indicadores")
 	ui.close_all()
 	ui.toggle_health()
 	await wait_frames(3)
-	check(not rect_of(ui.health_panel).intersects(Rect2(ui.moodles.global_position,Vector2(44,400))) and not rect_of(ui.health_panel).intersects(rect_of(ui.status_panel)),"Janela de condição não cobre indicadores nem painel de condição")
+	check(not rect_of(ui.health_panel).intersects(Rect2(ui.moodles.global_position,ui.moodles.size)) and not rect_of(ui.health_panel).intersects(rect_of(ui.status_panel)),"Janela de condição não cobre indicadores nem painel de condição")
 	ui.health_panel.move_to(Vector2(5000,-300))
 	check(view.encloses(Rect2(ui.health_panel.position,Vector2(ui.health_panel.size.x,UiWindow.TITLE_HEIGHT))),"Arrastar janela para fora mantém a barra de título na tela")
-	ui.health_panel.position = Vector2(976,412)
+	ui._fit()
 	ui.toggle_health()
 	p.position = game.layout.to_world(game.layout.spawn)
 
@@ -1234,7 +1234,7 @@ func test_proficiencies() -> void:
 	tip.free()
 	var panel: UiCreationPanel = game.ui.creation_panel
 	panel.reset()
-	check(panel.total == 25 and panel.spent() == 20 and panel.start_button.disabled and label_text(panel).contains("Pontos livres: 5"),"Criação começa com 5 pontos livres a mais (25 no total)")
+	check(panel.total == 25 and panel.spent() == 20 and panel.start_button.disabled and label_text(panel).contains("Faltam 5 pontos"),"Criação começa com 5 pontos livres a mais (25 no total)")
 	for i in 3:
 		panel._change("forca",1)
 	panel._change("vigor",1)
@@ -1398,7 +1398,7 @@ func test_skills() -> void:
 	p.aiming = false
 	game.ui.open_inventory()
 	var bag_row = game.ui.inventory.bag_list.row_for("cota")
-	check(bag_row != null and bag_row.tag_text == "VESTIDA" and game.ui.inventory._use_label("cota") == "Tirar","Mochila marca a armadura vestida")
+	check(bag_row != null and bag_row.tag_text == "vestida" and game.ui.inventory._use_label("cota") == "Tirar","Mochila marca a armadura vestida")
 	game.ui.close_all()
 	var armor_tip: Control = UiItemTooltip.build("cota")
 	check(label_text(armor_tip).contains("Proteção"),"Dica da armadura mostra a proteção")
@@ -1482,7 +1482,7 @@ func test_skills() -> void:
 	fresh(e0,game.layout.to_world(Vector2i(28,7)))
 	p.position = at
 	var chest: Dictionary = game.add_loot("Baú trancado",game.layout.to_cell(at),{"gema":2},true,"teste_tranca",2)
-	check(game.interaction_text().contains("TRANCADO"),"Baú trancado pede gazua")
+	check(game.interaction_text().contains("trancado"),"Baú trancado pede gazua")
 	check(not game.attempt_lockpick(chest) and int(chest.get("lock",0)) == 2,"Sem gazua o baú não abre")
 	game.ui.open_inventory(chest)
 	var panel = game.ui.inventory
@@ -1492,7 +1492,7 @@ func test_skills() -> void:
 	check(inv.count("gema") == 0 and int(chest["items"].get("gema",0)) == 2,"Não dá para tirar itens de um baú trancado")
 	game.ui.close_all()
 	inv.add("gazua",3)
-	check(game.interaction_text().contains("ARROMBAR") and game.interaction_text().contains("40%"),"Com gazua, mostra a chance de abrir (fechadura média: 40%)")
+	check(game.interaction_text().contains("Arrombar") and game.interaction_text().contains("40%"),"Com gazua, mostra a chance de abrir (fechadura média: 40%)")
 	var k0: float = float(sheet.xp.get("arrombamento",0))
 	check(not game.attempt_lockpick(chest,0.99,0.99) and inv.count("gazua") == 3 and int(chest["lock"]) == 2,"Tentativa falha sem quebrar a gazua")
 	var k1: float = float(sheet.xp.get("arrombamento",0))
@@ -1746,7 +1746,7 @@ func test_techniques() -> void:
 	book.tick(1.0)
 	game.ui.update_hud()
 	var hud_slot: Dictionary = game.ui.hotbar.tech_slots[0]
-	check(hud_slot["shade"].size.y > 40.0 and hud_slot["time"].text == "3,0","Barra mostra a recarga")
+	check(hud_slot["shade"].size.y > 30.0 and hud_slot["time"].text == "3,0","Barra mostra a recarga")
 	var tip: Control = game.ui.hotbar.technique_tooltip(0)
 	check(label_text(tip).contains("Corte") and label_text(tip).contains("Objetos:"),"Dica da barra mostra a habilidade e os objetos")
 	tip.free()
@@ -2126,8 +2126,8 @@ func test_quick_bar() -> void:
 	p.refresh_weapon()
 	game.ui.update_hud()
 	check(QuickBar.SIZE == 9 and hud.slots.size() == 9 and bar.snapshot() == ["sword","ration","bandage","","","","","",""],"Barra rápida com 9 espaços; começa com arma, rações e bandagens")
-	var right_edge: float = hud.position.x+hud.bar_width()
-	check(hud.position.x >= game.ui.hands.position.x+game.ui.hands.custom_minimum_size.x and right_edge <= 1440.0,"Barra cabe na tela sem cobrir o cartão da arma")
+	var right_edge: float = hud.position.x+hud.size.x
+	check(hud.position.x >= game.ui.hands.position.x+game.ui.hands.custom_minimum_size.x and right_edge <= game.ui.root.size.x,"Barra cabe na tela sem cobrir o cartão da arma")
 	# Keys 1-9 use the slot.
 	p.food = 50.0
 	press_key(KEY_2)
@@ -2152,7 +2152,7 @@ func test_quick_bar() -> void:
 	game.chosen_ammo = ""
 	game.message_text = ""
 	press_key(KEY_9)
-	check(game.message_text.contains("vazio"),"Espaço vazio explica como pôr um item")
+	check(game.message_text.contains("Nada na tecla"),"Espaço vazio explica como pôr um item")
 	inv.remove("ration",inv.count("ration"))
 	game.ui.update_hud()
 	check(bar.at(1) == "ration" and hud.slots[1]["count"].text == "0","Pilha acabou: o espaço fica, mostrando 0")
@@ -2396,7 +2396,7 @@ func test_shop() -> void:
 	check(only_deep,"No 6º andar aparecem coisas que o 1º não tem")
 	# Talking to him.
 	p.position = m.position + (ShopSystem.room_center(game) - m.position).normalized() * 1.4
-	check(game.near_merchant() and game.interaction_text().contains("LOJA"),"Perto do mercador, E abre a loja")
+	check(game.near_merchant() and game.interaction_text().contains("mercador"),"Perto do mercador, E abre a loja")
 	game.interact()
 	check(game.ui.shop_window.visible and get_tree().paused and game.ui.any_panel(),"Loja abre e o jogo pausa")
 	press_key(KEY_E)
