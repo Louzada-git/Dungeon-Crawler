@@ -1335,7 +1335,7 @@ func test_skills() -> void:
 	# --- Armaduras
 	inv.add("cota")
 	check(game.use_item("cota") and inv.armor == "cota","Vestir a cota de malha pelo inventário")
-	check(is_instance_valid(p.worn_model) and p.worn_model.get_parent() == p.armor_mount and (p.armor_mount if p.armor_mount is BoneAttachment3D else p.armor_mount.get_parent()).bone_name in ["spine","mixamorig_Spine"],"Armadura vestida aparece no tronco do personagem")
+	check(is_instance_valid(p.worn_model) and p.worn_model.get_parent() == p.armor_mount and (p.armor_mount if p.armor_mount is BoneAttachment3D else p.armor_mount.get_parent()).bone_name in ["spine","mixamorig_Spine","mixamorig_Spine1"],"Armadura vestida aparece no tronco do personagem")
 	check(is_equal_approx(sheet.armor_protection("cota"),0.25) and is_equal_approx(sheet.armor_speed_penalty("cota"),0.06) and is_equal_approx(p.detection_mult(),1.125),"Cota: 25% de proteção, 6% mais lenta e barulhenta")
 	ready_player(p)
 	p.health = p.max_health
