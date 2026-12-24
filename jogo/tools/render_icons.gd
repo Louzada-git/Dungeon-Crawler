@@ -7,19 +7,19 @@ extends SceneTree
 
 const SIZE: int = 128
 const OUT: String = "res://assets/ui/icones"
-# Framing per model: [rotation in degrees, framing margin, camera pitch].
+# Framing per item or container: [rotation in degrees, framing margin, camera pitch].
 const FRAMING = {
-	"espada": [Vector3(0, 0, -45), 1.06, 35.0],
-	"lanca": [Vector3(0, 0, -45), 1.04, 35.0],
-	"vaso": [Vector3(0, 20, 0), 1.30, 28.0],
-	"bandagem": [Vector3(0, 30, 0), 1.25, 40.0],
-	"rochas": [Vector3(0, 35, 0), 1.08, 55.0],
-	"moeda": [Vector3(58, 0, -15), 1.22, 25.0],
-	"selo": [Vector3(0, 25, 0), 1.25, 34.0],
+	"coin": [Vector3(0, -8, 0), 1.14, 42.0],
+	"mapa": [Vector3(0, 18, 0), 1.10, 62.0],
+	"ration": [Vector3(0, 10, 0), 1.12, 42.0],
+	"peixe": [Vector3(0, 0, 28), 1.10, 14.0],
+	"chave_mestra": [Vector3(0, 0, -40), 1.10, 14.0],
+	"cenoura": [Vector3(0, 0, -35), 1.10, 14.0],
+	"anel_prata": [Vector3(0, 28, 0), 1.14, 30.0],
+	"bandage": [Vector3(0, 24, 0), 1.14, 32.0],
 	"bau": [Vector3(0, 30, 0), 1.18, 30.0],
 	"saco": [Vector3(0, 20, 0), 1.25, 30.0],
 }
-const ALIASES = {"weapon-sword": "espada", "weapon-spear": "lanca", "pot": "vaso", "potion": "bandagem", "rocks": "rochas", "coin": "moeda", "key": "selo"}
 
 ## Every catalog item plus the two container kinds: [id, model name, framing].
 ## Items use Visuals.item_model (made-for-it .glb, block model or shared model);
@@ -28,12 +28,11 @@ func entries() -> Array:
 	var out: Array = [["container_chest", "bau", FRAMING["bau"]], ["container_sack", "saco", FRAMING["saco"]]]
 	for id in Items.DATA:
 		var data: Dictionary = Items.DATA[id]
-		var model: String = ALIASES.get(data["model"], data["model"])
-		var framing: Array = FRAMING.get(model, [Vector3(0, 0, -45), 1.06, 35.0] if data.get("tag", "") in ["ARMA", "MUNICAO"] else [Vector3.ZERO, 1.2, 30.0])
+		var framing: Array = FRAMING.get(id, [Vector3(0, 0, -45), 1.06, 35.0] if data.get("tag", "") in ["ARMA", "MUNICAO"] else [Vector3.ZERO, 1.2, 30.0])
 		if data.has("icon_view"):
 			var v: Dictionary = data["icon_view"]
 			framing = [Vector3(v["rot"][0], v["rot"][1], v["rot"][2]), float(v.get("margin", 1.06)), float(v.get("pitch", 35.0))]
-		out.append([id, model, framing])
+		out.append([id, "", framing])
 	return out
 
 func _initialize() -> void:
@@ -92,7 +91,7 @@ func render_all() -> void:
 		viewport.add_child(rim)
 		var holder := Node3D.new()
 		viewport.add_child(holder)
-		var model: Node3D = Visuals.item_model(id) if Items.DATA.has(id) else load("res://assets/originais/%s.glb" % entry[0]).instantiate()
+		var model: Node3D = Visuals.item_model(id) if Items.DATA.has(id) else load("res://assets/regioes/%s.glb" % entry[0]).instantiate()
 		holder.add_child(model)
 		holder.rotation_degrees = entry[1]
 		var camera := Camera3D.new()
