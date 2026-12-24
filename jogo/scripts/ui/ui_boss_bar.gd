@@ -1,10 +1,11 @@
-extends VBoxContainer
+extends Control
 class_name UiBossBar
-## Boss name and health across the top of the screen while it is fighting.
+## Name and life of the floor's guard while it fights.
+
+const WIDTH := 620.0
 
 var game: DungeonGame
 var title: Label
-var state: Label
 var bar: Control
 var _shown_health: float = 1.0
 var _target: DungeonEnemy
@@ -12,19 +13,15 @@ var _target: DungeonEnemy
 func _init(game_ref: DungeonGame) -> void:
 	game = game_ref
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", 3)
-	custom_minimum_size = Vector2(560, 0)
-	position = Vector2(720 - 280, 48)
-	var row := HBoxContainer.new()
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_child(row)
-	title = UiStyle.shadowed(UiStyle.label("", 16, Color("f0d9c8"), "semibold"))
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	row.add_child(title)
-	state = UiStyle.shadowed(UiStyle.caps("", 11, Color("ff9a7a")))
-	row.add_child(state)
+	size = Vector2(WIDTH, 84)
+	position = Vector2(720 - WIDTH * 0.5, 8)
+	title = UiStyle.shadowed(UiStyle.heading("", 52))
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.size = Vector2(WIDTH, 52)
+	add_child(title)
 	bar = Control.new()
-	bar.custom_minimum_size = Vector2(560, 12)
+	bar.position = Vector2(0, 58)
+	bar.size = Vector2(WIDTH, 26)
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	bar.draw.connect(_draw_bar)
 	add_child(bar)
@@ -40,8 +37,8 @@ func refresh() -> void:
 	if _target != b:
 		_target = b
 		_shown_health = b.health / b.maximum_health
-	title.text = "%s  ·  %dº andar" % [b.display_name(), b.level]
-	state.text = "Furioso" if b.enraged else ""
+	title.text = b.display_name()
+	UiStyle.set_color(title, Color("e8705a") if b.enraged else UiStyle.TEXT)
 	bar.queue_redraw()
 
 func _process(delta: float) -> void:
@@ -50,13 +47,5 @@ func _process(delta: float) -> void:
 		bar.queue_redraw()
 
 func _draw_bar() -> void:
-	if _target == null:
-		return
-	var r := Rect2(Vector2.ZERO, bar.size)
-	bar.draw_rect(r, Color(0.05, 0.03, 0.03, 0.9))
-	var real: float = clampf(_target.health / _target.maximum_health, 0, 1)
-	# Recent damage trails behind in a lighter color.
-	bar.draw_rect(Rect2(1, 1, (r.size.x - 2) * _shown_health, r.size.y - 2), Color(0.95, 0.75, 0.55, 0.7))
-	bar.draw_rect(Rect2(1, 1, (r.size.x - 2) * real, r.size.y - 2), Color("b8322a") if not _target.enraged else Color("e0442c"))
-	bar.draw_rect(Rect2(r.size.x * 0.5, 0, 1, r.size.y), Color(1, 1, 1, 0.35))
-	bar.draw_rect(r, Color(0.75, 0.55, 0.4, 0.9), false, 1.0)
+	if _target:
+		UiStyle.draw_bar(bar, Rect2(Vector2.ZERO, bar.size), _target.health / _target.maximum_health, "sangrando" if _target.enraged else "vida", _shown_health)
