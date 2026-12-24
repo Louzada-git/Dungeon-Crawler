@@ -22,7 +22,9 @@ func run() -> void:
 	var p = game.player
 	p.set_physics_process(false)
 	var at: Vector3 = p.position
-	for kind in ["corrompido", "espreitador", "brutamontes", "guardiao", "chefe"]:
+	for kind in EnemyTypes.DATA:
+		if str(EnemyTypes.info(kind).get("ia", "corpo")) in ["atirador", "conjurador", "voador"]:
+			continue
 		var e := DungeonEnemy.new()
 		e.game = game
 		e.kind = kind

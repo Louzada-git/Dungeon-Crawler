@@ -64,7 +64,7 @@ func run() -> void:
 	calm()
 	await monsters()
 	await newcomers()
-	uniques()
+	await uniques()
 	await pools_and_traps()
 	await breakables()
 	relics()
@@ -265,10 +265,14 @@ func uniques() -> void:
 	for i in 3:
 		a.health = a.maximum_health
 		Combat.apply_hit(game, a, weapon, Vector3.RIGHT, 20.0)
-	check(b.health < b.maximum_health, "Malho do Capataz: a terceira pancada treme o chão")
+	var still: bool = b.health == b.maximum_health
+	await frames(30)
+	check(still and b.health < b.maximum_health, "Malho do Capataz: a terceira pancada solta uma onda, que fere quando chega")
 	b.health = b.maximum_health
 	Combat.apply_hit(game, a, CharacterSheet.base_stats("foice_prioresa"), Vector3.RIGHT, 20.0)
-	check(b.health < b.maximum_health, "Foice da Prioresa: o corte salta")
+	still = b.health == b.maximum_health
+	await frames(30)
+	check(still and b.health < b.maximum_health, "Foice da Prioresa: o corte voa até o outro e fere quando encosta")
 	a.health = a.maximum_health
 	Combat.apply_hit(game, a, CharacterSheet.base_stats("martelo_fornalha"), Vector3.RIGHT, 5.0)
 	check(a.burn_time > 0.0, "Martelo da fornalha põe fogo")
