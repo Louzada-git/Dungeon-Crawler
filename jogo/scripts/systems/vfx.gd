@@ -164,8 +164,9 @@ static func body_point(body: Node3D, height: float = 1.15) -> Vector3:
 
 ## A blow landing on a monster: blood (sparks off armour the weapon does not
 ## crush), the flash of the hit and, for strong blows, a bigger burst.
-static func enemy_hit(game: Node, enemy, strong: bool, through_armor: bool) -> void:
-	var at: Vector3 = body_point(enemy) + jitter(0.12)
+## `point`: where the weapon touched the body (null = the chest).
+static func enemy_hit(game: Node, enemy, strong: bool, through_armor: bool, point: Variant = null) -> void:
+	var at: Vector3 = (body_point(enemy) if point == null else point) + jitter(0.12 if point == null else 0.04)
 	var fluid: String = str(enemy.stats.get("sangue", "x"))
 	if fluid != "x":
 		# Bones chip, embers spark.
