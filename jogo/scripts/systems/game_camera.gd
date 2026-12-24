@@ -76,7 +76,7 @@ func _ready() -> void:
 	third_camera.projection = Camera3D.PROJECTION_PERSPECTIVE
 	third_camera.fov = 68.0
 	third_camera.near = 0.08
-	third_camera.far = 90.0
+	third_camera.far = 55.0  # the fog hides what is past this
 	arm.add_child(third_camera)
 	set_mode(mode)
 	snap()
