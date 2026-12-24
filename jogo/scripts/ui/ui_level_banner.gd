@@ -12,27 +12,24 @@ var _time: float = 0.0
 func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	alignment = BoxContainer.ALIGNMENT_CENTER
-	position = Vector2(0, 104)
+	position = Vector2(0, 116)
 	size = Vector2(1440, 0)
 	var row := HBoxContainer.new()
 	row.alignment = BoxContainer.ALIGNMENT_CENTER
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(row)
 	card = PanelContainer.new()
-	var style := UiStyle.box(Color(0.06, 0.055, 0.045, 0.9), UiStyle.ACCENT_DARK, 1, Vector4(18, 7, 18, 8))
-	style.border_width_top = 2
-	style.border_color = UiStyle.ACCENT
-	card.add_theme_stylebox_override("panel", style)
+	card.add_theme_stylebox_override("panel", UiStyle.empty_box())
 	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	row.add_child(card)
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 1)
 	col.alignment = BoxContainer.ALIGNMENT_CENTER
 	card.add_child(col)
-	title = UiStyle.label("", 16, UiStyle.ACCENT, "semibold")
+	title = UiStyle.shadowed(UiStyle.label("", 20, UiStyle.ACCENT.lightened(0.15), "bold"))
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(title)
-	detail = UiStyle.label("", 13, UiStyle.MUTED)
+	detail = UiStyle.shadowed(UiStyle.label("", 14, UiStyle.TEXT))
 	detail.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	col.add_child(detail)
 	card.visible = false
@@ -41,7 +38,7 @@ func _init() -> void:
 func push(heading: String, text: String = "") -> void:
 	# Several levels at once in the same branch collapse into the newest.
 	for i in queue.size():
-		if queue[i][0].split(" · ")[0] == heading.split(" · ")[0] and text == "" and queue[i][1] == "":
+		if queue[i][0].split(" nível ")[0] == heading.split(" nível ")[0] and text == "" and queue[i][1] == "":
 			queue[i] = [heading, text]
 			return
 	queue.append([heading, text])
