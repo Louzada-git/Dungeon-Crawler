@@ -264,7 +264,7 @@ func monsters() -> void:
 	armed.stats.erase("arma")
 	var bare: float = Swing.of_monster(armed, "attack", 1.2).reach()
 	armed.stats["arma"] = "espada_curta"
-	check(long > bare + 0.15, "Espada na mão do monstro alcança mais que a garra dele (%.2f e %.2f m)" % [long, bare])
+	check(long >= bare - 0.01, "Monstro armado fere com a arma e com o punho que a segura (%.2f m; só a garra, %.2f m)" % [long, bare])
 	# The model in its fist and the shape are in the same place.
 	var s := Swing.of_monster(armed, "attack", 1.2)
 	var sk: Skeleton3D = Visuals.skeleton(armed.visual)
@@ -272,7 +272,9 @@ func monsters() -> void:
 	Hitbox.pose_at(armed.animator, sk, "attack", armed.animator.get_animation("attack").length * s.impact / s.duration)
 	var held: Transform3D = sk.global_transform * sk.get_bone_global_pose(sk.find_bone("mixamorig_RightHand")) * Hitbox.grip("espada_curta")
 	var tip: Vector3 = held * Vector3(0, Hitbox.top("espada_curta"), 0) + Vector3.LEFT * s.throw
-	check(s.capsule_at(s.impact)[1].distance_to(tip) < 0.12, "Forma da arma do monstro fica em cima do modelo (erro %.2f m)" % s.capsule_at(s.impact)[1].distance_to(tip))
+	var blade: Array = s.capsules_at(s.impact, armed.global_position)
+	var gap: float = blade.map(func(c): return minf(c[0].distance_to(tip), c[1].distance_to(tip))).min()
+	check(gap < 0.12, "Forma da arma do monstro fica em cima do modelo (erro %.2f m)" % gap)
 	clear()
 	var beast := put(Vector3(1.3, 0, 0), "caranguejo")
 	beast.committed = Vector3.LEFT

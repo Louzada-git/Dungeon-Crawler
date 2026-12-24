@@ -63,6 +63,8 @@ var bend: float = 0.0
 
 var _shape: Array = []
 var _track: Hitbox.Track
+## The hand of an armed monster (its weapon follows _track).
+var _fist: Hitbox.Track
 var _grip := Transform3D.IDENTITY
 var _aligned: bool = false
 var _size: Vector3 = Vector3.ONE
@@ -144,6 +146,9 @@ func _find_hand(visual: Node3D, share: float) -> void:
 	if item != "":
 		_track = Hitbox.track(visual, sk, attacker.animator, anim, DungeonPlayer.MOUNTS[Hitbox.hand_mount(item)][0], false)
 		_grip = Hitbox.grip(item)
+		if not by_player():
+			# The fist that holds it comes along: it strikes too.
+			_fist = Hitbox.track(visual, sk, attacker.animator, anim, DungeonPlayer.MOUNTS[Hitbox.hand_mount(item)][0], true)
 		return
 	# Fists and claws: the hand that is farthest forward at the impact.
 	var best: float = -INF
@@ -429,6 +434,10 @@ func capsules_at(t: float, origin: Vector3) -> Array:
 	var out: Array = []
 	for c in _shape:
 		out.append([held * (c[0] as Vector3), held * (c[1] as Vector3), float(c[2]) * thick, c[3]])
+	if _fist:
+		var hand: Transform3D = body * _fist.at(t / duration * _fist.length)
+		for c in Hitbox.CLAW:
+			out.append([hand * (c[0] as Vector3), hand * (c[1] as Vector3), float(c[2]) * _size.x, false])
 	return out
 
 ## Attackers without a skeleton: the shapes their model gives (strike_capsules:

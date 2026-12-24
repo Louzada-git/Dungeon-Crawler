@@ -90,6 +90,9 @@ static func contact(capsule: Array, body: Array) -> Variant:
 ## The body of a monster as capsules in the world.
 static func enemy_body(enemy) -> Array:
 	var at: Vector3 = enemy.global_position
+	if enemy.visual:
+		# The body is where the model is, also while it throws itself into a blow.
+		at += Vector3(enemy.visual.position.x, 0, enemy.visual.position.z)
 	var r: float = float(enemy.stats.get("radius", 0.4))
 	if enemy.down:
 		return [[at + Vector3(0, r, 0), at + Vector3(0, maxf(r, 0.75 - r), 0), r]]
@@ -124,6 +127,8 @@ static func body_reach(target) -> float:
 	var far: float = float(target.stats.get("radius", 0.4))
 	for c in target.stats.get("corpo", BODIES.get(str(target.stats.get("model", "")), [])):
 		far = maxf(far, (maxf(Vector2(c[0], c[2]).length(), Vector2(c[3], c[5]).length()) + float(c[6])) * size)
+	if target.visual:
+		far += Vector2(target.visual.position.x, target.visual.position.z).length()
 	return far
 
 # --- what strikes --------------------------------------------------------------
