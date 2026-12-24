@@ -173,7 +173,6 @@
   },
   "pancada": {
    "tipo": "forte",
-   "ate": 2.9,
    "passos": [
     {
      "animacao": "pancada",
@@ -185,7 +184,6 @@
   },
   "pancada_dupla": {
    "tipo": "forte",
-   "ate": 2.9,
    "passos": [
     {
      "animacao": "pancada",
