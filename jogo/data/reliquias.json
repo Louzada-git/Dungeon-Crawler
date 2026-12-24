@@ -1,0 +1,192 @@
+{
+ "versao": 1,
+ "_sobre": "Relíquias: valem até a morte e se somam. 'efeito' traz os números lidos por systems/relics.gd. O guardião de cada andar deixa três para escolher uma; altares de sangue oferecem duas em troca de vida máxima.",
+ "altar": {
+  "custo": 0.18,
+  "ofertas": 2
+ },
+ "reliquias": {
+  "dente": {
+   "nome": "Colar de dentes",
+   "grupo": "ataque",
+   "texto": "+18% de dano.",
+   "efeito": {
+    "dano": 0.18
+   }
+  },
+  "pele": {
+   "nome": "Pele de touro",
+   "grupo": "corpo",
+   "texto": "+30 de vida máxima, já curados.",
+   "efeito": {
+    "vida": 30
+   }
+  },
+  "sanguinea": {
+   "nome": "Pedra sanguínea",
+   "grupo": "corpo",
+   "texto": "Cada monstro que você mata devolve 6 de vida.",
+   "efeito": {
+    "vida_por_morte": 6
+   }
+  },
+  "fole": {
+   "nome": "Fole do Forneiro",
+   "grupo": "ataque",
+   "texto": "Seus golpes põem fogo no monstro (6 de dano por segundo, por 3 s).",
+   "efeito": {
+    "queima": 6
+   }
+  },
+  "sino": {
+   "nome": "Sino rachado",
+   "grupo": "ataque",
+   "texto": "A cada 4 golpes que acertam, o seguinte causa o dobro.",
+   "efeito": {
+    "quarto_golpe": 1
+   }
+  },
+  "pena": {
+   "nome": "Pena de corvo",
+   "grupo": "passo",
+   "texto": "Esquivar custa 35% menos fôlego e te deixa intocável por mais tempo.",
+   "efeito": {
+    "esquiva_custo": 0.35,
+    "esquiva_tempo": 0.1
+   }
+  },
+  "lodo": {
+   "nome": "Botas de lodo",
+   "grupo": "passo",
+   "texto": "Água, ossos soltos e lama não te atrasam mais. +6% de velocidade.",
+   "efeito": {
+    "lodo": 1,
+    "velocidade": 0.06
+   }
+  },
+  "espinho": {
+   "nome": "Casca de espinho",
+   "grupo": "corpo",
+   "texto": "Quem te acerta leva 14 de dano de volta.",
+   "efeito": {
+    "espinhos": 14
+   }
+  },
+  "moeda": {
+   "nome": "Moeda de duas caras",
+   "grupo": "sorte",
+   "texto": "Monstros deixam o dobro de vinténs.",
+   "efeito": {
+    "moedas": 1
+   }
+  },
+  "vela": {
+   "nome": "Vela que não apaga",
+   "grupo": "sorte",
+   "texto": "O lampião alcança mais longe e as armadilhas aparecem no escuro.",
+   "efeito": {
+    "luz": 0.45
+   }
+  },
+  "ultimo": {
+   "nome": "Último suspiro",
+   "grupo": "corpo",
+   "texto": "Uma vez por andar, o golpe que te mataria deixa você com 1/3 da vida.",
+   "efeito": {
+    "ultimo": 1
+   }
+  },
+  "furia": {
+   "nome": "Ferida aberta",
+   "grupo": "ataque",
+   "texto": "Abaixo de metade da vida, +35% de dano.",
+   "efeito": {
+    "furia": 0.35
+   }
+  },
+  "pulmao": {
+   "nome": "Pulmão de mineiro",
+   "grupo": "corpo",
+   "texto": "+25 de fôlego e recuperação 20% mais rápida.",
+   "efeito": {
+    "folego": 25,
+    "folego_rec": 0.2
+   }
+  },
+  "raio": {
+   "nome": "Prego de para-raio",
+   "grupo": "ataque",
+   "texto": "Um em cada 4 golpes salta para outro monstro por perto, com 60% do dano.",
+   "efeito": {
+    "raio": 0.25
+   }
+  },
+  "polvora": {
+   "nome": "Pólvora nos bolsos",
+   "grupo": "ataque",
+   "texto": "Monstros mortos estouram e ferem quem estiver em volta (20 de dano).",
+   "efeito": {
+    "estouro": 20
+   }
+  },
+  "gelo": {
+   "nome": "Lágrima da Carpideira",
+   "grupo": "ataque",
+   "texto": "Seus golpes deixam o monstro 35% mais lento por 2 s.",
+   "efeito": {
+    "lento": 0.35
+   }
+  },
+  "couro": {
+   "nome": "Couro curtido em sal",
+   "grupo": "corpo",
+   "texto": "Você recebe 14% menos dano.",
+   "efeito": {
+    "defesa": 0.14
+   }
+  },
+  "mao": {
+   "nome": "Mão de ladrão",
+   "grupo": "sorte",
+   "texto": "Baús comuns nunca te barram: toda fechadura abre de primeira.",
+   "efeito": {
+    "ladrao": 1
+   }
+  },
+  "estomago": {
+   "nome": "Estômago de cabra",
+   "grupo": "corpo",
+   "texto": "A fome demora o dobro e comida cura um pouco.",
+   "efeito": {
+    "fome": 0.5,
+    "comida_cura": 8
+   }
+  },
+  "aljava": {
+   "nome": "Aljava sem fundo",
+   "grupo": "ataque",
+   "texto": "Metade dos seus disparos não gasta munição, e eles atravessam mais um monstro.",
+   "efeito": {
+    "municao": 0.5,
+    "perfura": 1
+   }
+  },
+  "muralha": {
+   "nome": "Prego da muralha",
+   "grupo": "corpo",
+   "texto": "Segurar um golpe na guarda empurra e atordoa quem bateu.",
+   "efeito": {
+    "guarda": 1
+   }
+  },
+  "sombra": {
+   "nome": "Capuz de sombra",
+   "grupo": "passo",
+   "texto": "Monstros te notam 30% mais tarde e o ataque furtivo causa +60%.",
+   "efeito": {
+    "sombra": 0.3,
+    "furtivo": 0.6
+   }
+  }
+ }
+}
