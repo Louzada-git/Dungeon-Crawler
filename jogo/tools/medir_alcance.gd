@@ -1,6 +1,7 @@
 extends SceneTree
-# Measures how far each melee weapon really reaches with its hitbox (the tip of
-# the model over the swing of its own animation, see Hitbox.reach) and writes it
+# Measures how far each melee weapon really reaches with its hitbox (the edge or
+# the head of Hitbox.shape over the swing of its own animation, without the
+# shaft; see Swing.reach) and writes it
 # as "range" in data/itens.json (and the fists' in data/proficiencias.json), so
 # what the item shows as "Alcance" is what the blow touches.
 #   godot --headless --path . -s res://tools/medir_alcance.gd

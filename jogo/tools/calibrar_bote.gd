@@ -23,7 +23,7 @@ func run() -> void:
 	p.set_physics_process(false)
 	var at: Vector3 = p.position
 	for kind in EnemyTypes.DATA:
-		if str(EnemyTypes.info(kind).get("ia", "corpo")) in ["atirador", "conjurador", "voador"]:
+		if str(EnemyTypes.info(kind).get("ia", "corpo")) in ["atirador", "conjurador", "voador", "saltador", "mimico", "tecela"]:
 			continue
 		var e := DungeonEnemy.new()
 		e.game = game
@@ -34,15 +34,13 @@ func run() -> void:
 		e.set_physics_process(false)
 		e.stats["lunge"] = 0.0
 		e.committed = Vector3.LEFT
-		var lo: float = 0.3
-		var hi: float = 4.0
-		for it in 30:
-			var mid: float = (lo + hi) * 0.5
-			e.position = at + Vector3(mid, 0, 0)
+		# From far to near: the farthest place where the blow touches.
+		var lo: float = 4.0
+		while lo > 0.3:
+			e.position = at + Vector3(lo, 0, 0)
 			if Hitbox.monster_hits(game, e):
-				lo = mid
-			else:
-				hi = mid
+				break
+			lo -= 0.02
 		print("BOTE|%s|reach %.2f|garra sem bote até %.2f m|lunge %.2f" % [kind, e.reach, lo, snappedf(maxf(0.0, e.reach + 0.1 - lo), 0.05)])
 		e.queue_free()
 	DirAccess.remove_absolute(game.save_path)
