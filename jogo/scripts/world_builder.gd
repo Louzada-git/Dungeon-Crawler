@@ -8,15 +8,31 @@ class_name WorldBuilder
 ## lights each object with at most 8 lights: one batch for the whole floor left
 ## most torches lighting nothing but themselves. Small batches also drop out of
 ## the camera's view when they are far.
-const CHUNK := 6
+const CHUNK := 4
 
 const FURNITURE_SIZE := {
 	"mesa": Vector3(1.4, 0.8, 0.75), "catre": Vector3(0.85, 0.55, 1.95), "banco": Vector3(1.03, 0.48, 0.38),
-	"pilar": Vector3(0.49, 2.35, 0.49), "rochas": Vector3(0.9, 0.5, 0.9),
+	"pilar": Vector3(0.7, 2.35, 0.7), "rochas": Vector3(0.9, 0.5, 0.9), "estatua": Vector3(0.8, 1.9, 0.8),
+	"sarcofago": Vector3(0.95, 0.75, 1.95), "caixao": Vector3(0.7, 0.5, 1.8), "canos": Vector3(1.1, 0.6, 1.2),
+	"caldeira": Vector3(1.0, 1.7, 1.0), "carrinho": Vector3(0.85, 0.9, 1.05), "carroca": Vector3(1.0, 0.8, 1.15),
+	"velas": Vector3(0.4, 0.4, 0.4), "cogumelos": Vector3(0.6, 0.5, 0.5), "braseiro": Vector3(0.7, 0.9, 0.7),
 }
 
+## Pieces that break when a weapon hits them (Breakables).
+const FRAGILE := ["barril", "caixote", "vaso", "urna", "saco"]
+
+## Pieces that shine: colour, energy, range, height and flame ("" = none).
+const LIGHTS := {
+	"cogumelos": ["7fe8d6", 1.5, 5.5, 0.7, ""], "velas": ["ffb45e", 1.5, 5.0, 0.7, ""],
+	"braseiro": ["ff8a3a", 2.0, 6.5, 1.2, "chama"], "caldeira": ["ff7a2e", 1.0, 3.6, 0.7, ""],
+}
+
+## Height of the ceiling, seen only in third person.
+const CEILING := 4.4
+
 static func prop(world: Node3D, id: String, pos: Vector3, rotation: float = 0.0, factor: float = 1.0) -> Node3D:
-	var node = Visuals.model(id, factor)
+	var path: String = Regions.piece_path(str(world.get_meta("region", "cisternas")), id)
+	var node = Visuals.scene(path, factor) if path != "" else Visuals.model(id, factor)
 	world.add_child(node)
 	node.position = pos
 	node.rotation.y = rotation
@@ -26,26 +42,42 @@ static func environment(game: DungeonGame) -> void:
 	var node := WorldEnvironment.new()
 	node.name = "Ambiente"
 	var env := Environment.new()
-	# Dark depth fog, only in third person (main.set_camera_mode): it hides the far
-	# end of long halls and the open sky over the walls.
-	env.fog_light_color = Color("161915")
-	env.fog_density = 0.045
+	# Depth fog, only in third person (main.set_camera_mode): it hides the far
+	# end of long halls.
 	env.fog_sky_affect = 0.0
 	env.background_mode = Environment.BG_COLOR
-	env.background_color = Color("161915")
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
-	env.ambient_light_color = Color("b8b6a5")
-	env.ambient_light_energy = 0.55
 	env.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+	# Embers, lava and flames bleed light around them.
+	env.glow_enabled = true
+	env.glow_intensity = 0.55
+	env.glow_bloom = 0.04
+	env.glow_hdr_threshold = 0.92
 	node.environment = env
 	game.add_child(node)
+	# A weak light from above: enough to read the floor, too little to feel safe.
 	var sun := DirectionalLight3D.new()
+	sun.name = "LuzDeCima"
 	sun.rotation_degrees = Vector3(-58, -35, 0)
-	sun.light_color = Color("ded3b8")
-	sun.light_energy = 0.70
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70
 	game.add_child(sun)
+
+## Colours of the region the floor belongs to.
+static func apply_region(game: DungeonGame, region: Dictionary) -> void:
+	var holder = game.get_node_or_null("Ambiente")
+	if holder:
+		var env: Environment = holder.environment
+		# With the glow on, the renderer converts this colour once more.
+		env.background_color = Regions.color(region["fundo"]).srgb_to_linear()
+		env.fog_light_color = Regions.color(region["neblina"])
+		env.fog_density = float(region["densidade"])
+		env.ambient_light_color = Regions.color(region["ambiente"][0])
+		env.ambient_light_energy = float(region["ambiente"][1])
+	var sun = game.get_node_or_null("LuzDeCima")
+	if sun:
+		sun.light_color = Regions.color(region["sol"][0])
+		sun.light_energy = float(region["sol"][1])
 
 ## Removes the current floor: scene, containers and monsters.
 static func clear(game: DungeonGame) -> void:
@@ -59,15 +91,18 @@ static func clear(game: DungeonGame) -> void:
 			e.queue_free()
 	game.containers.clear()
 	game.enemies.clear()
-	for shot in game.get_tree().get_nodes_in_group("projeteis"):
-		shot.queue_free()
+	game.breakables.clear()
+	game.features.clear()
+	for group in ["projeteis", "perigos"]:
+		for node in game.get_tree().get_nodes_in_group(group):
+			node.queue_free()
 
 static var _tile_meshes: Dictionary = {}
 
-## Mesh, placement and material of a tile model (read once per model).
+## Mesh, placement and material of a tile piece (read once per file).
 static func _tile_mesh(model: String) -> Dictionary:
 	if not _tile_meshes.has(model):
-		var scene: Node3D = Visuals.model(model, 1.0)
+		var scene: Node3D = Visuals.scene(model, 1.0)
 		var found: Dictionary = {}
 		for child in scene.get_children():
 			if child is MeshInstance3D:
@@ -78,12 +113,12 @@ static func _tile_mesh(model: String) -> Dictionary:
 	return _tile_meshes[model]
 
 ## Box an area's tiles can occupy: its cells, plus the walls on their edges
-## (half a cell out, and their thickness), 3 m tall.
+## (half a cell out, and their thickness), up to the ceiling.
 static func area_box(area: Vector2i) -> AABB:
 	var edge: float = DungeonLayout.CELL * 0.5 + 0.5
 	var first := Vector3(area.x * CHUNK, 0, area.y * CHUNK) * DungeonLayout.CELL
 	var span: float = (CHUNK - 1) * DungeonLayout.CELL + 2.0 * edge
-	return AABB(first - Vector3(edge, 0, edge), Vector3(span, 3.0, span))
+	return AABB(first - Vector3(edge, 0, edge), Vector3(span, CEILING, span))
 
 ## Area of the floor a cell belongs to (see CHUNK).
 static func chunk_of(cell: Vector2i) -> Vector2i:
@@ -101,7 +136,7 @@ static func _add_tile(groups: Dictionary, cell: Vector2i, t: Transform3D) -> voi
 static func _batch(world: Node3D, id: String, transforms: Array, model: String = "", area: Vector2i = Vector2i.ZERO) -> MultiMeshInstance3D:
 	if transforms.is_empty():
 		return null
-	var tile: Dictionary = _tile_mesh(model if model != "" else id)
+	var tile: Dictionary = _tile_mesh(Regions.piece_path(str(world.get_meta("region", "cisternas")), model if model != "" else id))
 	if tile.is_empty():
 		return null
 	var local: Transform3D = tile["local"]
@@ -135,77 +170,112 @@ static func front_walls(world: Node3D, which: String) -> Array:
 
 static func build(game: DungeonGame) -> void:
 	var layout = game.layout
+	var region: Dictionary = game.region()
 	var world := Node3D.new()
 	world.name = "Dungeon"
+	world.set_meta("region", region["id"])
 	game.add_child(world)
 	game.world_root = world
+	apply_region(game, region)
 	var flicker := Vfx.Flicker.new()
 	flicker.name = "LuzesTremulas"
 	world.add_child(flicker)
 	var extent := Vector3(layout.size.x * DungeonLayout.CELL + 8, 1, layout.size.y * DungeonLayout.CELL + 8)
 	Visuals.collider(world, extent, Vector3(extent.x * 0.5 - 4, -0.48, extent.z * 0.5 - 4)).name = "Ground"
-	# Tile transforms per model, each split by area (see CHUNK).
-	var tiles := {"piso": {}, "piso_b": {}, "parede": {}}
-	# Front walls in two versions: low (isometric cutaway) and whole (third person).
+	# Stops the third-person camera under the ceiling.
+	Visuals.collider(world, Vector3(extent.x, 0.5, extent.z), Vector3(extent.x * 0.5 - 4, CEILING + 0.25, extent.z * 0.5 - 4)).name = "Teto"
+	# Tile transforms per piece, each split by area (see CHUNK).
+	var tiles: Dictionary = {}
+	# Front walls in two versions: low (isometric cutaway) and whole (third
+	# person); upper walls and ceiling also belong to the third person only.
 	var front_low: Dictionary = {}
 	var front_tall: Dictionary = {}
 	var walls: Dictionary = {}
 	var room_cells: Dictionary = {}
+	var torches: Array = []
 	for room in layout.rooms:
 		var r: Rect2i = room["rect"]
 		for x in range(r.position.x, r.end.x):
 			for y in range(r.position.y, r.end.y):
 				room_cells[Vector2i(x, y)] = true
+	var into := func(group: Dictionary, piece: String, cell: Vector2i, t: Transform3D) -> void:
+		if not group.has(piece):
+			group[piece] = {}
+		_add_tile(group[piece], cell, t)
+	var upside := Basis(Vector3.RIGHT, PI)
 	for cell in layout.floors:
 		var center: Vector3 = layout.to_world(cell)
-		# Four half-metre slabs per model, 4 models per navigation cell.
-		for x in [-0.5, 0.5]:
-			for z in [-0.5, 0.5]:
-				var id: String = "piso_b" if (cell.x * 13 + cell.y * 7) % 5 == 0 else "piso"
-				_add_tile(tiles[id], cell, Transform3D(Basis(), center + Vector3(x, 0, z)))
+		var liquid: String = str(layout.liquids.get(cell, ""))
+		# Four one-metre slabs per cell.
+		for k in 4:
+			var at := center + Vector3(-0.5 if k % 2 == 0 else 0.5, 0, -0.5 if k < 2 else 0.5)
+			if liquid != "lava":
+				var slab := Vector2i(cell.x * 2 + k % 2, cell.y * 2 + (0 if k < 2 else 1))
+				into.call(tiles, "piso_fundo" if liquid != "" else Regions.pick(region["pisos"], slab), cell, Transform3D(Basis(), at))
+			into.call(front_tall, "piso_fundo", cell, Transform3D(upside, at + Vector3(0, CEILING, 0)))
 		for offset in [Vector2i.LEFT, Vector2i.RIGHT, Vector2i.UP, Vector2i.DOWN]:
 			var adjacent: Vector2i = cell + offset
 			if layout.is_floor(adjacent):
 				continue
 			walls[adjacent] = true
-			var basis := Basis(Vector3.UP, PI / 2 if offset.x != 0 else 0.0)
+			var basis := Basis(Vector3.UP, wall_turn(offset))
 			var at := center + Vector3(offset.x, 0, offset.y)
+			var piece: String = Regions.pick(region["paredes"], cell, offset.x * 3 + offset.y)
+			into.call(front_tall, "parede_alta", cell, Transform3D(basis, at))
 			# Keep foreground cutaways while back walls retain human-scale height.
 			if offset.x > 0 or offset.y > 0:
-				_add_tile(front_low, cell, Transform3D(basis.scaled(Vector3(1, 0.19, 1)), at))
-				_add_tile(front_tall, cell, Transform3D(basis, at))
+				into.call(front_low, "parede_a", cell, Transform3D(basis.scaled(Vector3(1, 0.17, 1)), at))
+				into.call(front_tall, piece, cell, Transform3D(basis, at))
 				continue
-			if (cell.x + cell.y) % 5 == 0 and room_cells.has(cell):
-				torch(world, center + Vector3(offset.x * 0.75, 1.24, offset.y * 0.75))
-			_add_tile(tiles["parede"], cell, Transform3D(basis, at))
+			if piece in ["parede_a", "parede_b"] and room_cells.has(cell):
+				# Torches keep their distance: pools of light with dark between them.
+				var spot := center + Vector3(offset.x * 0.72, 1.24, offset.y * 0.72)
+				if piece == "parede_a" and torches.all(func(t): return t.distance_to(spot) > 8.5):
+					torches.append(spot)
+					torch(world, spot, region)
+			into.call(tiles, piece, cell, Transform3D(basis, at))
 	for id in tiles:
 		for area in tiles[id]:
 			_batch(world, id, tiles[id][area], "", area)
-	for area in front_low:
-		_batch(world, "parede_frente_baixa", front_low[area], "parede", area).set_meta("frente", "baixa")
-	for area in front_tall:
-		_batch(world, "parede_frente_alta", front_tall[area], "parede", area).set_meta("frente", "alta")
+	for id in front_low:
+		for area in front_low[id]:
+			_batch(world, "frente_baixa_" + id, front_low[id][area], id, area).set_meta("frente", "baixa")
+	for id in front_tall:
+		for area in front_tall[id]:
+			_batch(world, "frente_alta_" + id, front_tall[id][area], id, area).set_meta("frente", "alta")
 	apply_view(world, game.camera_rig != null and game.camera_rig.third_person())
 	_wall_colliders(world, walls)
+	Liquids.build(world, layout)
+	for entry in layout.world.get("arches", []):
+		_arch(world, layout, DungeonLayout.cell(entry["cell"]), DungeonLayout.cell(entry["dir"]))
 	# Furniture is placed against room boundaries, outside the navigation lane.
+	var index: int = -1
 	for entry in layout.world["furniture"]:
+		index += 1
 		var cell: Vector2i = DungeonLayout.cell(entry["cell"])
 		var at: Vector3 = layout.to_world(cell)
 		var id: String = entry["model"]
+		if game.marks.has("peca_%d" % index):
+			continue
 		var turn: float = deg_to_rad(float(entry.get("rotation", 0.0)))
-		prop(world, id, at, turn)
+		var node: Node3D = prop(world, id, at, turn)
 		var size: Vector3 = FURNITURE_SIZE.get(id, Vector3(0.72, 0.8, 0.72))
-		if turn != 0.0:
+		if absf(sin(turn)) > 0.5:
 			size = Vector3(size.z, size.y, size.x)
-		Visuals.collider(world, size, at + Vector3(0, size.y / 2, 0))
+		var body: StaticBody3D = Visuals.collider(world, size, at + Vector3(0, size.y / 2, 0))
 		layout.pathfinder.set_point_solid(cell, true)
+		if id in FRAGILE:
+			game.breakables.append({"id": "peca_%d" % index, "model": id, "node": node, "body": body, "cell": cell})
+		if LIGHTS.has(id):
+			var shine: Array = LIGHTS[id]
+			glow(world, at + Vector3(0, shine[3], 0), Color(shine[0]), shine[1], shine[2])
+			if shine[4] != "":
+				Vfx.flame(world, at + Vector3(0, 0.8, 0), 1.5, shine[4])
 		if id == "mesa":
 			prop(world, "vaso", at + Vector3(0.3, 0.81, 0))
 			prop(world, "saco", at + Vector3(-0.3, 0.81, 0), 0, 0.6)
-		elif id == "caixote":
-			prop(world, "saco", at + Vector3(0.12, 0.66, 0), 0, 0.75)
 	if layout.world.get("has_shelter", true):
-		var camp = prop(world, "escada", layout.to_world(layout.camp_exit), PI)
+		var camp = _way_up(world, layout, layout.camp_exit)
 		camp.name = "SaidaDoAbrigo"
 		var camp_ring = Visuals.ring(1.1, Color("b3c6a1"), 0.035)
 		world.add_child(camp_ring)
@@ -214,13 +284,58 @@ static func build(game: DungeonGame) -> void:
 		campfire(world, game.camp_position)
 	if layout.world.get("stairs_up") != null:
 		var up: Vector2i = DungeonLayout.cell(layout.world["stairs_up"])
-		prop(world, "escada", layout.to_world(up), PI).name = "EscadaSobe"
-		_sign(world, "SUBIDA", layout.to_world(up) + Vector3(0, 1.8, 0), Color("a9c8d6"))
+		_way_up(world, layout, up).name = "EscadaSobe"
+		_sign(world, "SUBIDA", layout.to_world(up) + Vector3(0, 2.7, 0), Color("a9c8d6"))
 	if layout.world.has("stairs_down"):
 		var down: Vector2i = DungeonLayout.cell(layout.world["stairs_down"])
-		var stairs = prop(world, "escada", layout.to_world(down), _stairs_turn(layout, down))
-		stairs.name = "EscadaDesce"
-		game.stairs_sign = _sign(world, "DESCIDA", layout.to_world(down) + Vector3(0, 1.8, 0), Color("d98a6a"))
+		var turn: float = room_turn(layout, down)
+		var gate = prop(world, "descida", layout.to_world(down), turn)
+		gate.name = "EscadaDesce"
+		glow(world, layout.to_world(down) + Vector3(0, 1.4, 0).rotated(Vector3.UP, turn) + Vector3(sin(turn), 0, cos(turn)) * 0.4, Color("8fe0d0"), 0.9, 4.0)
+		game.stairs_sign = _sign(world, "DESCIDA", layout.to_world(down) + Vector3(0, 2.7, 0), Color("d98a6a"))
+	Features.build(game)
+
+## The way back up: a doorway in the wall, or loose steps away from one.
+static func _way_up(world: Node3D, layout, cell: Vector2i) -> Node3D:
+	var at: Vector3 = layout.to_world(cell)
+	for d in [Vector2i.LEFT, Vector2i.UP, Vector2i.RIGHT, Vector2i.DOWN]:
+		if not layout.is_floor(cell + d):
+			return prop(world, "descida", at, wall_turn(d))
+	return prop(world, "escada", at, PI)
+
+## Turn of a wall piece (its front is +Z) so that it faces the cell it borders.
+static func wall_turn(offset: Vector2i) -> float:
+	if offset == Vector2i.LEFT:
+		return PI / 2
+	if offset == Vector2i.RIGHT:
+		return -PI / 2
+	return 0.0 if offset == Vector2i.UP else PI
+
+## Turn of a piece that leans on a wall and faces the room.
+static func room_turn(layout, cell: Vector2i) -> float:
+	for d in [Vector2i.UP, Vector2i.LEFT, Vector2i.RIGHT, Vector2i.DOWN]:
+		if not layout.is_floor(cell + d):
+			return wall_turn(d)
+	return 0.0
+
+## Arch over a two-cell opening, with solid posts.
+static func _arch(world: Node3D, layout, cell: Vector2i, dir: Vector2i) -> void:
+	var along := Vector3(absi(dir.y), 0, absi(dir.x))
+	var at: Vector3 = layout.to_world(cell) + along + Vector3(dir.x, 0, dir.y)
+	prop(world, "arco", at, PI / 2 if dir.x != 0 else 0.0)
+	for side in [-1.0, 1.0]:
+		Visuals.collider(world, Vector3(0.4, 2.2, 0.4), at + along * 1.86 * side + Vector3(0, 1.1, 0))
+
+## A steady light that trembles like fire.
+static func glow(world: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:
+	var light := OmniLight3D.new()
+	world.add_child(light)
+	light.position = pos
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	_tremble(world, light)
+	return light
 
 ## Colliders of the wall cells: runs of neighbouring cells along each row, and
 ## runs that repeat on the rows below joined into one box, instead of one box
@@ -260,7 +375,7 @@ static func _wall_colliders(world: Node3D, walls: Dictionary) -> StaticBody3D:
 			var cells := Vector2i(key.y - key.x + 1, ys[i] - top + 1)
 			if not boxes.has(cells):
 				var box := BoxShape3D.new()
-				box.size = Vector3(cells.x * DungeonLayout.CELL, 3, cells.y * DungeonLayout.CELL)
+				box.size = Vector3(cells.x * DungeonLayout.CELL, 5, cells.y * DungeonLayout.CELL)
 				boxes[cells] = box
 			var shape := CollisionShape3D.new()
 			shape.shape = boxes[cells]
@@ -269,16 +384,6 @@ static func _wall_colliders(world: Node3D, walls: Dictionary) -> StaticBody3D:
 			if i < ys.size() - 1:
 				top = ys[i + 1]
 	return body
-
-## Faces the stairs into the room from the wall they lean on.
-static func _stairs_turn(layout, cell: Vector2i) -> float:
-	if not layout.is_floor(cell + Vector2i.LEFT):
-		return PI
-	if not layout.is_floor(cell + Vector2i.RIGHT):
-		return 0.0
-	if not layout.is_floor(cell + Vector2i.UP):
-		return PI / 2
-	return -PI / 2
 
 static func _sign(world: Node3D, text: String, pos: Vector3, color: Color) -> Label3D:
 	var label := Label3D.new()
@@ -294,15 +399,9 @@ static func _sign(world: Node3D, text: String, pos: Vector3, color: Color) -> La
 	world.add_child(label)
 	return label
 
-static func torch(world: Node3D, pos: Vector3) -> void:
+static func torch(world: Node3D, pos: Vector3, region: Dictionary) -> void:
 	prop(world, "tocha", pos)
-	var light := OmniLight3D.new()
-	world.add_child(light)
-	light.position = pos + Vector3(0, 0.65, 0)
-	light.light_color = Color("ffd394")
-	light.light_energy = 1.3
-	light.omni_range = 4.5
-	_tremble(world, light)
+	glow(world, pos + Vector3(0, 0.65, 0), Regions.color(region["tocha"][0]), float(region["tocha"][1]), 6.5)
 	Vfx.flame(world, pos + Vector3(0, 0.64, 0))
 
 ## Lights registered here tremble like fire (Vfx.Flicker, one per floor).
