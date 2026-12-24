@@ -95,7 +95,8 @@ func run() -> void:
 			e.plan = e.blows[entry.get_slice("/", 1)]
 		e._plan_time = 9.0
 		await process_frame
-		e._begin_attack(p)
+		if e.blow.is_empty():
+			e._begin_attack(p)
 		var steps: int = e.blow["passos"].size()
 		for s in steps:
 			var taken: Array = [false, false, false]
