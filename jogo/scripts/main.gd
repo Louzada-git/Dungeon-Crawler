@@ -45,7 +45,7 @@ var hits_received: int = 0
 var won: bool = false
 var ended: bool = false
 var last_discover: Vector2i = Vector2i(-99, -99)
-var message_text: String = "Prepare a mochila. O carcereiro está no fundo das cisternas."
+var message_text: String = "Mate o carcereiro. Ele está no fundo."
 var message_time: float = 8.0
 var test_mode: bool = false
 # Labyrinth state
@@ -93,7 +93,6 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	test_mode = "--test" in args or "--capture" in args
 	generated = not test_mode
-	Engine.time_scale = 1.0
 	if test_mode:
 		save_path = "user://teste_base_v1.json"
 	if "--test-labirinto" in args:
@@ -112,7 +111,7 @@ func _ready() -> void:
 	# Progression is off in the fixed test world so its exact numbers stay put.
 	sheet.enabled = generated
 	if generated:
-		message_text = "Prepare a mochila. A descida fica depois do guarda."
+		message_text = "I abre a mochila, T as habilidades, Esc mostra os controles."
 		_choose_seed(args)
 		layout = DungeonLayout.new(floor_description(current_floor))
 	else:
@@ -129,6 +128,7 @@ func _ready() -> void:
 	inventory.equip("sword")
 	quick_bar.defaults("sword")
 	load_technique_keys()
+	get_tree().node_added.connect(_on_node_added)
 	player = DungeonPlayer.new()
 	player.game = self
 	add_child(player)
@@ -145,6 +145,7 @@ func _ready() -> void:
 	light.shadow_enabled = true
 	light.shadow_bias = 0.08
 	lamp = light
+	player.add_child(BlobShadow.new(0.42))
 	refresh_lamp()
 	aim_marker = AimMarker.new()
 	add_child(aim_marker)
@@ -171,7 +172,7 @@ func _ready() -> void:
 			# Never play on top of a half-read save: set it aside and start over
 			# from the backup or from what the player knows of the labyrinth.
 			SaveSystem.set_aside(save_path)
-			refused_note = "O save não pôde ser lido e foi guardado à parte. O mapa que você conhece continua com você."
+			refused_note = "O save estava com defeito. Guardei uma cópia dele e comecei outro. O mapa continua o mesmo."
 			get_tree().reload_current_scene.call_deferred()
 			return
 	if refused_note != "":
@@ -197,6 +198,18 @@ func region() -> Dictionary:
 var lamp: OmniLight3D
 
 ## The lamp at the belt: the light the adventurer always has.
+## Bodies stand on a round shadow of fixed size (BlobShadow). The lamp hangs
+## from the adventurer, so a shadow cast by it is huge and changes at every step.
+func _on_node_added(node: Node) -> void:
+	if not node is GeometryInstance3D or node is BlobShadow:
+		return
+	var up: Node = node.get_parent()
+	while up and up != self:
+		if up is DungeonPlayer or up is DungeonEnemy:
+			node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			return
+		up = up.get_parent()
+
 func refresh_lamp() -> void:
 	if lamp == null:
 		return
@@ -222,11 +235,11 @@ func announce_region() -> void:
 	if not generated or ui == null:
 		return
 	if Regions.bottomless(current_floor):
-		ui.big_title("Sem fundo", "%dº andar" % current_floor)
+		ui.big_title("Sem fundo", "Andar %d" % current_floor)
 	elif Regions.opens(current_floor):
-		ui.big_title(str(region()["nome"]), str(region()["frase"]))
+		ui.big_title(str(region()["nome"]), "Andar %d" % current_floor)
 	else:
-		ui.big_title("%dº andar" % current_floor, str(region()["nome"]))
+		ui.big_title(str(region()["nome"]), "Andar %d" % current_floor)
 
 func announce_boss(boss_enemy: DungeonEnemy) -> void:
 	ui.big_title(boss_enemy.display_name(), "guarda do %dº andar" % current_floor if not boss_enemy.stats.get("final", false) else "quem alimenta o fogo")
@@ -254,28 +267,6 @@ func spawn_enemy(kind: String, pos: Vector3, level: int, with_loot: bool = false
 	enemies.append(enemy)
 	return enemy
 
-## The picture holds for an instant when a blow lands, longer for heavy weapons.
-## Several bodies in one sweep share the same instant instead of adding up.
-const STOP_TOTAL := 0.12
-var _stop_from: float = -1.0
-var _stop_until: float = -1.0
-func hit_stop(seconds: float) -> void:
-	if test_mode or DisplayServer.get_name() == "headless":
-		return
-	if seconds < 0.1 and player:
-		seconds *= player.hit_weight()
-	var now: float = Time.get_ticks_msec() * 0.001
-	if now - _stop_from > 0.25:
-		_stop_from = now
-	var until: float = minf(now + seconds, _stop_from + maxf(STOP_TOTAL, seconds))
-	if until <= _stop_until:
-		return
-	_stop_until = until
-	Engine.time_scale = 0.06
-	get_tree().create_timer(maxf(0.001, until - now), true, false, true).timeout.connect(func():
-		if Time.get_ticks_msec() * 0.001 >= _stop_until - 0.004:
-			Engine.time_scale = 1.0)
-
 ## Último suspiro: once per floor, the blow that would kill leaves a third of the life.
 func spare_life() -> bool:
 	if not relics.on("ultimo") or marks.has("ultimo_suspiro"):
@@ -286,7 +277,7 @@ func spare_life() -> bool:
 	player.bleeding = false
 	player.burning = 0
 	Danger.burst(self, player.global_position, 2.5, 10.0, false)
-	message("Último suspiro. Ainda não.", 3)
+	message("O Último suspiro te salvou.", 3)
 	return true
 
 func load_setting(section: String, key: String, fallback: Variant) -> Variant:
@@ -314,6 +305,7 @@ func set_camera_mode(value: String, remember: bool = true) -> void:
 	var env_node = get_node_or_null("Ambiente")
 	if env_node and env_node.environment:
 		env_node.environment.fog_enabled = third
+		WorldBuilder.backdrop(env_node.environment, region(), third)
 	if remember:
 		save_setting("video", "camera", camera_rig.mode)
 	update_cursor()
@@ -374,7 +366,7 @@ func _choose_seed(args: PackedStringArray) -> void:
 			deepest = int(known.get("deepest", 1))
 			# How the habilidades were set up is knowledge: the next adventurer remembers it (the bar starts empty).
 			techniques.restore(known.get("tecnicas", {}), false)
-			message_text = "Mesmo labirinto, do começo. O que você descobriu continua no mapa."
+			message_text = "Mesmo labirinto, do começo."
 			return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -406,7 +398,7 @@ func start_character(values: Dictionary) -> void:
 	apply_attributes(true)
 	choosing_character = false
 	announce_region()
-	message("Atributos definem o seu potencial. As proficiências crescem com o uso: P mostra o progresso.", 7)
+	message("I abre a mochila, T as habilidades, Esc mostra os controles.", 7)
 
 ## Swaps the starting sword for the chosen weapon (bows and crossbows come with
 ## ammunition); the weapon takes the sword's place in the quick bar.
@@ -523,13 +515,13 @@ func attempt_lockpick(container: Dictionary, roll: float = -1.0, break_roll: flo
 		return true
 	var tool: String = lockpick_tool()
 	if tool == "" and not relics.on("ladrao"):
-		message("Fechadura %s. Você precisa de uma gazua." % LOCK_NAMES[difficulty], 3)
+		message("Fechadura %s. Falta uma gazua." % LOCK_NAMES[difficulty], 3)
 		return false
 	if relics.on("ladrao"):
 		container.erase("lock")
 		sheet.award("arrombamento", 6.0 * difficulty, current_floor)
 		sound.play_at("clique", player.global_position, 0.8)
-		message("A fechadura reconhece a mão.", 2)
+		message("Abriu.", 2)
 		if ui:
 			ui.open_inventory(container)
 		return true
@@ -543,9 +535,9 @@ func attempt_lockpick(container: Dictionary, roll: float = -1.0, break_roll: flo
 		sound.play_at("loot", player.global_position, 0.7)
 		if spec.get("sempre", false):
 			inventory.remove(tool)
-			message("%s abriu e ficou presa na fechadura." % tool_name, 2.5)
+			message("Abriu. %s ficou presa na fechadura." % tool_name, 2.5)
 		else:
-			message("A fechadura cedeu.", 2)
+			message("Abriu.", 2)
 		if ui:
 			ui.open_inventory(container)
 		return true
@@ -729,14 +721,14 @@ func fixed_goal_done() -> bool:
 
 func objective_text() -> String:
 	if not generated:
-		return "Volte ao abrigo" if fixed_goal_done() else "Derrote o carcereiro"
+		return "Volte ao abrigo" if fixed_goal_done() else "Mate o carcereiro"
 	if boss_alive():
-		return "Derrote o guarda: %s" % boss().display_name()
+		return "Mate o guarda: %s" % boss().display_name()
 	var reward: Dictionary = Features.find(self, "relicario")
 	if not reward.is_empty() and reward["node"] != null:
 		return "Escolha uma relíquia"
 	if current_floor == Regions.last_floor() and not marks.has("final"):
-		return "Veja o que há atrás do forno"
+		return "Passe por trás do forno"
 	return "Desça ao %dº andar" % (current_floor + 1)
 
 # --- floors ------------------------------------------------------------------------
@@ -804,14 +796,14 @@ func change_floor(n: int, going_down: bool) -> void:
 	discover()
 	sound.play_at("step", player.global_position, 0.6)
 	if going_down:
-		message("%dº andar. %s" % [n, "%s guarda a descida." % boss().display_name() if boss_alive() else "Este andar já foi vencido."], 5)
+		message("%dº andar. %s" % [n, "%s está com a chave da descida." % boss().display_name() if boss_alive() else "O guarda deste andar já morreu."], 5)
 		announce_region()
 		if sound:
 			sound.set_region(str(region()["id"]))
 	else:
 		if sound:
 			sound.set_region(str(region()["id"]))
-		message("De volta ao %dº andar." % n, 3)
+		message("%dº andar." % n, 3)
 	refresh_lamp()
 	# Every staircase is a safe point: the run is written on arrival.
 	if generated and not _skip_load:
@@ -885,25 +877,25 @@ func pick_chance_with(tool: String, difficulty: int) -> float:
 func interaction() -> Dictionary:
 	if has_shelter() and player.position.distance_to(camp_position) < 1.6:
 		if fixed_goal_done():
-			return {"action": "casa", "text": "E   VOLTAR PARA CASA"}
-		return {"action": "descansar", "text": "E   DESCANSAR E SALVAR NO ABRIGO"}
+			return {"action": "casa", "text": "E   Ir embora"}
+		return {"action": "descansar", "text": "E   Descansar e salvar"}
 	if near_merchant():
-		return {"action": "loja", "text": "E   LOJA  ·  comprar e vender com o mercador"}
+		return {"action": "loja", "text": "E   Falar com o mercador"}
 	var special: Dictionary = Features.near(self)
 	if not special.is_empty():
 		return {"action": "usar", "feature": special, "text": Features.prompt(self, special)}
 	if generated:
 		if _near(stairs_up_cell()):
-			return {"action": "subir", "text": "E   SUBIR  ·  para o %dº andar" % (current_floor - 1)}
+			return {"action": "subir", "text": "E   Subir para o %dº andar" % (current_floor - 1)}
 		if _near(stairs_down_cell()):
 			if boss_alive():
-				return {"action": "descida_trancada", "text": "E   DESCER  ·  trancada até o guarda cair"}
+				return {"action": "descida_trancada", "text": "E   Descida trancada. O guarda está com a chave"}
 			if current_floor == Regions.last_floor() and not marks.has("final"):
-				return {"action": "final", "text": "E   ATRÁS DO FORNO  ·  decidir"}
-			return {"action": "descer", "text": "E   DESCER  ·  para o %dº andar" % (current_floor + 1)}
+				return {"action": "final", "text": "E   Passagem atrás do forno"}
+			return {"action": "descer", "text": "E   Descer para o %dº andar" % (current_floor + 1)}
 	var bait: DungeonEnemy = near_mimic()
 	if bait != null:
-		return {"action": "mimico", "enemy": bait, "text": "E   VASCULHAR  ·  " + str(tr("RECIPIENTE_BAU"))}
+		return {"action": "mimico", "enemy": bait, "text": "E   Vasculhar %s" % str(tr("RECIPIENTE_BAU")).to_lower()}
 	var loot: Dictionary = nearest_container()
 	if loot.is_empty():
 		return {}
@@ -911,12 +903,12 @@ func interaction() -> Dictionary:
 	if difficulty > 0:
 		var tool: String = lockpick_tool()
 		if relics.on("ladrao"):
-			return {"action": "arrombar", "container": loot, "text": "E   ABRIR  ·  %s  ·  a fechadura cede a você" % loot["name"]}
+			return {"action": "arrombar", "container": loot, "text": "E   Abrir %s" % str(loot["name"]).to_lower()}
 		if tool == "":
-			return {"action": "sem_gazua", "container": loot, "text": "E   TRANCADO  ·  %s  ·  fechadura %s, precisa de gazua" % [loot["name"], LOCK_NAMES[difficulty]]}
-		return {"action": "arrombar", "container": loot, "text": "E   ARROMBAR  ·  %s  ·  fechadura %s, %d%% de chance" % [loot["name"], LOCK_NAMES[difficulty], roundi(pick_chance_with(tool, difficulty) * 100)]}
+			return {"action": "sem_gazua", "container": loot, "text": "E   %s, trancado (fechadura %s). Falta uma gazua" % [loot["name"], LOCK_NAMES[difficulty]]}
+		return {"action": "arrombar", "container": loot, "text": "E   Arrombar %s (fechadura %s, %d%% de chance)" % [str(loot["name"]).to_lower(), LOCK_NAMES[difficulty], roundi(pick_chance_with(tool, difficulty) * 100)]}
 	var empty: bool = loot["items"].is_empty()
-	return {"action": "abrir", "container": loot, "text": ("E   ABRIR  ·  " if empty else "E   VASCULHAR  ·  ") + loot["name"] + ("  (vazio)" if empty else "")}
+	return {"action": "abrir", "container": loot, "text": ("E   Abrir %s (vazio)" if empty else "E   Vasculhar %s") % str(loot["name"]).to_lower()}
 
 ## A mimic within reach that still passes for a chest.
 func near_mimic() -> DungeonEnemy:
@@ -938,7 +930,7 @@ func interact() -> void:
 		"descansar":
 			player.stamina = player.max_stamina
 			save_game(false)
-			message("Expedição salva. Coma e cuide dos ferimentos antes de sair.")
+			message("Jogo salvo.")
 		"loja":
 			if ui:
 				ui.open_shop()
@@ -947,7 +939,7 @@ func interact() -> void:
 		"descer":
 			change_floor(current_floor + 1, true)
 		"descida_trancada":
-			message("A descida está trancada. Derrote o guarda deste andar.", 3)
+			message("Trancada. O guarda do andar está com a chave.", 3)
 		"usar":
 			Features.use(self, what["feature"])
 		"final":
@@ -1002,11 +994,11 @@ func enemy_defeated(enemy: DungeonEnemy) -> void:
 		if is_instance_valid(stairs_sign):
 			stairs_sign.modulate = Color("9fdc8f")
 		camera_impact(0.2)
-		message("%s caiu. O relicário sobe do chão." % enemy.display_name(), 6)
+		message("%s morreu. Pegue sua relíquia." % enemy.display_name(), 6)
 		if generated:
 			Features.raise_reliquary(self)
 	elif not items.is_empty():
-		message("E para recolher o que ficou.", 2)
+		message("E para pegar o que ele deixou.", 2)
 
 func flash_damage() -> void:
 	ui.damage_flash()
@@ -1031,7 +1023,7 @@ func end_run(success: bool) -> void:
 
 func save_game(notify_user: bool = true) -> bool:
 	if notify_user and generated and in_combat():
-		message("Não dá para salvar com um monstro atrás de você.", 2.5)
+		message("Não dá para salvar com monstro por perto.", 2.5)
 		return false
 	var ok: bool = SaveSystem.write(self, notify_user)
 	if ok:
