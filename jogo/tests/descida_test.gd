@@ -63,6 +63,8 @@ func run() -> void:
 	await go(2)  # no shelter: monsters do not fight in a safe room
 	calm()
 	await monsters()
+	await newcomers()
+	uniques()
 	await pools_and_traps()
 	await breakables()
 	relics()
@@ -169,6 +171,127 @@ func monsters() -> void:
 	strike(e, 9999)
 	heal()
 	await frames(5)
+
+## Runs until `done` is true or `seconds` pass.
+func until(done: Callable, seconds: float) -> bool:
+	for i in int(seconds * 60):
+		if done.call():
+			return true
+		await physics_frame
+	return done.call()
+
+## The mimic, the crab, the weaver and the Artilheiro.
+func newcomers() -> void:
+	var m := summon("mimico", 2.2)
+	m.aggro = false
+	await frames(20)
+	check(m.disguised and not m.aggro and not m.health_label.visible, "O baú faminto finge: parado, sem nome")
+	check(str(game.interaction().get("action", "")) == "mimico" and game.interaction_text() == "E   VASCULHAR  ·  " + str(game.tr("RECIPIENTE_BAU")), "Ele oferece o mesmo convite de um baú")
+	game.interact()
+	check(not m.disguised and m.aggro, "Mexer nele o acorda")
+	p.position = m.position + Vector3(-3.6, 0, 0)
+	heal()
+	var start: float = m.position.distance_to(p.position)
+	var pulled: bool = await until(func(): return p.impulse.length() > 3.0, 6.0)
+	await frames(20)
+	check(pulled and m.position.distance_to(p.position) < start - 0.8, "A língua puxa quem está longe")
+	m._die()
+	await frames(5)
+	m = summon("mimico", 1.6)
+	m.aggro = false
+	await frames(3)
+	strike(m, 20.0)
+	check(not m.disguised and m.health < m.maximum_health - 30.0 and m.stagger > 1.0, "Desconfiar do baú e bater primeiro rende um golpe maior")
+	m._die()
+	var c := summon("caranguejo", 2.6)
+	await frames(30)
+	c.visual.rotation.y = atan2(p.position.x - c.position.x, p.position.z - c.position.z)
+	c.windup = 0; c.attack_recovery = 0; c.stagger = 0; c.firm = 0; c.aggro = true
+	var full: float = c.health
+	c.receive_damage(20.0, c.position - p.position)
+	var front: float = full - c.health
+	c.stagger = 0; c.windup = 0; c.attack_recovery = 0
+	full = c.health
+	c.receive_damage(20.0, p.position - c.position)
+	check(front < 6.0 and full - c.health > 15.0, "A casca segura de frente e não atrás")
+	c.stagger = 0
+	c.receive_damage(5.0, c.position - p.position, {"crush": true})
+	check(c.guard_open > 0.0, "Arma de esmagar racha a casca")
+	heal()
+	c.guard_open = 0; c.stagger = 0; c.cooldown = 0
+	check(await until(func(): return p.held_time > 0.0, 8.0), "A garra prende o aventureiro")
+	p.hurt_timer = 0; p.stamina = p.max_stamina; p.cooldown = 0; p.dodge_lock = 0
+	p.dodge()
+	check(p.held_time <= 0.0, "Rolar solta da garra")
+	c._die()
+	var t := summon("tecela", 5.5)
+	heal()
+	check(await until(func(): return p.held_time > 0.0, 8.0), "A teia da tecelã prende de longe")
+	var gap: float = t.position.distance_to(p.position)
+	check(await until(func(): return t.leaping, 6.0), "Com você preso, ela salta")
+	check(gap > 1.5, "Ela não precisou encostar para jogar a teia")
+	t._die()
+	var a := summon("artilheiro", 6.0)
+	heal()
+	p.invulnerable = 60
+	check(await until(func(): return get_nodes_in_group("perigos").any(func(x): return x is Danger), 6.0), "O artilheiro marca o chão antes da bomba cair")
+	a._die()
+	p.invulnerable = 0
+	for x in get_nodes_in_group("perigos"):
+		x.queue_free()
+	await frames(3)
+
+## The weapons the guards leave.
+func uniques() -> void:
+	var kinds: Array = EnemyTypes.DATA.keys().filter(func(k): return EnemyTypes.info(k).has("unico"))
+	check(kinds.size() == 5 and kinds.all(func(k): return not Uniques.of(str(EnemyTypes.info(k)["unico"])).is_empty()), "Cinco guardas deixam uma arma com efeito próprio")
+	for k in kinds:
+		game.marks.erase("unico_" + str(EnemyTypes.info(k)["unico"]))
+	var first: DungeonEnemy = game.spawn_enemy("chefe", stage() + Vector3(2, 0, 0), 1, true)
+	first._die()
+	var found: Array = game.containers.filter(func(x): return x["items"].has("malho_capataz"))
+	var second: DungeonEnemy = game.spawn_enemy("chefe", stage() + Vector3(2, 0, 0), 1, true)
+	second._die()
+	var total: int = 0
+	for x in game.containers:
+		total += int(x["items"].get("malho_capataz", 0))
+	check(found.size() == 1 and total == 1, "A arma do guarda cai uma vez só")
+	calm()
+	var weapon: Dictionary = CharacterSheet.base_stats("malho_capataz")
+	var a := summon("guardiao", 1.5)
+	var b: DungeonEnemy = game.spawn_enemy("guardiao", a.position + Vector3(0, 0, 1.6), 1)
+	a.set_physics_process(false); b.set_physics_process(false)
+	Uniques._blows = 0
+	for i in 3:
+		a.health = a.maximum_health
+		Combat.apply_hit(game, a, weapon, Vector3.RIGHT, 20.0)
+	check(b.health < b.maximum_health, "Malho do Capataz: a terceira pancada treme o chão")
+	b.health = b.maximum_health
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("foice_prioresa"), Vector3.RIGHT, 20.0)
+	check(b.health < b.maximum_health, "Foice da Prioresa: o corte salta")
+	a.health = a.maximum_health
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("martelo_fornalha"), Vector3.RIGHT, 5.0)
+	check(a.burn_time > 0.0, "Martelo da fornalha põe fogo")
+	b.health = b.maximum_health
+	game.inventory.capacity = 90
+	game.inventory.add("martelo_fornalha")
+	game.inventory.equip("martelo_fornalha")
+	a.armored = false
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("martelo_fornalha"), Vector3.RIGHT, 9999.0)
+	check(not a.alive and b.health < b.maximum_health, "Quem morre queimando estoura")
+	b._die()
+	var bones := summon("ossada", 1.5)
+	bones.set_physics_process(false)
+	Combat.apply_hit(game, bones, CharacterSheet.base_stats("montante_abade"), Vector3.RIGHT, 9999.0)
+	check(not bones.alive and not bones.down, "Montante do Abade: a ossada não levanta")
+	var hurt := summon("corrompido", 1.5)
+	hurt.set_physics_process(false)
+	Combat.apply_hit(game, hurt, CharacterSheet.base_stats("maca_carcereiro"), Vector3.RIGHT, 10.0)
+	var before: float = hurt.health
+	Combat.apply_hit(game, hurt, CharacterSheet.base_stats("maca_carcereiro"), Vector3.RIGHT, 10.0)
+	check(before - hurt.health > 14.0, "Maça do Carcereiro-mor: mais dano em quem sangra")
+	hurt._die()
+	game.inventory.equip("sword")
 
 func pools_and_traps() -> void:
 	var cell: Vector2i = game.layout.spawn + Vector2i(1, 1)
