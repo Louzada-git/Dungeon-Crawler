@@ -60,7 +60,7 @@ func jump(n: int) -> void:
 
 func run() -> void:
 	await frames(20)
-	game.ui.close_title()
+	if game.ui.title_screen: game.ui.title_screen.hide()
 	game.player.invulnerable = 9999
 	for n in [1, 2, 4, 5, 7, 8]:
 		if not wanted(str(n)):
