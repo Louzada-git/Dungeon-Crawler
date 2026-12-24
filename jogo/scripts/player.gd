@@ -52,7 +52,7 @@ const MODEL := "aventureiro_psx"
 const MOUNTS := {
 	"hand-right": ["mixamorig_RightHand", Quaternion(0.63048505783081, 0.77200245857239, -0.05100067332387, 0.06244818121195), Vector3(-0.03210743889213, 0.06280439347029, 0.02609892003238)],
 	"hand-left": ["mixamorig_LeftHand", Quaternion(0.67360925674438, 0.73670476675034, -0.0400165617466, 0.04376482963562), Vector3(-0.03327637538314, 0.06309830397367, -0.02205528132617)],
-	"spine": ["mixamorig_Spine", Quaternion(0.039866824, 0.705982, -0.03986682, 0.705982), Vector3(0.0030038357, -0.06060183, -0.025849571)],
+	"spine": ["mixamorig_Spine1", Quaternion(0.039866824, 0.705982, -0.03986682, 0.705982), Vector3(0.0030038357, -0.16223324, -0.025849571)],
 }
 var weapon_mount: Node3D
 var left_mount: Node3D
