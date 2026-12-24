@@ -2,19 +2,19 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c6h52l6pb56vq"
-path="res://.godot/imported/aventureiro_psx_aventureiro_psx_albedo.png-26c02d625f31811199bdb594ff7618bd.ctex"
+uid="uid://dn0bs7xs1yug5"
+path="res://.godot/imported/aventureiro_psx_corpo.png-8020be3043ca2fd5981cc0ff1e97f51f.ctex"
 metadata={
 "vram_texture": false
 }
 generator_parameters={
-"md5": "b12decb113a3de60b5d6417ea11e5827"
+"md5": "72acf14b46e7079d3e03f9059a3ee1b5"
 }
 
 [deps]
 
-source_file="res://assets/originais/aventureiro_psx_aventureiro_psx_albedo.png"
-dest_files=["res://.godot/imported/aventureiro_psx_aventureiro_psx_albedo.png-26c02d625f31811199bdb594ff7618bd.ctex"]
+source_file="res://assets/originais/aventureiro_psx_corpo.png"
+dest_files=["res://.godot/imported/aventureiro_psx_corpo.png-8020be3043ca2fd5981cc0ff1e97f51f.ctex"]
 
 [params]
 
