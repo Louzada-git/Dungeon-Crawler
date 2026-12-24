@@ -17,6 +17,8 @@ var slot_box: HBoxContainer
 var object_box: GridContainer
 var object_scroll: ScrollContainer
 var preview: GridContainer
+## The movements of the habilidade, one line per blow.
+var steps_box: VBoxContainer
 var problem_label: Label
 var combat_label: Label
 var assign_box: HBoxContainer
@@ -92,6 +94,9 @@ func _init(game_ref, ui_ref) -> void:
 	preview.add_theme_constant_override("h_separation", 14)
 	preview.add_theme_constant_override("v_separation", 1)
 	right.add_child(preview)
+	steps_box = VBoxContainer.new()
+	steps_box.add_theme_constant_override("separation", 0)
+	right.add_child(steps_box)
 	problem_label = UiStyle.label("", 13, UiStyle.BAD, "medium")
 	problem_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	problem_label.custom_minimum_size.x = 540
@@ -278,7 +283,7 @@ func refresh(force: bool = false) -> void:
 	hab_title.text = Techniques.form_name(selected)
 	traits_label.text = str(form.get("texto", ""))
 	if Techniques.basic(selected):
-		unlock_label.text = "Básica: o golpe da arma em mãos. Slots crescem com o domínio da arma."
+		unlock_label.text = "Básica: a sequência da arma em mãos. Slots crescem com o domínio da arma."
 	elif unlocked:
 		unlock_label.text = "Destravada com %s. Slots crescem com %s." % [Techniques.requirement_text(form["requer"]), _slot_measure()]
 	else:
@@ -349,13 +354,28 @@ func refresh(force: bool = false) -> void:
 	_clear(preview)
 	var problem: String = Techniques.problem(game.sheet, book, selected, weapon)
 	var base: Dictionary = game.sheet.weapon_stats(weapon)
+	_clear(steps_box)
 	if Techniques.form_fits(selected, weapon):
-		for row in Techniques.summary(Techniques.stats(game.sheet, selected, objs, weapon), game.sheet.weapon_stats(weapon)):
+		var result: Dictionary = Techniques.stats(game.sheet, selected, objs, weapon)
+		for row in Techniques.summary(result):
 			preview.add_child(UiStyle.label(row[0], 13, UiStyle.MUTED))
-			preview.add_child(UiStyle.label(row[1], 13, UiStyle.TEXT, "medium"))
+			var value := UiStyle.label(row[1], 13, UiStyle.TEXT, "medium")
+			value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			value.custom_minimum_size.x = 450
+			preview.add_child(value)
 		if base.has("damage"):
 			preview.add_child(UiStyle.label("Golpe normal", 12, UiStyle.DIM))
 			preview.add_child(UiStyle.label("dano %s, fôlego %s, preparo %s s" % [UiStyle.fmt(base["damage"]), UiStyle.num(float(base.get("cost", 10.0))), UiStyle.fmt(base.get("windup", 0.22), 2)], 12, UiStyle.DIM))
+		steps_box.add_child(UiStyle.caps("Movimentos", 10, UiStyle.DIM))
+		for line in Techniques.step_lines(result):
+			steps_box.add_child(UiStyle.label(line, 13, UiStyle.TEXT))
+	elif Techniques.FORMS.get(selected, {}).has("golpes"):
+		# Another weapon's: the movements without numbers.
+		var moves: Dictionary = {"damage": 1.0, "golpes": Techniques.FORMS[selected]["golpes"]}
+		steps_box.add_child(UiStyle.caps("Movimentos", 10, UiStyle.DIM))
+		for i in Techniques.steps(moves).size():
+			var what: String = Techniques.step_text(moves, i)
+			steps_box.add_child(UiStyle.label("%dº  %s" % [i + 1, what if what != "" else "golpe"], 13, UiStyle.MUTED))
 	problem_label.text = problem if problem != "" else "Pronta para usar com a arma em mãos."
 	problem_label.add_theme_color_override("font_color", UiStyle.BAD if problem != "" else UiStyle.GOOD)
 	for b in assign_box.get_children():
