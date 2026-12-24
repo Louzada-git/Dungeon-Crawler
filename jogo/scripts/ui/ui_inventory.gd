@@ -4,8 +4,8 @@ class_name UiInventory
 ## Collapsed they are compact title bars at the top of the screen; opened they
 ## show sortable tables, container tabs, actions, a context menu and drag & drop.
 
-const BAG_POS := Vector2(60, 8)
-const LOOT_POS := Vector2(570, 8)
+const BAG_POS := Vector2(16, 60)
+const LOOT_POS := Vector2(526, 60)
 const WIDTH := 500.0
 const HEIGHT := 396.0
 
@@ -55,7 +55,7 @@ func _ready() -> void:
 # --- construction ------------------------------------------------------------
 
 func _build_bag() -> void:
-	bag_window = UiWindow.new("Mochila", UiIcon.new("bag", UiStyle.TEXT), WIDTH, HEIGHT)
+	bag_window = UiWindow.new("Mochila", WIDTH, HEIGHT)
 	bag_window.position = BAG_POS
 	bag_window.close_requested.connect(func(): ui.close_all())
 	bag_window.title_clicked.connect(_on_title_clicked)
@@ -84,7 +84,7 @@ func _build_bag() -> void:
 	var strip := VBoxContainer.new()
 	strip.add_theme_constant_override("separation", 4)
 	body.add_child(strip)
-	var tab := _tab_button(null, "bag", "Mochila · o que você carrega", Callable())
+	var tab := _tab_button(null, "bag", "Mochila", Callable())
 	_style_tab(tab, true)
 	strip.add_child(tab)
 	bag_detail = UiStyle.label("", 12, UiStyle.MUTED)
@@ -97,15 +97,15 @@ func _build_bag() -> void:
 	bag_window.body.add_child(actions)
 	use_button = UiStyle.button("Usar", use_selected)
 	drop_button = UiStyle.button("Deixar no chão", drop_selected)
-	store_button = UiStyle.button("Guardar  →", store_selected)
+	store_button = UiStyle.button("Guardar", store_selected)
 	for b in [use_button, drop_button, store_button]:
 		actions.add_child(b)
-	var hint := UiStyle.label("Clique duplo usa  ·  botão direito: ações  ·  arraste para guardar", 11, UiStyle.DIM)
+	var hint := UiStyle.label("Duplo clique usa. Botão direito mostra as opções.", 11, UiStyle.DIM)
 	bag_window.body.add_child(hint)
 	bag_window.set_drag_forwarding(Callable(), bag_list._can_drop_data, bag_list._drop_data)
 
 func _build_loot() -> void:
-	loot_window = UiWindow.new("Arredores", UiIcon.new("chest", UiStyle.TEXT), WIDTH, HEIGHT)
+	loot_window = UiWindow.new("Em volta", WIDTH, HEIGHT)
 	loot_window.position = LOOT_POS
 	loot_window.close_requested.connect(func(): ui.close_all())
 	loot_window.title_clicked.connect(_on_title_clicked)
@@ -115,7 +115,7 @@ func _build_loot() -> void:
 	loot_window.extras.add_child(loot_info)
 	title_take_all = UiStyle.flat_button("Pegar tudo", func(): take_all(), 12)
 	title_take_all.add_theme_color_override("font_color", UiStyle.ACCENT)
-	title_take_all.tooltip_text = "Pegar tudo o que couber na mochila"
+	title_take_all.tooltip_text = "Pegar tudo que couber"
 	loot_window.extras.add_child(title_take_all)
 	var body := HBoxContainer.new()
 	body.add_theme_constant_override("separation", 6)
@@ -148,13 +148,13 @@ func _build_loot() -> void:
 	lock_button.visible = false
 	for b in [take_button, take_stack_button, take_all_button, lock_button]:
 		actions.add_child(b)
-	var hint := UiStyle.label("Clique duplo pega a pilha  ·  arraste para a mochila", 11, UiStyle.DIM)
+	var hint := UiStyle.label("Duplo clique pega.", 11, UiStyle.DIM)
 	loot_window.body.add_child(hint)
 	loot_window.set_drag_forwarding(Callable(), loot_list._can_drop_data, loot_list._drop_data)
 
 func _tab_button(texture: Texture2D, icon_kind: String, hint: String, callback: Callable) -> Button:
 	var b := Button.new()
-	b.custom_minimum_size = Vector2(36, 36)
+	b.custom_minimum_size = Vector2(44, 44)
 	b.focus_mode = Control.FOCUS_NONE
 	b.tooltip_text = hint
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -179,19 +179,17 @@ func _tab_button(texture: Texture2D, icon_kind: String, hint: String, callback: 
 	return b
 
 func _style_tab(b: Button, active: bool) -> void:
-	var normal := UiStyle.box(Color(0.86, 0.72, 0.40, 0.16) if active else Color(0.10, 0.10, 0.09, 0.9), UiStyle.ACCENT if active else UiStyle.BORDER_SOFT, 1, Vector4(0, 0, 0, 0))
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("hover", UiStyle.box(Color(1, 1, 1, 0.08), UiStyle.ACCENT_DARK if not active else UiStyle.ACCENT, 1, Vector4(0, 0, 0, 0)))
-	b.add_theme_stylebox_override("pressed", normal)
+	var zero := Vector4.ZERO
+	b.add_theme_stylebox_override("normal", UiStyle.recess("vao_uso" if active else "vao", zero))
+	b.add_theme_stylebox_override("hover", UiStyle.recess("vao_uso" if active else "vao_claro", zero))
+	b.add_theme_stylebox_override("pressed", UiStyle.recess("vao_uso", zero))
 
 # --- state -------------------------------------------------------------------
 
 func set_open(value: bool) -> void:
 	is_open = value
 	for w in [bag_window, loot_window]:
-		w.set_collapsed(not value)
-		w.close_button.visible = value
-		w.title_bar.tooltip_text = "" if value else "Abrir mochila  [I]"
+		w.visible = value
 	if value:
 		refresh()
 	else:
@@ -224,9 +222,9 @@ func refresh() -> void:
 			current.insert(0, entry)
 	nearby = current
 	bag_list.set_items(game.inventory.stacks, game.inventory.equipped, game.inventory.armor)
-	loot_list.empty_text = "Nada por perto.\nAproxime-se de um baú ou de itens no chão e pressione E." if loot.is_empty() else "Vazio. Arraste itens da mochila para guardar aqui."
+	loot_list.empty_text = "Nada por perto." if loot.is_empty() else "Vazio."
 	if locked():
-		loot_list.empty_text = "Trancado: fechadura %s.\nUse uma gazua para arrombar." % game.LOCK_NAMES[int(loot["lock"])]
+		loot_list.empty_text = "Trancado (fechadura %s)." % game.LOCK_NAMES[int(loot["lock"])]
 	loot_list.set_items(loot.get("items", {}) if not loot.is_empty() and not locked() else {})
 	_rebuild_tabs()
 	_refresh_buttons()
@@ -264,18 +262,18 @@ func update_bars() -> void:
 	weight_meter.queue_redraw()
 	var target: Dictionary = loot if is_open else game.nearest_container()
 	if target.is_empty():
-		loot_window.set_title("Arredores")
+		loot_window.set_title("Em volta")
 		loot_info.text = "nada por perto" if not is_open else ""
 		UiStyle.set_color(loot_info, UiStyle.DIM)
 	else:
-		loot_window.set_title("Arredores  ·  " + str(target["name"]))
+		loot_window.set_title(str(target["name"]))
 		var count: int = 0
 		var w: float = 0.0
 		for id in target["items"]:
 			count += int(target["items"][id])
 			w += float(Items.info(id).get("weight", 0.0)) * int(target["items"][id])
 		# Open, the totals move to the footer to leave room for the title.
-		loot_info.text = "" if is_open else (("%d %s  ·  %s kg" % [count, "item" if count == 1 else "itens", UiStyle.fmt(w)]) if count > 0 else "vazio")
+		loot_info.text = "" if is_open else (("%d %s, %s kg" % [count, "item" if count == 1 else "itens", UiStyle.fmt(w)]) if count > 0 else "vazio")
 		if int(target.get("lock", 0)) > 0 and not is_open:
 			loot_info.text = "trancado"
 		UiStyle.set_color(loot_info, UiStyle.ACCENT)
@@ -297,14 +295,14 @@ func _refresh_buttons() -> void:
 	var data: Dictionary = Items.info(id)
 	var has_target: bool = not loot.is_empty()
 	if id == "":
-		bag_detail.text = "Selecione um item. Passe o mouse para ver detalhes."
+		bag_detail.text = ""
 		use_button.text = "Usar"
 		use_button.disabled = true
 		drop_button.disabled = true
 		store_button.disabled = true
 	else:
 		var cat: Array = UiStyle.category(str(data.get("tag", "")))
-		bag_detail.text = "%s  ·  %s kg/un.  ·  %s" % [cat[0], UiStyle.fmt(float(data.get("weight", 0.0)), 2), data.get("description", "")]
+		bag_detail.text = "%s (%s kg)" % [data.get("description", ""), UiStyle.fmt(float(data.get("weight", 0.0)), 2)]
 		use_button.text = _use_label(id)
 		use_button.disabled = not _usable(id)
 		drop_button.disabled = false
@@ -316,28 +314,28 @@ func _refresh_buttons() -> void:
 	if locked():
 		var d: int = int(loot["lock"])
 		var tool: String = game.lockpick_tool()
-		lock_button.text = "Arrombar  ·  %d%%" % roundi(game.pick_chance_with(tool, d) * 100)
+		lock_button.text = "Arrombar (%d%%)" % roundi(game.pick_chance_with(tool, d) * 100)
 		lock_button.disabled = tool == ""
-		lock_button.tooltip_text = ("Usa: %s (%d na mochila). Uma tentativa que falha pode quebrar a ferramenta." % [str(Items.info(tool).get("name", tool)).to_lower(), game.inventory.count(tool)]) if tool != "" else "Sem gazua na mochila."
+		lock_button.tooltip_text = ("Usa %s (você tem %d). Pode quebrar." % [str(Items.info(tool).get("name", tool)).to_lower(), game.inventory.count(tool)]) if tool != "" else "Sem gazua na mochila."
 	take_button.disabled = lid == "" or not items.has(lid)
 	take_stack_button.disabled = take_button.disabled
 	take_all_button.disabled = items.is_empty()
 	title_take_all.visible = is_open and not items.is_empty()
 	if not has_target:
-		loot_detail.text = "Recipientes a até 2,4 m aparecem nas abas à direita."
+		loot_detail.text = ""
 	elif locked():
 		var pick: String = game.lockpick_tool()
-		loot_detail.text = "Fechadura %s  ·  chance de abrir: %d%%  ·  %s: %d" % [game.LOCK_NAMES[int(loot["lock"])], roundi(game.pick_chance_with(pick, int(loot["lock"])) * 100), str(Items.info(pick).get("name", "gazua")).to_lower() if pick != "" else "gazuas", game.inventory.count(pick) if pick != "" else 0]
+		loot_detail.text = "Fechadura %s, %d%% de chance. %s: %d" % [game.LOCK_NAMES[int(loot["lock"])], roundi(game.pick_chance_with(pick, int(loot["lock"])) * 100), str(Items.info(pick).get("name", "gazua")).to_lower() if pick != "" else "gazuas", game.inventory.count(pick) if pick != "" else 0]
 	elif lid != "" and items.has(lid):
 		var ld: Dictionary = Items.info(lid)
-		loot_detail.text = "%s  ·  %d × %s kg  ·  %s" % [UiStyle.category(str(ld.get("tag", "")))[0], int(items[lid]), UiStyle.fmt(float(ld.get("weight", 0.0)), 2), ld.get("description", "")]
+		loot_detail.text = "%s (%s kg)" % [ld.get("description", ""), UiStyle.fmt(float(ld.get("weight", 0.0)), 2)]
 	else:
 		var count: int = 0
 		var w: float = 0.0
 		for key in items:
 			count += int(items[key])
 			w += float(Items.info(key).get("weight", 0.0)) * int(items[key])
-		loot_detail.text = "Aqui: %d %s, %s kg  ·  livre na mochila: %s kg" % [count, "item" if count == 1 else "itens", UiStyle.fmt(w), UiStyle.fmt(game.inventory.capacity - game.inventory.weight())]
+		loot_detail.text = "%d %s, %s kg. Cabem mais %s kg na mochila." % [count, "item" if count == 1 else "itens", UiStyle.fmt(w), UiStyle.fmt(game.inventory.capacity - game.inventory.weight())]
 
 func _use_label(id: String) -> String:
 	if Items.info(id).has("damage"):
@@ -373,7 +371,7 @@ func _primary_bag(id: String) -> void:
 		return
 	if Items.info(id).has("damage") and game.inventory.equipped == id:
 		game.inventory.unequip()
-		game.message("Arma guardada na mochila.")
+		game.message("Arma guardada.")
 	else:
 		game.use_item(id)
 	_after_change()
@@ -389,7 +387,7 @@ func store_selected() -> void:
 
 func store(id: String, amount: int) -> void:
 	if locked():
-		game.message("Trancado. Arrombe antes de guardar algo aqui.", 2)
+		game.message("Está trancado.", 2)
 		return
 	if loot.is_empty():
 		game.drop_item(id, amount)
@@ -404,7 +402,7 @@ func take(id: String, amount: int) -> void:
 	if loot.is_empty() or locked() or id == "" or amount <= 0:
 		return
 	if game.inventory.transfer_from(loot["items"], id, amount) == 0:
-		game.message("A mochila está cheia. Deixe algo para trás.")
+		game.message("A mochila está cheia.")
 	else:
 		game.sound.play_at("loot", game.player.global_position, 0.35)
 	_after_change()
@@ -414,7 +412,7 @@ func take_all() -> void:
 		return
 	for id in loot["items"].keys():
 		game.inventory.transfer_from(loot["items"], id, int(loot["items"][id]))
-	game.message("Itens recolhidos." if loot["items"].is_empty() else "A mochila atingiu o limite. Parte dos itens ficou no recipiente.")
+	game.message("Pegou tudo." if loot["items"].is_empty() else "A mochila atingiu o limite. Parte dos itens ficou no recipiente.")
 	game.sound.play_at("loot", game.player.global_position, 0.45)
 	_after_change()
 
@@ -513,17 +511,17 @@ func _on_menu(action: int) -> void:
 func quick_add(id: String) -> void:
 	var slot: int = game.quick_bar.first_free()
 	if slot < 0:
-		game.message("Barra rápida cheia. Arraste o item para cima de um espaço para trocar.", 3)
+		game.message("A barra está cheia. Arraste para cima de um item para trocar.", 3)
 		return
 	game.quick_bar.assign(slot, id)
-	game.message("%s no espaço %d da barra rápida." % [Items.info(id).get("name", id), slot + 1], 2)
+	game.message("%s na tecla %d." % [Items.info(id).get("name", id), slot + 1], 2)
 
 func take_one_and_use(id: String) -> bool:
 	## Takes one unit and uses it at once; if it is not needed now it stays in the backpack.
 	if loot.is_empty() or int(loot["items"].get(id, 0)) <= 0:
 		return false
 	if game.inventory.transfer_from(loot["items"], id, 1) == 0:
-		game.message("A mochila está cheia. Deixe algo para trás.")
+		game.message("A mochila está cheia.")
 		return false
 	game.use_item(id)
 	return true
