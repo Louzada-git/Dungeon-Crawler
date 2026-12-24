@@ -118,7 +118,7 @@ func rebuild() -> void:
 		var row := UiItemRow.new(self, id, int(_items[id]), i)
 		row.selected = id == selected_id
 		row.equipped = id == equipped_id
-		row.tag_text = "EM MÃOS" if id == equipped_id else ("VESTIDA" if id == worn_id else "")
+		row.tag_text = "em mãos" if id == equipped_id else ("vestida" if id == worn_id else "")
 		rows.add_child(row)
 		i += 1
 	header.queue_redraw()
@@ -166,10 +166,10 @@ func _draw_header() -> void:
 	var spots := [[38.0, "Item", "name", HORIZONTAL_ALIGNMENT_LEFT, cols[0] - 38.0], [cols[0], "Categoria", "category", HORIZONTAL_ALIGNMENT_LEFT, cols[1] - cols[0]], [cols[1], "Qtd.", "count", HORIZONTAL_ALIGNMENT_RIGHT, cols[2] - cols[1] - 8], [cols[2], "Preço" if price_of.is_valid() else "Peso", "weight", HORIZONTAL_ALIGNMENT_RIGHT, w - cols[2] - 8]]
 	for spot in spots:
 		var active: bool = spot[2] == sort_key
-		var text: String = spot[1].to_upper()
+		var text: String = spot[1]
 		if active:
 			text = ("▴ " if sort_ascending else "▾ ") + text if spot[3] == HORIZONTAL_ALIGNMENT_RIGHT else text + (" ▴" if sort_ascending else " ▾")
-		header.draw_string(f, Vector2(spot[0], y), text, spot[3], spot[4], 11, UiStyle.ACCENT if active else UiStyle.DIM)
+		header.draw_string(f, Vector2(spot[0], y), text, spot[3], spot[4], UiStyle.fs(12), UiStyle.ACCENT if active else UiStyle.DIM)
 
 func _can_drop_data(_at: Vector2, data: Variant) -> bool:
 	return data is Dictionary and data.get("type", "") == "item" and data.get("source", "") != source_id
