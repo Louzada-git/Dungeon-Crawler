@@ -1,7 +1,7 @@
 """Fotos rápidas de um .glb sem abrir a Godot (nem importar): pele, animação,
 textura e a mesma luz de tests/perto_capture.gd, tudo na CPU.
 
-python3 olhar.py saida.png a.glb[@anim:t[@giro]] b.glb ... [--altura=2.1] [--olha=1.0] [--col=4] [--giro=25] [--celula=400x500] [--cima=0.12]
+python3 olhar.py saida.png a.glb[@anim:t[@giro]] b.glb ... [--altura=2.1] [--olha=1.0] [--col=4] [--giro=25] [--celula=400x500] [--cima=0.12] [--arma=x.glb]
 """
 import io
 import math
@@ -126,7 +126,16 @@ def cor(h):
     return np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]) ** 2.2
 
 
-def foto(arq, anim="idle", t=0.2, giro=25.0, altura=2.1, olha=1.0, tam=(400, 500), cima=0.12, rolo=0.0):
+def na_mao(g, anim, t):
+    """Onde fica a arma: o punho direito com a correção de DungeonPlayer.MOUNTS."""
+    M = quadro(g, anim, t)
+    i = [n.get("name", "") for n in g.g["nodes"]].index("mixamorig_RightHand")
+    L = np.eye(4); L[:3, :3] = quat(np.array([0.63048505783081, 0.77200245857239, -0.05100067332387, 0.06244818121195])); L[:3, 3] = [-0.03210743889213, 0.06280439347029, 0.02609892003238]
+    B = np.eye(4); B[1, 3] = 0.035
+    return M[i] @ L @ B
+
+
+def foto(arq, anim="idle", t=0.2, giro=25.0, altura=2.1, olha=1.0, tam=(400, 500), cima=0.12, rolo=0.0, arma=""):
     L, H = tam[0] * 2, tam[1] * 2
     tela = np.ones((H, L, 3)) * np.array([0x22, 0x26, 0x2b]) / 255
     zb = np.zeros((H, L))
@@ -141,7 +150,11 @@ def foto(arq, anim="idle", t=0.2, giro=25.0, altura=2.1, olha=1.0, tam=(400, 500
     a = math.radians(giro); R = np.array([[math.cos(a), 0, math.sin(a)], [0, 1, 0], [-math.sin(a), 0, math.cos(a)]])
     b = math.radians(rolo); R = R @ np.array([[math.cos(b), -math.sin(b), 0], [math.sin(b), math.cos(b), 0], [0, 0, 1]])
     foco = H / 2 / math.tan(math.radians(15))
-    for P, N, uv, F, img, luz in pecas(Glb(arq), anim, t):
+    todas = list(pecas(Glb(arq), anim, t))
+    if arma:
+        W = na_mao(Glb(arq), anim, t)
+        todas += [(P @ W[:3, :3].T + W[:3, 3], N @ W[:3, :3].T, *resto) for P, N, *resto in pecas(Glb(arma), "", 0.0)]
+    for P, N, uv, F, img, luz in todas:
         P, N = P @ R.T, N @ R.T
         q = P - olho; z = q @ f
         S = np.stack([L / 2 + q @ r / z * foco, H / 2 - q @ up / z * foco], 1)
@@ -150,7 +163,7 @@ def foto(arq, anim="idle", t=0.2, giro=25.0, altura=2.1, olha=1.0, tam=(400, 500
 
 
 if __name__ == "__main__":
-    op = {"altura": "2.1", "olha": "1.0", "col": "4", "giro": "25", "celula": "400x500", "cima": "0.12", "rolo": "0"}
+    op = {"altura": "2.1", "olha": "1.0", "col": "4", "giro": "25", "celula": "400x500", "cima": "0.12", "rolo": "0", "arma": ""}
     arqs = []
     for a in sys.argv[2:]:
         if a.startswith("--"):
@@ -163,7 +176,7 @@ if __name__ == "__main__":
     for i, a in enumerate(arqs):
         p = a.split("@")
         anim, t = (p[1].split(":") + ["0.2"])[:2] if len(p) > 1 else ("idle", "0.2")
-        f = foto(p[0], anim, float(t), float(p[2]) if len(p) > 2 else float(op["giro"]), float(op["altura"]), float(op["olha"]), tam, float(op["cima"]), float(op["rolo"]))
+        f = foto(p[0], anim, float(t), float(p[2]) if len(p) > 2 else float(op["giro"]), float(op["altura"]), float(op["olha"]), tam, float(op["cima"]), float(op["rolo"]), op["arma"])
         y, x = i // col * tam[1], i % col * tam[0]
         folha[y:y + tam[1], x:x + tam[0]] = f
     Image.fromarray(folha).save(sys.argv[1])
