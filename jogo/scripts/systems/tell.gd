@@ -43,6 +43,7 @@ func _build() -> void:
 	mat.billboard_keep_scale = true
 	mat.no_depth_test = true
 	mat.albedo_texture = _spark
+	mat.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR
 	_star.material_override = mat
 	_star.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_star.set_meta("efeito", true)
@@ -60,9 +61,17 @@ func show_blow(raise: float, now: bool, strong: bool, delta: float) -> void:
 	var tint: Color = STRONG if strong else COMMON
 	var glow: float = 0.18 + 0.30 * raise + 0.9 * _flash
 	(_star.material_override as StandardMaterial3D).albedo_color = Color(tint.r, tint.g, tint.b, clampf(glow, 0.0, 1.0))
-	_star.scale = Vector3.ONE * _size * (0.45 + 0.35 * raise + 1.1 * _flash)
+	_star.scale = Vector3.ONE * _size * _far() * (0.45 + 0.35 * raise + 1.1 * _flash)
 	_light.light_color = tint
 	_light.light_energy = 0.35 * raise + 2.0 * _flash
+
+## Bigger the farther the camera is, to read as well from above as from behind.
+func _far() -> float:
+	var camera: Camera3D = get_viewport().get_camera_3d()
+	if camera == null:
+		return 1.0
+	var room: float = camera.size if camera.projection == Camera3D.PROJECTION_ORTHOGONAL else camera.global_position.distance_to(global_position)
+	return clampf(room / 6.0, 1.0, 2.2)
 
 func off() -> void:
 	visible = false
