@@ -37,7 +37,7 @@ static func use(game: DungeonGame, id: String) -> bool:
 		player.health = minf(player.max_health, player.health + game.relics.sum("comida_cura"))
 	elif data.has("heal"):
 		if player.health >= player.max_health and not player.bleeding:
-			game.message("Você não precisa de tratamento agora.")
+			game.message("Você não está ferido.")
 			return false
 		var was_bleeding: bool = player.bleeding
 		if data.get("stops_bleeding", false):
@@ -48,9 +48,9 @@ static func use(game: DungeonGame, id: String) -> bool:
 		sheet.award("tratamento", (player.health - before) * 0.5 + (8.0 if was_bleeding and not player.bleeding else 0.0))
 	elif data.get("revela_mapa", false):
 		if game.reveal_floor() == 0:
-			game.message("Este andar já está todo no mapa.")
+			game.message("Você já conhece o andar inteiro.")
 			return false
-		game.message("O andar inteiro agora aparece no mapa  [M].", 3)
+		game.message("O andar inteiro apareceu no mapa (M).", 3)
 	else:
 		return false
 	inventory.remove(id)
