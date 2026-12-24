@@ -406,20 +406,10 @@ func moves() -> void:
 	check(TechniqueMoves.refusal(answer) == "", "Logo depois de aparar, a Resposta sai")
 	await frames(70)
 	check(TechniqueMoves.refusal(answer) != "", "Passou o tempo, a Resposta não sai mais")
-	var back: Vector2 = TechniqueMoves.travel(Techniques.step(Techniques.stats(sheet, "corte_recuo", [], "sword"), 0), 0.4)
-	check(is_equal_approx(back.x * back.y, -1.8), "Corte de recuo leva o corpo 1,8 m para trás")
-	var rush: Dictionary = Techniques.step(Techniques.stats(sheet, "investida", [], "spear"), 0)
-	var run_: Vector2 = TechniqueMoves.travel(rush, 0.9)
-	check(is_equal_approx(run_.x * run_.y, 3.2) and is_equal_approx(run_.y, 0.9), "Investida corre a animação toda")
-	# The live edge and the pommel.
-	game.inventory.restore({"stacks": {"spear": 1, "sword": 1}, "equipped": "spear"})
+	game.inventory.restore({"stacks": {"sword": 1}, "equipped": "sword"})
 	p.refresh_weapon()
-	var swing := Swing.of_player(game, rush, "spear", "estocada_lanca", 1.0)
-	TechniqueMoves.edge(swing)
-	check(swing.span.is_equal_approx(Vector2(0.15, 0.9)), "A ponta da Investida corta durante a corrida")
-	swing = Swing.of_player(game, Techniques.step(Techniques.stats(sheet, "golpe_pomo", [], "sword"), 0), "sword", "soco", 0.3)
-	TechniqueMoves.edge(swing)
-	check(swing.item == "", "Golpe de pomo bate com a mão, não com a lâmina")
+	var pommel: Dictionary = Techniques.stats(sheet, "golpe_pomo", [], "sword")
+	check(TechniqueMoves.striker(Techniques.step(pommel, 0), "sword") == "" and TechniqueMoves.striker(Techniques.step(pommel, 1), "sword") == "sword", "Golpe de pomo bate com a mão e depois com a lâmina")
 	# What happens to whoever is touched.
 	var e: DungeonEnemy = foe_at(2.4)
 	e.stagger = 0.3

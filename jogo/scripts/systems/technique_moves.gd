@@ -8,10 +8,10 @@ class_name TechniqueMoves
 ## Hooks, one line each:
 ##   refusal   DungeonPlayer.use_technique, before paying
 ##   parried   DungeonPlayer.receive_damage, when the guard holds a blow
-##   begin     DungeonPlayer.attack, once the blow has its duration
-##   travel    DungeonPlayer.attack, in place of the old "dash"
-##   edge      Combat.begin, on the new Swing
-##   on_land   end of Combat.apply_hit (blades and projectiles alike)
+##   begin     DungeonPlayer, once the blow has its duration
+##   striker   Combat.begin, the item Swing.of_player strikes with
+##   on_land   Combat.apply_hit, before its return (blades and projectiles alike)
+## The player reads passo, corre and giro; the Swing reads giro, janela and forma.
 
 ## Friction of a stunned monster's slide (DungeonEnemy._physics_process), m/s².
 const SLIDE := 16.0
@@ -37,18 +37,6 @@ static func refusal(stats: Dictionary) -> String:
 	if stats.has("contra") and since_parry() > float(stats["contra"]):
 		return "%s só sai logo depois de aparar um golpe." % str(stats.get("technique", "Esta habilidade"))
 	return ""
-
-## How the body travels in a step: x = speed (m/s, negative retreats) and
-## y = seconds. A plain step ends as the blow lands; a run lasts the whole
-## animation.
-static func travel(step: Dictionary, length: float) -> Vector2:
-	var metres: float = float(step.get("passo", 0.0))
-	if is_zero_approx(metres):
-		return Vector2.ZERO
-	var time: float = maxf(0.08, float(step.get("windup", 0.22)))
-	if step.get("corre", false):
-		time = maxf(time, length)
-	return Vector2(metres / time, time)
 
 ## The hop and the grown weapon of a step that lasts `length` seconds.
 static func begin(player, step: Dictionary, length: float) -> void:
@@ -80,15 +68,10 @@ static func _grow(player, step: Dictionary, length: float) -> void:
 		back.tween_interval(length)
 		back.tween_property(part, "transform", rest, 0.12)
 
-## Adjusts the hitbox of the blow: when the edge is live, and the hand instead
-## of the weapon.
-static func edge(swing: Swing) -> void:
-	var step: Dictionary = swing.weapon
-	if step.get("punho", false):
-		swing.item = ""
-	var live = step.get("janela")
-	if live is Array and live.size() == 2:
-		swing.span = Vector2(float(live[0]), float(live[1])) * swing.duration
+## What the blow strikes with: the hand that holds the weapon ("punho", the
+## pommel) or the weapon itself.
+static func striker(step: Dictionary, item: String) -> String:
+	return "" if step.get("punho", false) else item
 
 # --- whoever is touched ----------------------------------------------------------
 
