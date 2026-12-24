@@ -10,6 +10,7 @@ const DELAY_PER_KG: float = 0.1
 ## Health lost per second while bleeding and while starving.
 const BLEED_PER_SECOND: float = 0.5
 const STARVE_PER_SECOND: float = 0.2
+const BURN_PER_SECOND: float = 4.0
 ## At or below this much food the stamina recovers slowly.
 const HUNGRY: float = 10.0
 var game: DungeonGame
@@ -44,6 +45,9 @@ var max_health: float = 100.0
 var max_stamina: float = 100.0
 var food: float = 85.0
 var bleeding: bool = false
+## On fire: seconds left. Water puts it out.
+var burning: float = 0.0
+var _burn_fx: float = 0.0
 var attack_timer: float = 0.0
 var attack_wait: float = 0.0
 ## Technique dash: seconds left and speed.
@@ -134,7 +138,7 @@ func _locomotion(moving: float) -> Array:
 
 ## Attachment that follows a bone of the original rig, or the matching bone of
 ## another rig with the correction from MOUNTS.
-func mount(skel: Skeleton3D, bone: String) -> Node3D:
+static func mount(skel: Skeleton3D, bone: String) -> Node3D:
 	var attach := BoneAttachment3D.new()
 	skel.add_child(attach)
 	if skel.find_bone(bone) >= 0 or not MOUNTS.has(bone):
@@ -324,7 +328,10 @@ func _physics_process(delta: float) -> void:
 	speed *= 1.0 - game.sheet.armor_speed_penalty(armor)
 	if aiming:
 		speed *= 0.75 if direction.dot(facing) >= 0 else 0.55
-	speed *= game.sheet.speed_mult()
+	speed *= game.sheet.speed_mult()*(1.0+game.relics.sum("velocidade"))
+	var ground: String = game.layout.liquid_at(global_position)
+	if not game.relics.on("lodo"):
+		speed *= Liquids.slow(ground)
 	if game.inventory.weight() > game.inventory.comfort:
 		speed *= lerpf(1.0,0.72,(game.inventory.weight()-game.inventory.comfort)/(game.inventory.capacity-game.inventory.comfort))
 	if attack_timer > 0:
@@ -361,7 +368,20 @@ func _physics_process(delta: float) -> void:
 	if horizontal.length() > 0.5 and dodge_timer <= 0 and step_time <= 0:
 		game.sound.play_at("step",global_position,0.48 if sprinting else (0.1 if sneaking else 0.28))
 		step_time = 0.25 if sprinting else 0.42
-	food = maxf(0,food-delta*(0.07 if sprinting else 0.025)*game.sheet.hunger_mult())
+	food = maxf(0,food-delta*(0.07 if sprinting else 0.025)*game.sheet.hunger_mult()*(1.0-game.relics.sum("fome")))
+	if ground == "agua" and burning > 0:
+		burning = 0
+		game.message("A água apaga o fogo.",1.5)
+	if ground == "lava" and dodge_timer <= 0:
+		catch_fire(1.5)
+		health = maxf(0,health-delta*Liquids.LAVA_PER_SECOND)
+	if burning > 0:
+		burning = maxf(0,burning-delta)
+		health = maxf(0,health-delta*BURN_PER_SECOND)
+		_burn_fx -= delta
+		if _burn_fx <= 0:
+			_burn_fx = 0.2
+			Vfx.burst(game,"faisca",Vfx.body_point(self,0.9)+Vfx.jitter(0.25),0.8)
 	if bleeding:
 		health = maxf(0,health-delta*BLEED_PER_SECOND)
 	if food <= 0:
@@ -369,11 +389,19 @@ func _physics_process(delta: float) -> void:
 	if health <= 0:
 		die()
 
+## Sets the adventurer on fire for `seconds`.
+func catch_fire(seconds: float) -> void:
+	if health <= 0 or invulnerable > 0 and dodge_timer > 0:
+		return
+	if burning <= 0:
+		game.message("Você está em chamas!",1.5)
+	burning = maxf(burning,seconds)
+
 ## Stamina recovered per second while resting from blows, fed or hungry, with
 ## this adventurer's Destreza and the armor worn (the HUD texts show it too).
 func stamina_regen(hungry: bool) -> float:
 	var base: float = game.sheet.stamina_rule("recuperacao_com_fome",7.8) if hungry else game.sheet.stamina_rule("recuperacao",20.8)
-	return base*game.sheet.stamina_regen_mult()*(1.0-game.sheet.armor_regen_penalty(game.inventory.armor))
+	return base*(1.0+game.relics.sum("folego_rec"))*game.sheet.stamina_regen_mult()*(1.0-game.sheet.armor_regen_penalty(game.inventory.armor))
 
 ## Normal attack with the weapon in hand, or a technique when `stats` is given
 ## (Techniques.stats: same fields plus hits, dash and recarga).
@@ -463,7 +491,7 @@ static func attack_animation_for(weapon: Dictionary, anim_player: AnimationPlaye
 	return "attack"
 
 func dodge_cost() -> float:
-	return game.sheet.dodge_cost()
+	return game.sheet.dodge_cost()*(1.0-game.relics.sum("esquiva_custo"))
 
 func dodge() -> bool:
 	var cost: float = dodge_cost()
@@ -478,7 +506,7 @@ func dodge() -> bool:
 	dodge_direction = dir if input.length()>0 else facing
 	stamina -= cost
 	dodge_timer = 0.25
-	invulnerable = 0.20
+	invulnerable = 0.24+game.relics.sum("esquiva_tempo")
 	attack_buffer = 0
 	animate_action("dodge",dodge_timer)
 	game.sound.play_at("step",global_position,0.55)
@@ -503,7 +531,8 @@ func detection_mult(enemy = null) -> float:
 	if sprinting:
 		return 1.47*(1.0+noise)
 	if not sneaking:
-		return 1.0+noise*0.5
+		return 1.0+noise*0.5-game.relics.sum("sombra")*0.6
+	noise -= game.relics.sum("sombra")
 	var m: float = game.sheet.sneak_detection_mult()*(1.0+noise)
 	if enemy != null and enemy.visual != null:
 		var forward := Vector3(sin(enemy.visual.rotation.y),0,cos(enemy.visual.rotation.y))
@@ -538,7 +567,9 @@ func receive_damage(amount: float, from: Vector3 = Vector3.ZERO, blockable: bool
 				game.message("Guarda quebrada: sem fôlego para segurar o golpe.",2)
 	var rest: float = amount-blocked
 	var absorbed: float = rest*game.sheet.armor_protection(game.inventory.armor)
-	var taken: float = rest-absorbed
+	var taken: float = (rest-absorbed)*(1.0-game.relics.sum("defesa"))
+	if taken >= health and game.spare_life():
+		return
 	game.on_hit_taken(blocked,absorbed)
 	if blocked > 0:
 		# A parried blow: no wound, a short recoil.
