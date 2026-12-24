@@ -292,20 +292,27 @@
    "requer": {
     "espadas": 5
    },
-   "texto": "Corta e já sai: o corpo recua 1,8 m junto com a lâmina.",
+   "texto": "Corta e já sai: o segundo corte vem com o corpo recuando 1,8 m e pega quem tentar seguir.",
    "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 0.85,
+     "depois": 0.15,
+     "dano": 1.1,
+     "passo": 0.15
+    },
     {
      "animacao": "@2",
      "tempo": 0.8,
      "depois": 0.8,
-     "dano": 1.2,
+     "dano": 0.8,
      "passo": -1.8
     }
    ],
    "efeitos": [
     {
      "campo": "cost",
-     "multiplica": 1.3
+     "multiplica": 1.7
     }
    ],
    "slots": 2,
