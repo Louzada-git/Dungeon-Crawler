@@ -50,6 +50,8 @@ var burning: float = 0.0
 var _burn_fx: float = 0.0
 var attack_timer: float = 0.0
 var attack_wait: float = 0.0
+## The blow under way: its hitbox follows the blade (see Swing).
+var swing: Swing
 ## Technique dash: seconds left and speed.
 var dash_time: float = 0.0
 var dash_velocity: Vector3 = Vector3.ZERO
@@ -75,6 +77,9 @@ var aiming: bool = false
 var sneaking: bool = false
 var hurt_timer: float = 0.0
 var impulse: Vector3 = Vector3.ZERO
+## Caught by a web or a claw: seconds left and the share of the pace it takes.
+var held_time: float = 0.0
+var held_share: float = 0.0
 var motion_velocity: Vector3 = Vector3.ZERO
 var step_time: float = 0.0
 var test_direction: Vector2 = Vector2.ZERO
@@ -288,10 +293,15 @@ func _physics_process(delta: float) -> void:
 	dodge_lock = maxf(0,dodge_lock-delta)
 	attack_timer = maxf(0,attack_timer-delta)
 	hurt_timer = maxf(0,hurt_timer-delta)
+	held_time = maxf(0,held_time-delta)
 	if attack_wait > 0:
 		attack_wait -= delta
-		if attack_wait <= 0:
+		if attack_wait <= 0 and str(attack_weapon.get("style","slash")) == "shoot":
 			game.resolve_player_attack()
+	if swing:
+		swing.tick(delta)
+		if swing.over():
+			swing = null
 	if attack_buffer > 0:
 		if cooldown <= 0 and hurt_timer <= 0 and dodge_timer <= 0:
 			attack_buffer = 0
@@ -334,6 +344,8 @@ func _physics_process(delta: float) -> void:
 		speed *= Liquids.slow(ground)
 	if game.inventory.weight() > game.inventory.comfort:
 		speed *= lerpf(1.0,0.72,(game.inventory.weight()-game.inventory.comfort)/(game.inventory.capacity-game.inventory.comfort))
+	if held_time > 0:
+		speed *= 1.0-held_share
 	if attack_timer > 0:
 		speed *= 0.30
 	if hurt_timer > 0:
@@ -389,6 +401,15 @@ func _physics_process(delta: float) -> void:
 	if health <= 0:
 		die()
 
+## Holds the adventurer: the pace drops by `share` until it wears off or a roll.
+func hold(seconds: float, share: float, text: String) -> void:
+	if health <= 0 or dodge_timer > 0:
+		return
+	if held_time <= 0:
+		game.message(text+" Role para se soltar.",2)
+	held_time = maxf(held_time,seconds)
+	held_share = share
+
 ## Sets the adventurer on fire for `seconds`.
 func catch_fire(seconds: float) -> void:
 	if health <= 0 or invulnerable > 0 and dodge_timer > 0:
@@ -440,7 +461,9 @@ func attack(stats: Dictionary = {}) -> bool:
 	# The swing animation lands on the wind-up: it lasts windup / "impacto" (its share before the hit).
 	# The animation is timed so its blow lands when the preparation ends.
 	var anim: String = attack_animation(weapon)
-	animate_action(anim,windup/clampf(Animacoes.impact(MODEL,anim,float(weapon.get("impacto",0.39))),0.1,0.9))
+	var length: float = windup/clampf(Animacoes.impact(MODEL,anim,float(weapon.get("impacto",0.39))),0.1,0.9)
+	animate_action(anim,length)
+	swing = Combat.begin(game,anim,length) if str(weapon.get("style","slash")) != "shoot" else null
 	game.sound.play_at("swing",global_position,0.65)
 	return true
 
@@ -504,6 +527,7 @@ func dodge() -> bool:
 		input = test_direction
 	var dir: Vector3 = game.camera_rig.move_direction(input) if game.camera_rig else Vector3(input.x+input.y,0,input.y-input.x).normalized()
 	dodge_direction = dir if input.length()>0 else facing
+	held_time = 0  # the roll tears the web and slips the claw
 	stamina -= cost
 	dodge_timer = 0.25
 	invulnerable = 0.24+game.relics.sum("esquiva_tempo")
@@ -589,6 +613,7 @@ func receive_damage(amount: float, from: Vector3 = Vector3.ZERO, blockable: bool
 	hurt_timer = 0.23
 	attack_timer = 0
 	attack_wait = 0
+	swing = null
 	dodge_lock = 0
 	attack_buffer = 0
 	dash_time = 0
@@ -609,8 +634,10 @@ func reset_transients() -> void:
 	motion_velocity = Vector3.ZERO
 	velocity = Vector3.ZERO
 	impulse = Vector3.ZERO
+	held_time = 0
 	attack_timer = 0
 	attack_wait = 0
+	swing = null
 	attack_buffer = 0
 	cooldown = 0
 	dodge_timer = 0
@@ -623,6 +650,7 @@ func reset_transients() -> void:
 func die() -> void:
 	health = 0
 	attack_wait = 0
+	swing = null
 	attack_buffer = 0
 	Visuals.play(animator,"die")
 	game.end_run(false)
