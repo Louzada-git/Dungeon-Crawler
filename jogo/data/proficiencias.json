@@ -128,9 +128,9 @@
     {
      "nivel": 6,
      "name": "Fio confiável",
-     "text": "−1,5 de fôlego por golpe",
+     "text": "−0,8 de fôlego por golpe",
      "mods": {
-      "cost": -1.5
+      "cost": -0.8
      }
     }
    ]
@@ -173,10 +173,10 @@
     {
      "nivel": 6,
      "name": "Fintar",
-     "text": "preparação 0,03 s mais curta e −1 de fôlego por golpe",
+     "text": "preparação 0,03 s mais curta e −0,5 de fôlego por golpe",
      "mods": {
       "windup": -0.03,
-      "cost": -1.0
+      "cost": -0.5
      }
     }
    ]
