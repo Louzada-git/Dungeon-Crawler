@@ -172,17 +172,18 @@ func run(target, capture: bool) -> void:
 	p.cooldown = 0
 	var hp: float = enemy.health
 	check(p.attack(),"Ataque inicia com fôlego disponível")
+	var sword_hit: float = float(Items.info("sword")["damage"])
 	check(p.animator.current_animation == "golpe_espada","Corte de espada usa a animação da espada")
 	check(not p.attack(),"Recuperação bloqueia spam de ataque")
 	# Running player physics would update mouse aim; damage uses the committed direction below.
 	game.resolve_player_attack()
-	check(enemy.health == hp-24,"Golpe atinge um inimigo no alcance e direção corretos")
+	check(is_equal_approx(enemy.health,hp-sword_hit),"Golpe atinge um inimigo no alcance e direção corretos")
 	game.resolve_player_attack()
-	check(enemy.health == hp-24,"Um golpe não aplica dano duas vezes")
+	check(is_equal_approx(enemy.health,hp-sword_hit),"Um golpe não aplica dano duas vezes")
 	p.attack_serial += 1
 	p.attack_facing = Vector3.LEFT
 	game.resolve_player_attack()
-	check(enemy.health == hp-24,"Golpe não atinge inimigo atrás do personagem")
+	check(is_equal_approx(enemy.health,hp-sword_hit),"Golpe não atinge inimigo atrás do personagem")
 	var safe_pos: Vector3 = game.layout.to_world(Vector2i(5,19))
 	p.position = safe_pos
 	enemy.position = game.layout.to_world(Vector2i(5,17))
@@ -313,7 +314,7 @@ func run(target, capture: bool) -> void:
 	await wait_frames(5)
 	check(enemy.health==65,"Preparação do golpe não causa dano antecipado")
 	await wait_frames(12)
-	check(enemy.health==41,"Golpe mantém arma e direção comprometidas durante preparação")
+	check(is_equal_approx(enemy.health,65.0-float(Items.info("sword")["damage"])),"Golpe mantém arma e direção comprometidas durante preparação")
 	p.set_physics_process(false)
 	# A click during the final recovery window is retained and executes once.
 	p.attack_wait = 0
@@ -535,7 +536,7 @@ func test_hud() -> void:
 	inv.comfort = keep_limits.x
 	inv.capacity = keep_limits.y
 	check(game.ui.dodge_text().contains(UiStyle.num(p.dodge_cost())),"Lista de controles mostra o custo da esquiva deste aventureiro: " + game.ui.dodge_text())
-	p.stamina = 5
+	p.stamina = 1
 	check(game.ui.moodles.compute().filter(func(m): return m["id"] == "stamina")[0]["title"] == "Exausto","Fôlego abaixo do custo da arma mostra Exausto")
 	inv.add("ore",5)
 	check("load" in moodle_ids(),"Carga acima de 11 kg mostra indicador de peso")
@@ -940,7 +941,7 @@ func test_weapons() -> void:
 		texts.append(node.text)
 	var joined: String = " | ".join(texts)
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
-	check(joined.contains("Pesado") and joined.contains("Delay depois do golpe") and joined.contains("1,33 s") and joined.contains("esquiva em 0,34 s") and joined.contains("inclui 0,65 s do peso") and joined.contains("16"),"Dica do martelo mostra o peso, o delay (com 0,65 s do peso), quando a esquiva volta e o fôlego")
+	check(joined.contains("Pesado") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em %s s" % UiStyle.fmt(0.625*DungeonPlayer.DODGE_AFTER,2)) and joined.contains("inclui 0,65 s do peso") and joined.contains("13,5"),"Dica do martelo mostra o peso, a sequência, o delay depois do último golpe (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
@@ -1128,7 +1129,7 @@ func test_proficiencies() -> void:
 	var veteran := CharacterSheet.new()
 	veteran.award_path(["espadas","katana"],ProficiencyTree.xp_for_level(14)*2.0)
 	var kat: Dictionary = veteran.weapon_stats("katana")
-	check(int(kat["targets"]) == int(Items.info("katana")["targets"])+1 and is_equal_approx(kat["windup"],Items.info("katana")["windup"]-0.04),"Habilidades desbloqueadas mudam a arma (Corte amplo, Saque rápido)")
+	check(is_equal_approx(kat["corte"],float(Items.info("katana")["corte"])+0.08) and is_equal_approx(kat["windup"],Items.info("katana")["windup"]-0.04),"Habilidades desbloqueadas mudam a arma (Corte amplo, Saque rápido)")
 	# Weapons of a kind of their own train their own branch (foice, picareta, florete).
 	for kind in [["foice","foice","hastes"],["picareta","picareta","contundentes"],["florete","florete","espadas"]]:
 		var path: Array = CharacterSheet.path_of(kind[0])
@@ -1139,8 +1140,8 @@ func test_proficiencies() -> void:
 	pick.award_path(["contundentes","picareta"],ProficiencyTree.xp_for_level(8)*2.0)
 	var fencer := CharacterSheet.new()
 	fencer.award_path(["espadas","florete"],ProficiencyTree.xp_for_level(8)*2.0)
-	check(int(reaper.weapon_stats("foice")["targets"]) == int(Items.info("foice")["targets"])+1 and is_equal_approx(float(pick.weapon_stats("picareta")["crush"]),float(Items.info("picareta")["crush"])+0.3) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Talentos dos ramos novos: Ceifar, Fura-couraça e Fintar")
-	check(int(reaper.weapon_stats("alabarda")["targets"]) == int(Items.info("alabarda")["targets"]),"Treinar a foice não dá o talento da alabarda")
+	check(is_equal_approx(float(reaper.weapon_stats("foice")["golpes"][-1]["puxa"]),float(Items.info("foice")["golpes"][-1]["puxa"])+0.5) and is_equal_approx(float(pick.weapon_stats("picareta")["crush"]),float(Items.info("picareta")["crush"])+0.3) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Talentos dos ramos novos: Ceifar, Fura-couraça e Fintar")
+	check(is_equal_approx(float(reaper.weapon_stats("alabarda")["corte"]),float(Items.info("alabarda")["corte"])),"Treinar a foice não dá o talento da alabarda")
 	check(kat["damage"] > Items.info("katana")["damage"] and kat["cost"] < Items.info("katana")["cost"],"Domínio aumenta o dano e reduz o fôlego do golpe")
 	# Practice in play: hits, bleeding, dodges, treatment.
 	sheet.reset()
@@ -1151,8 +1152,8 @@ func test_proficiencies() -> void:
 	fresh(e0,p.position+Vector3(1.2,0,0))
 	e0.aggro = true
 	swing("sword",Vector3.RIGHT)
-	var expected: float = 30.0*24.0/e0.maximum_health
-	check(is_equal_approx(e0.health,e0.maximum_health-24.0) and is_equal_approx(float(sheet.xp.get("laminas",0)),expected*0.4) and is_equal_approx(float(sheet.xp.get("espadas",0)),expected*0.35) and is_equal_approx(float(sheet.xp.get("espada_reta",0)),expected*0.25),"Golpe ensina Lâminas, Espadas e Espada reta pelo dano causado")
+	var expected: float = 30.0*float(Items.info("sword")["damage"])/e0.maximum_health
+	check(is_equal_approx(e0.health,e0.maximum_health-float(Items.info("sword")["damage"])) and is_equal_approx(float(sheet.xp.get("laminas",0)),expected*0.4) and is_equal_approx(float(sheet.xp.get("espadas",0)),expected*0.35) and is_equal_approx(float(sheet.xp.get("espada_reta",0)),expected*0.25),"Golpe ensina Lâminas, Espadas e Espada reta pelo dano causado")
 	fresh(e0,p.position+Vector3(1.2,0,0))
 	e0.aggro = true
 	swing("machado",Vector3.RIGHT)
@@ -1311,10 +1312,10 @@ func test_skills() -> void:
 	p.facing = Vector3.RIGHT
 	check(p.attack(),"Sem arma, o personagem soca")
 	game.resolve_player_attack()
-	check(is_equal_approx(e0.health,e0.maximum_health-8.0) and float(sheet.xp.get("desarmado",0)) > 0,"Soco tira 8 de vida e ensina Desarmado")
+	check(is_equal_approx(e0.health,e0.maximum_health-float(CharacterSheet.base_stats("")["damage"])) and float(sheet.xp.get("desarmado",0)) > 0,"Soco tira o dano da ficha e ensina Desarmado")
 	var brawler := CharacterSheet.new()
 	brawler.award("desarmado",ProficiencyTree.xp_for_level(5)+1.0)
-	check(brawler.weapon_stats("")["damage"] > 12.0,"Desarmado nível 5: soco mais forte (%s)" % UiStyle.fmt(brawler.weapon_stats("")["damage"],1))
+	check(brawler.weapon_stats("")["damage"] > float(CharacterSheet.base_stats("")["damage"])+4.0,"Desarmado nível 5: soco mais forte (%s)" % UiStyle.fmt(brawler.weapon_stats("")["damage"],1))
 	# --- Bloqueio
 	inv.add("sword")
 	inv.equip("sword")
@@ -1447,9 +1448,9 @@ func test_skills() -> void:
 	inv.equip("sword")
 	var s0: float = float(sheet.xp.get("furtividade",0))
 	swing("sword",Vector3.RIGHT)
-	check(is_equal_approx(e0.health,e0.maximum_health-24.0*1.5) and float(sheet.xp.get("furtividade",0)) > s0,"Ataque furtivo: dano ×1,5 com qualquer arma e ensina Furtividade")
+	check(is_equal_approx(e0.health,e0.maximum_health-float(Items.info("sword")["damage"])*1.5) and float(sheet.xp.get("furtividade",0)) > s0,"Ataque furtivo: dano ×1,5 com qualquer arma e ensina Furtividade")
 	swing("sword",Vector3.RIGHT)
-	check(is_equal_approx(e0.health,e0.maximum_health-36.0-24.0),"Monstro alerta leva dano normal")
+	check(is_equal_approx(e0.health,e0.maximum_health-float(Items.info("sword")["damage"])*2.5),"Monstro alerta leva dano normal")
 	p.sneaking = false
 	var shadow := CharacterSheet.new()
 	shadow.award("furtividade",ProficiencyTree.xp_for_level(10)+1.0)
@@ -1588,7 +1589,7 @@ func test_techniques() -> void:
 	# Basic Corte with no objetos = the normal blow, plus a recharge.
 	var base: Dictionary = sheet.weapon_stats("sword")
 	var s0: Dictionary = Techniques.stats(sheet,"corte",[],"sword")
-	check(Techniques.problem(sheet,book,"corte","sword") == "" and is_equal_approx(s0["damage"],base["damage"]) and is_equal_approx(s0["cost"],base["cost"]) and is_equal_approx(s0["recarga"],1.5),"Corte sem objetos tem os números do golpe normal")
+	check(Techniques.problem(sheet,book,"corte","sword") == "" and is_equal_approx(s0["damage"],base["damage"]) and is_equal_approx(s0["cost"],base["cost"]*3.0*0.8) and Techniques.steps(s0).size() == 3 and is_equal_approx(s0["recarga"],1.5),"Corte sem objetos é a sequência da espada, com o dano dela e 80% do fôlego dos três golpes")
 	check(Techniques.problem(sheet,book,"corte_giratorio","sword").contains("Lâminas nível 4"),"Habilidade trancada diz o que falta")
 	check(Techniques.copies(sheet,"forca") == 0 and Techniques.problem(sheet,book,"estocada","sword").contains("não serve"),"Sem proficiência não há objetos; habilidade de outra arma é recusada")
 	# Copies by level.
@@ -1617,7 +1618,7 @@ func test_techniques() -> void:
 	check(is_equal_approx(a["recarga"],1.5+2*0.75),"Cada objeto soma recarga")
 	# Objetos from other weapons fit where it makes sense.
 	var reach: Dictionary = Techniques.stats(sheet,"corte",["alcance"],"sword")
-	check(Techniques.object_fits("alcance","sword") and is_equal_approx(reach["range"],base["range"]+0.5),"Alcance (das hastes) serve numa habilidade de espada")
+	check(Techniques.object_fits("alcance","sword") and is_equal_approx(reach["range"],base["range"]+0.3),"Alcance (das hastes) serve numa habilidade de espada")
 	check(not Techniques.object_fits("afiada","martelo") and not Techniques.object_fits("afiada","") and Techniques.object_fits("afiada","arco"),"Lâmina afiada não faz sentido em pancada nem soco, mas serve em flecha")
 	# Copies: one place at a time.
 	book.set_objects("corte",["afiada","forca"])
@@ -1641,10 +1642,14 @@ func test_techniques() -> void:
 	p.stamina = p.max_stamina
 	p.facing = Vector3.RIGHT
 	var expected: float = a["damage"]
+	e0.health = 900.0
 	var xp_before: float = float(sheet.xp.get("contundentes",0))
 	check(p.use_technique(0,false),"Tecla 4 usa a habilidade")
 	game.resolve_player_attack()
-	check(is_equal_approx(e0.health,e0.maximum_health-expected) and e0.bleed_time > 0 and is_equal_approx(e0.bleed_dps,3.9),"Corte com objetos: dano montado e sangramento de 3,9/s")
+	# The whole sequence once the player plays every step; the first blow until then.
+	var whole: float = expected*(1.0+0.85+1.35)
+	var dealt: float = 900.0-e0.health
+	check((absf(dealt-whole) < 0.1 or absf(dealt-expected) < 0.1) and e0.bleed_time > 0 and is_equal_approx(e0.bleed_dps,3.9),"Corte com objetos: dano montado e sangramento de 3,9/s")
 	check(book.remaining("corte") > 2.9 and float(sheet.xp.get("contundentes",0)) > xp_before,"Usar inicia a recarga e treina o ramo de cada objeto")
 	ready_player(p)
 	check(not p.use_technique(0,false),"Habilidade recarregando não sai")
@@ -1670,7 +1675,7 @@ func test_techniques() -> void:
 	book.tick(10.0)
 	p.use_technique(0,false)
 	game.resolve_player_attack()
-	check(int(duo["hits"]) == 2 and is_equal_approx(e0.health,e0.maximum_health-2.0*duo["damage"]),"Golpe duplo acerta duas vezes com 65%")
+	check(Techniques.steps(duo).size() == 4 and is_equal_approx(float(Techniques.step(duo,3)["damage"]),float(Techniques.step(duo,2)["damage"])*0.65) and e0.health < e0.maximum_health,"Golpe duplo repete o último golpe da sequência com 65% do dano dele")
 	# Dash with a spear.
 	teach(sheet,"hastes",4)
 	inv.add("spear")
@@ -1680,7 +1685,8 @@ func test_techniques() -> void:
 	ready_player(p)
 	p.stamina = p.max_stamina
 	p.facing = Vector3.RIGHT
-	check(p.use_technique(3,false) and p.dash_time > 0 and is_equal_approx(p.dash_velocity.length()*p.dash_time,2.5),"Investida avança 2,5 m no preparo")
+	var rush: Dictionary = Techniques.step(Techniques.stats(sheet,"investida",[],"spear"),0)
+	check(p.use_technique(3,false) and rush["corre"] and is_equal_approx(rush["passo"],3.2),"Investida sai e corre 3,2 m")
 	game.resolve_player_attack()
 	p.dash_time = 0
 	ready_player(p)
@@ -1932,7 +1938,7 @@ func test_balance() -> void:
 	var dry: Dictionary = Techniques.stats(sheet,"corte",["talho"],"sword")
 	check(not dry.has("bleed"),"Talho fundo sem nada sangrando antes não faz nada")
 	var hammer: Dictionary = Techniques.stats(sheet,"pancada",["tremor"],"martelo")
-	check(is_equal_approx(hammer["area_radius"],float(sheet.weapon_stats("martelo")["area_radius"])+0.5) and not Techniques.object_fits("tremor","sword"),"Tremor aumenta o raio da pancada e só serve em pancadas")
+	check(is_equal_approx(hammer["forma"]["largura"],0.1) and not Techniques.object_fits("tremor","sword"),"Estrondo alarga a cabeça da marreta e só serve em pancadas")
 	check(is_equal_approx(Techniques.stats(sheet,"corte",["fresta"],"sword")["crush"],1.4),"Fresta: a espada passa a valer ×1,4 em blindado")
 	var volley: Dictionary = Techniques.stats(sheet,"disparo",["saraivada"],"arco")
 	check(int(volley["hits"]) == 3 and is_equal_approx(volley["damage"],float(sheet.weapon_stats("arco")["damage"])*0.5) and not Techniques.object_fits("saraivada","sword"),"Saraivada: três projéteis com metade do dano, só em disparos")
@@ -1987,7 +1993,7 @@ func test_balance() -> void:
 	for id in ["adaga","katana","sword","maca","montante","martelo","besta"]:
 		var data: Dictionary = Items.info(id)
 		delays[id] = float(data["cooldown"])-float(data["windup"])
-	check(Items.info("martelo")["classe"] == "pesada" and Items.info("adaga")["classe"] == "leve" and delays["martelo"] > delays["sword"]*2.0 and delays["montante"] > delays["sword"]*1.8 and delays["adaga"] < delays["sword"] and float(Items.info("martelo")["cooldown"]) >= 1.25,"Armas pesadas têm muito dano e delay alto; leves, pouco dano e delay curto")
+	check(Items.info("martelo")["classe"] == "pesada" and Items.info("adaga")["classe"] == "leve" and delays["martelo"] > delays["sword"]*2.0 and delays["montante"] > delays["sword"]*1.7 and delays["adaga"] < delays["sword"] and float(Items.info("martelo")["cooldown"]) >= 1.0,"Armas pesadas têm muito dano e delay alto; leves, pouco dano e delay curto")
 	# The weight delay: the hammer waits 0,65 s more for the next blow, moving and dodging freely.
 	inv.restore({"stacks":{"martelo":1},"equipped":"martelo"})
 	p.refresh_weapon()
@@ -2007,9 +2013,9 @@ func test_balance() -> void:
 	inv.restore({"stacks":{"sword":1},"equipped":"sword"})
 	p.refresh_weapon()
 	# Stamina: costs halved, regeneration ×1,3.
-	check(is_equal_approx(float(Items.info("sword")["cost"]),8.5) and is_equal_approx(float(Items.info("martelo")["cost"]),16.0) and is_equal_approx(float(ProficiencyTree.section("punhos")["cost"]),4.0),"Fôlego das armas pela metade (espada 8,5, martelo 16, soco 4)")
+	check(is_equal_approx(float(Items.info("sword")["cost"]),5.0) and is_equal_approx(float(Items.info("martelo")["cost"]),13.5) and is_equal_approx(float(ProficiencyTree.section("punhos")["cost"]),2.5),"Fôlego por golpe da sequência (espada 5, martelo 13,5, soco 2,5)")
 	check(is_equal_approx(sheet.dodge_cost(),12.5) and is_equal_approx(sheet.block_cost(20.0),10.0) and is_equal_approx(sheet.block_cost(1.0),2.0) and is_equal_approx(sheet.stamina_rule("corrida",0),8.0),"Esquiva 12,5, guarda metade do dano segurado (mínimo 2), corrida 8 por segundo")
-	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada_reta"]["perks"][0]["mods"]["cost"]),-1.5),"Fôlego dos objetos e talentos pela metade")
+	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada_reta"]["perks"][0]["mods"]["cost"]),-0.8),"Fôlego dos objetos e talentos pela metade")
 	ready_player(p)
 	p.stamina = 40.0
 	p.food = 80.0

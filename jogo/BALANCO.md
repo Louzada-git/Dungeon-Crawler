@@ -28,44 +28,60 @@ O golpe corpo a corpo deixou de ser uma área. Agora ele acerta quem a arma toca
 - O sabre tinha o impacto marcado cedo demais (a lâmina passava atrás do ombro). O impacto foi para o momento em que a lâmina cruza a frente.
 - **Pegada nova (17/10/2026):** a arma passou para dentro da mão fechada e as armas de duas mãos e as hastes ganharam jeito próprio de carregar. Os alcances foram medidos de novo e mudaram no máximo 0,1 m: adaga, faca e punhal 0,8 m; pique 2,8 m; sabre 2,0 m; montante 2,0 m; alfanje 1,5 m; machado de duas lâminas 1,6 m; picareta 1,3 m; foice 1,8 m (agora com a ceifada própria). A adaga ganhou uma estocada curta (o soco deixava a lâmina para cima) e a maça passa na frente com o braço esticado, para acertar o monstro logo à frente.
 
+## Sequências (24/12/2026)
+
+O ataque normal de cada arma corpo a corpo virou uma sequência de 2 a 4 golpes (`golpes` em `data/itens.json`), um por clique, com a animação, o passo e o tempo de cada um. O último é o finalizador: bate mais, empurra ou derruba, e demora para voltar. Não há mais ângulo, área nem número de alvos.
+
+- **Dano por golpe** caiu e o ritmo subiu: a espada foi de 24 a cada 0,74 s para 19 + 16 + 26 em 1,62 s. O dano por segundo ficou uns 17% maior, porque agora é preciso encostar a arma em cada golpe e ficar perto até o fim da sequência.
+- **Delay do peso** (0,1 s por kg) só vale depois do último golpe.
+- **Fôlego** por golpe menor: sem parar, um fôlego cheio dura de 17 a 20 s com armas leves e médias e perto de 30 s com as pesadas.
+- **Atravessar** (`corte`): quem a arma toca depois do primeiro leva essa parte do dano, de novo a cada corpo.
+- **Derrubar e puxar:** valem até em monstro firme, mas ele resiste a outro tombo por 2,5 s depois de levantar. Guardas do fundo não caem.
+- As regras de tempo e a parte de "Alvos" das seções acima são de antes disso.
+
 ## Tabela (domínio 1, sem talentos nem habilidades, monstros do 1º andar)
 
-Gerada por `tools/tabela_balanco.py` a partir dos dados (rodar da pasta `jogo/`). "Alcance" é o da hitbox nas armas corpo a corpo e o do disparo nas de longe. "Ciclo" é do clique até poder golpear de novo, já com o delay do peso. "Esquiva" é quando ela volta, contando do clique. "Sem fim" quer dizer que o fôlego volta mais rápido do que o golpe gasta. "Seguidos" são quantos golpes um fôlego cheio aguenta sem parar. As colunas dos monstros dizem quantos golpes e quanto tempo até derrubar.
+Gerada por `tools/tabela_balanco.py` (rodar da pasta `jogo/`). "Ciclo" é a sequência inteira com o delay do peso. "Dura" é quanto tempo um fôlego cheio aguenta sem parar. As colunas dos monstros dizem quantos golpes e quanto tempo até derrubar.
 
-| Arma | Dano | Alcance | Preparo | Ciclo | Esquiva | DPS | DPS blind. | Fôlego | Seguidos | Alvos | Corr. | Espr. | Guard. | Brut. | Chefe |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| sword | 24 | 1.5 | 0.22 | 0.74 | 0.36 | 32 | 32 | 8.5 | 41 | 3 | 4 (2.4 s) | 3 (1.7 s) | 5 (3.2 s) | 8 (5.4 s) | 21 (15.0 s) |
-| spear | 29 | 2.4 | 0.30 | 1.04 | 0.49 | 28 | 28 | 11.5 | 38 | 1 | 3 (2.4 s) | 2 (1.3 s) | 5 (4.5 s) | 7 (6.5 s) | 18 (18.0 s) |
-| espada_guarda | 27 | 1.5 | 0.23 | 0.83 | 0.38 | 33 | 33 | 9.5 | 46 | 3 | 3 (1.9 s) | 2 (1.1 s) | 5 (3.6 s) | 7 (5.2 s) | 19 (15.2 s) |
-| lanca_longa | 34 | 2.8 | 0.33 | 1.26 | 0.58 | 27 | 27 | 13.0 | 40 | 1 | 3 (2.9 s) | 2 (1.6 s) | 4 (4.1 s) | 6 (6.6 s) | 15 (18.0 s) |
-| adaga | 10 | 0.8 | 0.12 | 0.38 | 0.21 | 26 | 26 | 4.5 | 45 | 1 | 8 (2.8 s) | 5 (1.6 s) | 12 (4.3 s) | 18 (6.6 s) | 50 (18.7 s) |
-| katana | 17 | 2.0 | 0.16 | 0.52 | 0.27 | 33 | 33 | 8.5 | 21 | 2 | 5 (2.2 s) | 3 (1.2 s) | 8 (3.8 s) | 11 (5.4 s) | 30 (15.2 s) |
-| montante | 47 | 2.0 | 0.45 | 1.59 | 0.75 | 30 | 30 | 15.0 | 72 | 4 | 2 (2.0 s) | 2 (2.0 s) | 3 (3.6 s) | 4 (5.2 s) | 11 (16.4 s) |
-| machado | 22 | 1.1 | 0.26 | 0.85 | 0.41 | 31 | 26 | 9.0 | 50 | 2 | 4 (2.8 s) | 3 (2.0 s) | 6 (4.5 s) | 8 (6.2 s) | 23 (19.0 s) |
-| maca | 27 | 1.0 | 0.26 | 0.92 | 0.43 | 29 | 44 | 9.5 | 63 | 1 | 3 (2.1 s) | 2 (1.2 s) | 3 (2.1 s) | 5 (3.9 s) | 13 (11.3 s) |
-| martelo | 56 | 1.7 | 0.60 | 1.93 | 0.94 | 29 | 38 | 16.0 | sem fim | 6 | 2 (2.5 s) | 1 (0.6 s) | 2 (2.5 s) | 3 (4.5 s) | 7 (12.2 s) |
-| alabarda | 36 | 2.5 | 0.34 | 1.38 | 0.61 | 26 | 26 | 12.5 | 371 | 2 | 3 (3.1 s) | 2 (1.7 s) | 4 (4.5 s) | 5 (5.9 s) | 14 (18.3 s) |
-| arco | 18 | 14.0 | 0.35 | 0.75 | 0.49 | 24 | 24 | 5.0 | 84 | 1 | 5 (3.4 s) | 3 (1.9 s) | 7 (4.8 s) | 10 (7.1 s) | 28 (20.6 s) |
-| besta | 43 | 16.0 | 0.25 | 1.80 | 0.82 | 24 | 24 | 4.0 | sem fim | 1 | 2 (2.0 s) | 2 (2.0 s) | 3 (3.8 s) | 5 (7.4 s) | 12 (20.0 s) |
-| espada_curta | 20 | 1.3 | 0.19 | 0.62 | 0.32 | 32 | 32 | 7.0 | 43 | 2 | 4 (2.0 s) | 3 (1.4 s) | 6 (3.3 s) | 9 (5.2 s) | 25 (15.1 s) |
-| espada_larga | 30 | 1.6 | 0.25 | 0.92 | 0.41 | 33 | 33 | 10.5 | 45 | 3 | 3 (2.1 s) | 2 (1.2 s) | 4 (3.0 s) | 6 (4.8 s) | 17 (15.0 s) |
-| florete | 18 | 1.6 | 0.17 | 0.51 | 0.29 | 35 | 35 | 7.0 | 26 | 1 | 5 (2.2 s) | 3 (1.2 s) | 7 (3.2 s) | 10 (4.8 s) | 28 (13.9 s) |
-| alfanje | 18 | 1.5 | 0.17 | 0.56 | 0.29 | 34 | 32 | 8.0 | 26 | 2 | 5 (2.4 s) | 3 (1.3 s) | 7 (3.5 s) | 10 (5.2 s) | 28 (15.3 s) |
-| espadao | 52 | 1.9 | 0.48 | 1.72 | 0.79 | 30 | 30 | 16.0 | 123 | 4 | 2 (2.2 s) | 1 (0.5 s) | 3 (3.9 s) | 4 (5.6 s) | 10 (16.0 s) |
-| faca | 8 | 0.8 | 0.10 | 0.30 | 0.18 | 27 | 27 | 3.5 | 47 | 1 | 10 (2.8 s) | 7 (1.9 s) | 15 (4.3 s) | 22 (6.4 s) | 63 (18.7 s) |
-| punhal | 12 | 0.8 | 0.13 | 0.39 | 0.23 | 33 | 31 | 5.0 | 35 | 1 | 7 (2.5 s) | 5 (1.7 s) | 10 (3.6 s) | 15 (5.6 s) | 42 (16.1 s) |
-| maca_cravos | 25 | 1.1 | 0.26 | 0.94 | 0.43 | 30 | 37 | 9.5 | 85 | 1 | 4 (3.1 s) | 2 (1.2 s) | 4 (3.1 s) | 5 (4.0 s) | 15 (13.4 s) |
-| estrela | 35 | 1.2 | 0.32 | 1.21 | 0.55 | 29 | 43 | 12.0 | 70 | 2 | 3 (2.7 s) | 2 (1.5 s) | 3 (2.7 s) | 4 (3.9 s) | 10 (11.2 s) |
-| malho | 70 | 1.8 | 0.72 | 2.50 | 1.14 | 28 | 39 | 19.0 | sem fim | 7 | 2 (3.2 s) | 1 (0.7 s) | 2 (3.2 s) | 2 (3.2 s) | 6 (13.2 s) |
-| martelo_guerra | 40 | 1.5 | 0.42 | 1.33 | 0.69 | 30 | 42 | 12.0 | 47 | 4 | 2 (1.8 s) | 2 (1.8 s) | 3 (3.1 s) | 4 (4.4 s) | 9 (11.1 s) |
-| machado_duplo | 40 | 1.6 | 0.40 | 1.50 | 0.69 | 33 | 27 | 14.0 | 87 | 3 | 2 (1.9 s) | 2 (1.9 s) | 3 (3.4 s) | 5 (6.4 s) | 13 (18.4 s) |
-| picareta | 26 | 1.3 | 0.27 | 0.90 | 0.45 | 29 | 52 | 9.5 | 42 | 1 | 4 (3.0 s) | 2 (1.2 s) | 3 (2.1 s) | 4 (3.0 s) | 11 (9.3 s) |
-| tridente | 27 | 2.1 | 0.30 | 1.04 | 0.50 | 26 | 26 | 11.0 | 40 | 2 | 3 (2.4 s) | 2 (1.3 s) | 5 (4.5 s) | 7 (6.5 s) | 19 (19.0 s) |
-| foice | 38 | 1.8 | 0.42 | 1.40 | 0.71 | 31 | 27 | 13.0 | 38 | 4 | 3 (3.2 s) | 2 (1.8 s) | 4 (4.6 s) | 5 (6.0 s) | 14 (18.6 s) |
-| arco_longo | 26 | 18.0 | 0.45 | 1.01 | 0.65 | 26 | 26 | 6.5 | 71 | 1 | 4 (3.5 s) | 2 (1.5 s) | 5 (4.5 s) | 7 (6.5 s) | 20 (19.6 s) |
-| besta_pesada | 62 | 18.0 | 0.30 | 2.60 | 1.12 | 24 | 24 | 5.0 | sem fim | 1 | 2 (2.9 s) | 1 (0.3 s) | 2 (2.9 s) | 3 (5.5 s) | 9 (21.1 s) |
-| funda | 12 | 11.0 | 0.30 | 0.52 | 0.40 | 23 | 23 | 4.0 | 39 | 1 | 7 (3.4 s) | 5 (2.4 s) | 10 (5.0 s) | 15 (7.6 s) | 42 (21.6 s) |
-| (punhos) | 8 | 0.8 | 0.14 | 0.44 | 0.24 | 18 | 18 | 4.0 | 82 | 1 | 10 (4.1 s) | 7 (2.8 s) | 15 (6.3 s) | 22 (9.4 s) | 63 (27.4 s) |
+| Arma | Sequência | Alcance | Preparo | Ciclo | DPS | DPS blind. | Fôlego | Dura | Atravessa | Corr. | Espr. | Guard. | Brut. | Chefe |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| sword | 19+16+26 | 1.5 | 0.20 | 1.62 | 38 | 38 | 5.0 | 19 s | 80% | 5 (2.2 s) | 3 (1.0 s) | 6 (2.6 s) | 9 (4.3 s) | 21 (10.7 s) |
+| spear | 21+17+30 | 2.4 | 0.27 | 2.11 | 32 | 32 | 6.5 | 20 s | 65% | 4 (2.4 s) | 3 (1.3 s) | 6 (3.4 s) | 9 (5.5 s) | 19 (12.9 s) |
+| espada_guarda | 20+18+28 | 1.5 | 0.21 | 1.74 | 38 | 38 | 5.5 | 19 s | 80% | 4 (2.0 s) | 3 (1.1 s) | 6 (2.8 s) | 9 (4.5 s) | 20 (11.1 s) |
+| lanca_longa | 26+38 | 2.8 | 0.32 | 2.00 | 32 | 32 | 9.0 | 27 s | 75% | 3 (2.3 s) | 2 (1.1 s) | 4 (3.1 s) | 6 (5.1 s) | 14 (13.1 s) |
+| adaga | 9+7+7+15 | 0.8 | 0.12 | 1.28 | 30 | 30 | 2.5 | 17 s | 80% | 9 (2.7 s) | 6 (1.6 s) | 13 (4.0 s) | 19 (5.7 s) | 44 (13.7 s) |
+| katana | 15+12+24 | 2.0 | 0.16 | 1.33 | 38 | 38 | 4.0 | 17 s | 85% | 6 (2.2 s) | 3 (0.8 s) | 8 (3.1 s) | 11 (4.5 s) | 25 (10.8 s) |
+| montante | 32+29+45 | 2.0 | 0.42 | 3.09 | 34 | 34 | 8.0 | 30 s | 90% | 3 (2.0 s) | 2 (1.2 s) | 4 (3.5 s) | 6 (5.1 s) | 12 (11.2 s) |
+| machado | 17+15+26 | 1.1 | 0.25 | 1.94 | 35 | 35 | 6.0 | 18 s | 70% | 5 (2.7 s) | 3 (1.3 s) | 7 (4.1 s) | 10 (6.1 s) | 22 (13.8 s) |
+| maca | 21+18+32 | 1.0 | 0.25 | 2.06 | 34 | 51 | 6.5 | 18 s | 70% | 4 (2.3 s) | 3 (1.3 s) | 4 (2.3 s) | 6 (3.4 s) | 12 (7.5 s) |
+| martelo | 42+57 | 1.7 | 0.55 | 2.93 | 34 | 44 | 13.5 | 27 s | 85% | 2 (1.7 s) | 2 (1.7 s) | 2 (1.7 s) | 3 (3.5 s) | 7 (9.3 s) |
+| alabarda | 25+24+35 | 2.5 | 0.33 | 2.74 | 31 | 31 | 7.5 | 27 s | 75% | 3 (1.7 s) | 3 (1.7 s) | 5 (3.7 s) | 7 (5.8 s) | 16 (14.0 s) |
+| arco | 18 | 14.0 | 0.35 | 0.75 | 24 | 24 | 5.0 | 63 s |  | 5 (3.4 s) | 3 (1.9 s) | 7 (4.8 s) | 10 (7.1 s) | 24 (17.6 s) |
+| besta | 43 | 16.0 | 0.25 | 1.80 | 24 | 24 | 4.0 | sem fim |  | 2 (2.0 s) | 2 (2.0 s) | 3 (3.8 s) | 5 (7.4 s) | 10 (16.5 s) |
+| espada_curta | 16+13+13+21 | 1.3 | 0.17 | 1.63 | 38 | 38 | 3.5 | 18 s | 80% | 6 (2.1 s) | 4 (1.1 s) | 8 (2.8 s) | 12 (4.4 s) | 28 (10.9 s) |
+| espada_larga | 22+21+34 | 1.6 | 0.24 | 2.06 | 37 | 37 | 6.5 | 19 s | 85% | 4 (2.3 s) | 3 (1.3 s) | 6 (3.3 s) | 7 (4.4 s) | 17 (11.0 s) |
+| florete | 15+12+26 | 1.6 | 0.16 | 1.29 | 41 | 41 | 3.5 | 18 s | 50% | 6 (2.1 s) | 3 (0.8 s) | 7 (2.7 s) | 11 (4.4 s) | 24 (9.9 s) |
+| alfanje | 17+14+20 | 1.5 | 0.16 | 1.34 | 40 | 40 | 4.0 | 18 s | 85% | 5 (1.8 s) | 3 (0.9 s) | 8 (3.2 s) | 11 (4.5 s) | 25 (10.9 s) |
+| espadao | 35+35+52 | 1.9 | 0.45 | 3.43 | 36 | 36 | 9.0 | 29 s | 90% | 3 (2.2 s) | 2 (1.3 s) | 3 (2.2 s) | 5 (4.7 s) | 11 (11.6 s) |
+| faca | 9+7+7+13 | 0.8 | 0.10 | 1.10 | 33 | 33 | 2.0 | 17 s | 80% | 9 (2.3 s) | 6 (1.4 s) | 14 (3.6 s) | 20 (5.2 s) | 48 (13.0 s) |
+| punhal | 11+10+21 | 0.8 | 0.13 | 1.12 | 39 | 39 | 3.0 | 17 s | 80% | 6 (1.8 s) | 4 (1.2 s) | 9 (3.0 s) | 13 (4.6 s) | 31 (11.3 s) |
+| maca_cravos | 19+16+27 | 1.1 | 0.25 | 1.98 | 34 | 47 | 6.5 | 18 s | 70% | 4 (2.2 s) | 3 (1.2 s) | 5 (2.7 s) | 7 (4.2 s) | 15 (9.2 s) |
+| estrela | 25+38 | 1.2 | 0.31 | 1.86 | 34 | 51 | 8.5 | 29 s | 80% | 3 (2.2 s) | 2 (1.0 s) | 3 (2.2 s) | 4 (2.8 s) | 10 (8.4 s) |
+| malho | 51+71 | 1.8 | 0.66 | 3.73 | 33 | 46 | 18.0 | 29 s | 90% | 2 (2.0 s) | 1 (0.7 s) | 2 (2.0 s) | 3 (4.4 s) | 6 (9.5 s) |
+| martelo_guerra | 30+27+44 | 1.5 | 0.38 | 2.84 | 35 | 50 | 8.5 | 18 s | 80% | 3 (1.9 s) | 2 (1.1 s) | 3 (1.9 s) | 4 (3.2 s) | 9 (7.6 s) |
+| machado_duplo | 27+27+40 | 1.6 | 0.38 | 2.98 | 38 | 38 | 8.0 | 27 s | 80% | 3 (1.9 s) | 2 (1.1 s) | 4 (3.4 s) | 6 (4.9 s) | 14 (13.0 s) |
+| picareta | 23+31 | 1.3 | 0.26 | 1.57 | 35 | 62 | 8.0 | 18 s | 50% | 4 (2.4 s) | 2 (0.9 s) | 3 (1.8 s) | 4 (2.4 s) | 9 (6.5 s) |
+| tridente | 20+17+28 | 2.1 | 0.28 | 2.18 | 30 | 30 | 7.0 | 18 s | 75% | 4 (2.5 s) | 3 (1.4 s) | 6 (3.6 s) | 9 (5.8 s) | 20 (13.9 s) |
+| foice | 28+25+39 | 1.8 | 0.40 | 2.88 | 36 | 36 | 7.0 | 27 s | 90% | 3 (1.9 s) | 2 (1.1 s) | 4 (3.3 s) | 6 (4.8 s) | 14 (12.6 s) |
+| arco_longo | 26 | 18.0 | 0.45 | 1.01 | 26 | 26 | 6.5 | 72 s |  | 4 (3.5 s) | 2 (1.5 s) | 5 (4.5 s) | 7 (6.5 s) | 17 (16.6 s) |
+| besta_pesada | 62 | 18.0 | 0.30 | 2.60 | 24 | 24 | 5.0 | sem fim |  | 2 (2.9 s) | 1 (0.3 s) | 2 (2.9 s) | 3 (5.5 s) | 7 (15.9 s) |
+| funda | 12 | 11.0 | 0.30 | 0.52 | 23 | 23 | 4.0 | 20 s |  | 7 (3.4 s) | 5 (2.4 s) | 10 (5.0 s) | 15 (7.6 s) | 35 (18.0 s) |
+| maca_carcereiro | 19+16+17+32 | 1.3 | 0.25 | 2.39 | 40 | 54 | 5.5 | 18 s | 75% | 4 (1.6 s) | 3 (1.1 s) | 5 (2.6 s) | 7 (3.5 s) | 15 (8.3 s) |
+| malho_capataz | 48+46+72 | 1.7 | 0.64 | 4.76 | 35 | 49 | 13.5 | 27 s | 92% | 2 (1.8 s) | 2 (1.8 s) | 2 (1.8 s) | 3 (3.0 s) | 6 (7.8 s) |
+| montante_abade | 33+28+31+50 | 1.9 | 0.42 | 3.66 | 39 | 39 | 6.5 | 30 s | 92% | 3 (1.8 s) | 2 (1.2 s) | 4 (2.5 s) | 6 (4.8 s) | 12 (9.9 s) |
+| foice_prioresa | 30+26+27+45 | 1.8 | 0.40 | 3.50 | 40 | 40 | 6.0 | 26 s | 92% | 3 (1.7 s) | 2 (1.1 s) | 4 (2.5 s) | 6 (4.6 s) | 14 (11.6 s) |
+| martelo_fornalha | 33+30+31+50 | 1.6 | 0.38 | 3.44 | 42 | 58 | 7.0 | 19 s | 85% | 3 (1.7 s) | 2 (1.1 s) | 3 (1.7 s) | 4 (2.5 s) | 9 (7.3 s) |
+| (punhos) | 6+5+5+10 | 0.8 | 0.13 | 1.31 | 20 | 20 | 2.5 | 19 s | 60% | 13 (4.0 s) | 8 (2.3 s) | 19 (5.8 s) | 28 (8.8 s) | 64 (20.5 s) |
 
 | Monstro | Vida | Dano | Preparo | Firmeza | Ataca a | Bote |
 | --- | --- | --- | --- | --- | --- | --- |

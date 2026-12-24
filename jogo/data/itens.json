@@ -1,20 +1,18 @@
 {
  "versao": 1,
- "_sobre": "Catálogo de itens. name/description são chaves de data/textos.csv. Armas: style slash|thrust|smash|shoot; efeitos opcionais sneak_mult, bleed, crush, stagger, knockback, pierce. 'blocks' é o modelo provisório de blocos; um arquivo assets/armas/<id>.glb substitui os blocos automaticamente. 'proficiencias' é o caminho de ramos que a arma treina. 'cooldown' é o golpe inteiro, do clique até poder golpear de novo, mais 0,1 s por kg de 'weight' (só para golpear de novo: sem lentidão, a esquiva fica livre); 'windup' é o preparo até acertar; a esquiva libera na metade do que vem depois do acerto. 'impacto' é a fração da animação do golpe em que ele acerta (a animação dura windup / impacto). 'classe' (leve, media, pesada) diz o peso do golpe: armas pesadas têm muito dano por golpe e delay alto. Balanço de 15/10/2026: tools/tabela_balanco.py. Acerto corpo a corpo (16/10/2026): o golpe acerta o que o modelo da arma toca no movimento da animação (scripts/systems/hitbox.gd); 'range' das armas corpo a corpo é esse alcance medido (tools/medir_alcance.gd), e 'angle', 'width' e 'area_radius' só valem pelo que habilidades e proficiências somam a eles. 'porte' (duas, haste, besta, arco) escolhe as animações de parado, andar, correr, guarda, agachado e bloqueio com a arma: duas mãos num cabo, haste com a mão esquerda à frente, besta na cintura, arco na mão esquerda; sem 'porte', arma de uma mão. Desde 17/10/2026 a arma fica na mão fechada, com o cabo atravessando o punho; 'rotacao_mao' gira a arma a partir dessa pega.",
+ "_sobre": "Catálogo de itens. name/description são chaves de data/textos.csv. Armas: style slash|thrust|smash|shoot; efeitos opcionais sneak_mult, bleed, crush, stagger, knockback, pierce. 'blocks' é o modelo provisório de blocos; um arquivo assets/armas/<id>.glb substitui os blocos automaticamente. 'proficiencias' é o caminho de ramos que a arma treina. 'cooldown' é o golpe inteiro, do clique até poder golpear de novo, mais 0,1 s por kg de 'weight' (só para golpear de novo: sem lentidão, a esquiva fica livre); 'windup' é o preparo até acertar; a esquiva libera na metade do que vem depois do acerto. 'impacto' é a fração da animação do golpe em que ele acerta (a animação dura windup / impacto). 'classe' (leve, media, pesada) diz o peso do golpe: armas pesadas têm muito dano por golpe e delay alto. Balanço de 15/10/2026: tools/tabela_balanco.py. Sequência (24/12/2026): 'golpes' é o combo do ataque normal, um passo por clique. Cada passo tem 'animacao', 'tempo' (vezes o preparo), 'depois' (vezes a recuperação), 'dano', 'empurra' e 'atordoa' (vezes o da arma), 'passo' (metros que o corpo avança), 'giro' (graus que o corpo gira na janela do golpe) e efeitos de quem apanha: 'puxa' (m), 'derruba' (s no chão), 'abre' (s de guarda aberta). O último da lista é o finalizador; só depois dele o peso segura o próximo golpe. 'corte' é a parte do dano que sobra a cada corpo seguinte no mesmo golpe; sem ele vale o do estilo (CharacterSheet.CUT). Não há mais alvos nem área: acerta quem a arma toca. Acerto corpo a corpo (16/10/2026): o golpe acerta o que o modelo da arma toca no movimento da animação (scripts/systems/hitbox.gd); 'range' das armas corpo a corpo é esse alcance medido (tools/medir_alcance.gd). 'porte' (duas, haste, besta, arco) escolhe as animações de parado, andar, correr, guarda, agachado e bloqueio com a arma: duas mãos num cabo, haste com a mão esquerda à frente, besta na cintura, arco na mão esquerda; sem 'porte', arma de uma mão. Desde 17/10/2026 a arma fica na mão fechada, com o cabo atravessando o punho; 'rotacao_mao' gira a arma a partir dessa pega.",
  "itens": {
   "sword": {
    "tag": "ARMA",
    "weight": 2.4,
-   "damage": 24.0,
+   "damage": 19.0,
    "range": 1.5,
-   "cost": 8.5,
-   "cooldown": 0.5,
-   "windup": 0.22,
+   "cost": 5.0,
+   "cooldown": 0.44,
+   "windup": 0.2,
    "impacto": 0.39,
    "classe": "media",
    "style": "slash",
-   "angle": 55.0,
-   "targets": 3,
    "model": "espada",
    "name": "ITEM_SWORD_NOME",
    "description": "ITEM_SWORD_DESC",
@@ -25,22 +23,40 @@
    ],
    "maos": 1,
    "animacao": "golpe_espada",
-   "valor": 25
+   "valor": 25,
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.85,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_3",
+     "tempo": 1.25,
+     "depois": 1.5,
+     "dano": 1.35,
+     "passo": 0.5,
+     "empurra": 1.6
+    }
+   ]
   },
   "spear": {
    "tag": "ARMA",
    "weight": 3.6,
-   "damage": 29.0,
+   "damage": 21.0,
    "range": 2.4,
-   "cost": 11.5,
-   "cooldown": 0.68,
-   "windup": 0.3,
+   "cost": 6.5,
+   "cooldown": 0.56,
+   "windup": 0.27,
    "impacto": 0.39,
    "classe": "media",
    "style": "thrust",
-   "angle": 7.0,
-   "width": 0.34,
-   "targets": 1,
    "model": "lanca",
    "name": "ITEM_SPEAR_NOME",
    "description": "ITEM_SPEAR_DESC",
@@ -52,7 +68,29 @@
    "animacao": "estocada_lanca",
    "alinhar_ao_golpe": true,
    "valor": 30,
-   "porte": "haste"
+   "porte": "haste",
+   "corte": 0.65,
+   "golpes": [
+    {
+     "animacao": "estocada_lanca",
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_lanca_2",
+     "tempo": 0.75,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.3
+    },
+    {
+     "animacao": "estocada_lanca",
+     "tempo": 1.3,
+     "depois": 1.5,
+     "dano": 1.45,
+     "passo": 0.9,
+     "empurra": 1.5
+    }
+   ]
   },
   "ration": {
    "tag": "ALIMENTO",
@@ -93,16 +131,14 @@
   "espada_guarda": {
    "tag": "ARMA",
    "weight": 3.0,
-   "damage": 27.0,
+   "damage": 20.0,
    "range": 1.5,
-   "cost": 9.5,
-   "cooldown": 0.53,
-   "windup": 0.23,
+   "cost": 5.5,
+   "cooldown": 0.46,
+   "windup": 0.21,
    "impacto": 0.39,
    "classe": "media",
    "style": "slash",
-   "angle": 55.0,
-   "targets": 3,
    "model": "espada",
    "tint": "9fb4d6",
    "name": "ITEM_ESPADA_GUARDA_NOME",
@@ -114,22 +150,41 @@
    ],
    "maos": 1,
    "animacao": "golpe_espada",
-   "valor": 45
+   "valor": 45,
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.9,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_3",
+     "tempo": 1.25,
+     "depois": 1.5,
+     "dano": 1.4,
+     "passo": 0.5,
+     "empurra": 1.8,
+     "atordoa": 1.4
+    }
+   ]
   },
   "lanca_longa": {
    "tag": "ARMA",
    "weight": 4.2,
-   "damage": 34.0,
+   "damage": 26.0,
    "range": 2.8,
-   "cost": 13.0,
-   "cooldown": 0.84,
-   "windup": 0.33,
+   "cost": 9.0,
+   "cooldown": 0.68,
+   "windup": 0.32,
    "impacto": 0.39,
    "classe": "pesada",
    "style": "thrust",
-   "angle": 7.0,
-   "width": 0.36,
-   "targets": 1,
    "model": "lanca",
    "tint": "c9a36b",
    "name": "ITEM_LANCA_LONGA_NOME",
@@ -142,7 +197,22 @@
    "animacao": "estocada_lanca",
    "alinhar_ao_golpe": true,
    "valor": 45,
-   "porte": "haste"
+   "porte": "haste",
+   "corte": 0.75,
+   "golpes": [
+    {
+     "animacao": "estocada_lanca",
+     "passo": 0.3
+    },
+    {
+     "animacao": "estocada_lanca_2",
+     "tempo": 1.25,
+     "depois": 1.4,
+     "dano": 1.45,
+     "passo": 0.8,
+     "empurra": 1.6
+    }
+   ]
   },
   "unguento": {
    "tag": "TRATAMENTO",
@@ -178,16 +248,14 @@
   "adaga": {
    "tag": "ARMA",
    "weight": 0.8,
-   "damage": 10.0,
+   "damage": 9.0,
    "range": 0.8,
-   "cost": 4.5,
-   "cooldown": 0.3,
+   "cost": 2.5,
+   "cooldown": 0.27,
    "windup": 0.12,
    "impacto": 0.37,
    "classe": "leve",
    "style": "slash",
-   "angle": 35.0,
-   "targets": 1,
    "sneak_mult": 2.5,
    "proficiencias": [
     "laminas",
@@ -198,21 +266,46 @@
    "model": "adaga",
    "name": "ITEM_ADAGA_NOME",
    "description": "ITEM_ADAGA_DESC",
-   "valor": 12
+   "valor": 12,
+   "golpes": [
+    {
+     "animacao": "golpe_adaga",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga_2",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.2
+    },
+    {
+     "animacao": "golpe_adaga",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.2
+    },
+    {
+     "animacao": "golpe_adaga_3",
+     "tempo": 1.3,
+     "depois": 1.9,
+     "dano": 1.7,
+     "passo": 0.7
+    }
+   ]
   },
   "katana": {
    "tag": "ARMA",
    "weight": 1.4,
-   "damage": 17.0,
+   "damage": 15.0,
    "range": 2.0,
-   "cost": 8.5,
-   "cooldown": 0.38,
+   "cost": 4.0,
+   "cooldown": 0.34,
    "windup": 0.16,
    "impacto": 0.36,
    "classe": "leve",
    "style": "slash",
-   "angle": 40.0,
-   "targets": 2,
    "proficiencias": [
     "laminas",
     "espadas",
@@ -223,21 +316,41 @@
    "model": "katana",
    "name": "ITEM_KATANA_NOME",
    "description": "ITEM_KATANA_DESC",
-   "valor": 40
+   "valor": 40,
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "golpe_katana",
+     "passo": 0.6
+    },
+    {
+     "animacao": "golpe_katana_2",
+     "tempo": 0.8,
+     "depois": 0.6,
+     "dano": 0.8,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_katana",
+     "tempo": 1.35,
+     "depois": 2.0,
+     "dano": 1.6,
+     "passo": 1.2,
+     "empurra": 1.4
+    }
+   ]
   },
   "montante": {
    "tag": "ARMA",
    "weight": 5.5,
-   "damage": 47.0,
+   "damage": 32.0,
    "range": 2.0,
-   "cost": 15.0,
-   "cooldown": 1.04,
-   "windup": 0.45,
+   "cost": 8.0,
+   "cooldown": 0.84,
+   "windup": 0.42,
    "impacto": 0.45,
    "classe": "pesada",
    "style": "slash",
-   "angle": 80.0,
-   "targets": 4,
    "knockback": 4.5,
    "proficiencias": [
     "laminas",
@@ -250,21 +363,42 @@
    "name": "ITEM_MONTANTE_NOME",
    "description": "ITEM_MONTANTE_DESC",
    "valor": 80,
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.9,
+   "golpes": [
+    {
+     "animacao": "golpe_montante",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_montante_2",
+     "tempo": 0.75,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.45
+    },
+    {
+     "animacao": "golpe_montante_3",
+     "tempo": 1.15,
+     "depois": 1.35,
+     "dano": 1.4,
+     "passo": 0.5,
+     "empurra": 1.5,
+     "atordoa": 2.4
+    }
+   ]
   },
   "machado": {
    "tag": "ARMA",
    "weight": 2.8,
-   "damage": 22.0,
+   "damage": 17.0,
    "range": 1.1,
-   "cost": 9.0,
-   "cooldown": 0.57,
-   "windup": 0.26,
+   "cost": 6.0,
+   "cooldown": 0.51,
+   "windup": 0.25,
    "impacto": 0.41,
    "classe": "media",
    "style": "slash",
-   "angle": 45.0,
-   "targets": 2,
    "bleed": {
     "dps": 5.0,
     "time": 5.0
@@ -278,21 +412,42 @@
    "model": "machado",
    "name": "ITEM_MACHADO_NOME",
    "description": "ITEM_MACHADO_DESC",
-   "valor": 35
+   "valor": 35,
+   "corte": 0.7,
+   "golpes": [
+    {
+     "animacao": "golpe_machado",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_machado_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_machado",
+     "tempo": 1.35,
+     "depois": 1.5,
+     "dano": 1.5,
+     "passo": 0.45,
+     "empurra": 1.6,
+     "atordoa": 2.0
+    }
+   ]
   },
   "maca": {
    "tag": "ARMA",
    "weight": 3.2,
-   "damage": 27.0,
+   "damage": 21.0,
    "range": 1.0,
-   "cost": 9.5,
-   "cooldown": 0.6,
-   "windup": 0.26,
+   "cost": 6.5,
+   "cooldown": 0.53,
+   "windup": 0.25,
    "impacto": 0.4,
    "classe": "media",
    "style": "slash",
-   "angle": 40.0,
-   "targets": 1,
    "crush": 1.5,
    "stagger": 0.9,
    "knockback": 5.0,
@@ -305,22 +460,42 @@
    "model": "maca",
    "name": "ITEM_MACA_NOME",
    "description": "ITEM_MACA_DESC",
-   "valor": 40
+   "valor": 40,
+   "corte": 0.7,
+   "golpes": [
+    {
+     "animacao": "golpe_maca",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.85,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca",
+     "tempo": 1.4,
+     "depois": 1.5,
+     "dano": 1.5,
+     "passo": 0.4,
+     "empurra": 1.5,
+     "atordoa": 1.5
+    }
+   ]
   },
   "martelo": {
    "tag": "ARMA",
    "weight": 6.5,
-   "damage": 56.0,
+   "damage": 42.0,
    "range": 1.7,
-   "cost": 16.0,
-   "cooldown": 1.28,
-   "windup": 0.6,
+   "cost": 13.5,
+   "cooldown": 1.05,
+   "windup": 0.55,
    "impacto": 0.49,
    "classe": "pesada",
    "style": "smash",
-   "area_offset": 1.3,
-   "area_radius": 1.6,
-   "targets": 6,
    "crush": 1.3,
    "stagger": 1.0,
    "knockback": 6.0,
@@ -334,22 +509,36 @@
    "name": "ITEM_MARTELO_NOME",
    "description": "ITEM_MARTELO_DESC",
    "valor": 95,
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "pancada_martelo",
+     "passo": 0.35
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 1.1,
+     "depois": 1.25,
+     "dano": 1.35,
+     "passo": 0.45,
+     "empurra": 1.4,
+     "atordoa": 1.4,
+     "derruba": 1.0
+    }
+   ]
   },
   "alabarda": {
    "tag": "ARMA",
    "weight": 5.0,
-   "damage": 36.0,
+   "damage": 25.0,
    "range": 2.5,
-   "cost": 12.5,
-   "cooldown": 0.88,
-   "windup": 0.34,
+   "cost": 7.5,
+   "cooldown": 0.7,
+   "windup": 0.33,
    "impacto": 0.4,
    "classe": "pesada",
    "style": "thrust",
-   "angle": 7.0,
-   "width": 0.45,
-   "targets": 2,
    "knockback": 3.0,
    "proficiencias": [
     "hastes",
@@ -362,7 +551,31 @@
    "name": "ITEM_ALABARDA_NOME",
    "description": "ITEM_ALABARDA_DESC",
    "valor": 70,
-   "porte": "haste"
+   "porte": "haste",
+   "corte": 0.75,
+   "golpes": [
+    {
+     "animacao": "estocada_alabarda",
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_alabarda_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.95,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_foice",
+     "tempo": 1.35,
+     "depois": 1.4,
+     "dano": 1.4,
+     "passo": 0.4,
+     "empurra": 1.6,
+     "atordoa": 2.0,
+     "alinhar": false
+    }
+   ]
   },
   "arco": {
    "tag": "ARMA",
@@ -375,7 +588,6 @@
    "impacto": 0.52,
    "classe": "media",
    "style": "shoot",
-   "targets": 1,
    "ammo": "flecha",
    "ammo_extra": [
     "flecha_larga",
@@ -421,7 +633,6 @@
    "impacto": 0.17,
    "classe": "pesada",
    "style": "shoot",
-   "targets": 1,
    "ammo": "virote",
    "ammo_extra": [
     "virote_pesado"
@@ -1071,15 +1282,13 @@
   "espada_curta": {
    "tag": "ARMA",
    "weight": 1.8,
-   "damage": 20.0,
+   "damage": 16.0,
    "range": 1.3,
-   "cost": 7.0,
-   "cooldown": 0.44,
-   "windup": 0.19,
+   "cost": 3.5,
+   "cooldown": 0.38,
+   "windup": 0.17,
    "impacto": 0.38,
    "style": "slash",
-   "angle": 50.0,
-   "targets": 2,
    "valor": 30,
    "classe": "media",
    "proficiencias": [
@@ -1091,20 +1300,46 @@
    "animacao": "golpe_espada",
    "model": "espada_curta",
    "name": "ITEM_ESPADA_CURTA_NOME",
-   "description": "ITEM_ESPADA_CURTA_DESC"
+   "description": "ITEM_ESPADA_CURTA_DESC",
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.75,
+     "depois": 0.6,
+     "dano": 0.8,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_espada",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_espada_3",
+     "tempo": 1.15,
+     "depois": 1.5,
+     "dano": 1.3,
+     "passo": 0.6,
+     "empurra": 1.4
+    }
+   ]
   },
   "espada_larga": {
    "tag": "ARMA",
    "weight": 3.4,
-   "damage": 30.0,
+   "damage": 22.0,
    "range": 1.6,
-   "cost": 10.5,
-   "cooldown": 0.58,
-   "windup": 0.25,
+   "cost": 6.5,
+   "cooldown": 0.52,
+   "windup": 0.24,
    "impacto": 0.39,
    "style": "slash",
-   "angle": 58.0,
-   "targets": 3,
    "valor": 70,
    "classe": "media",
    "proficiencias": [
@@ -1116,21 +1351,41 @@
    "animacao": "golpe_espada",
    "model": "espada_larga",
    "name": "ITEM_ESPADA_LARGA_NOME",
-   "description": "ITEM_ESPADA_LARGA_DESC"
+   "description": "ITEM_ESPADA_LARGA_DESC",
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.95,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_3",
+     "tempo": 1.35,
+     "depois": 1.6,
+     "dano": 1.55,
+     "passo": 0.5,
+     "empurra": 2.0,
+     "atordoa": 1.6
+    }
+   ]
   },
   "florete": {
    "tag": "ARMA",
    "weight": 1.1,
-   "damage": 18.0,
+   "damage": 15.0,
    "range": 1.6,
-   "cost": 7.0,
-   "cooldown": 0.4,
-   "windup": 0.17,
+   "cost": 3.5,
+   "cooldown": 0.34,
+   "windup": 0.16,
    "impacto": 0.37,
    "style": "thrust",
-   "angle": 6.0,
-   "width": 0.25,
-   "targets": 1,
    "sneak_mult": 1.6,
    "valor": 55,
    "classe": "leve",
@@ -1143,20 +1398,40 @@
    "animacao": "estocada_florete",
    "model": "florete",
    "name": "ITEM_FLORETE_NOME",
-   "description": "ITEM_FLORETE_DESC"
+   "description": "ITEM_FLORETE_DESC",
+   "corte": 0.5,
+   "golpes": [
+    {
+     "animacao": "estocada_florete",
+     "passo": 0.4
+    },
+    {
+     "animacao": "estocada_florete",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_florete",
+     "tempo": 1.4,
+     "depois": 1.9,
+     "dano": 1.7,
+     "passo": 1.1,
+     "empurra": 1.3
+    }
+   ]
   },
   "alfanje": {
    "tag": "ARMA",
    "weight": 1.6,
-   "damage": 18.0,
+   "damage": 17.0,
    "range": 1.5,
-   "cost": 8.0,
-   "cooldown": 0.4,
-   "windup": 0.17,
+   "cost": 4.0,
+   "cooldown": 0.35,
+   "windup": 0.16,
    "impacto": 0.37,
    "style": "slash",
-   "angle": 48.0,
-   "targets": 2,
    "bleed": {
     "dps": 2.0,
     "time": 3.0
@@ -1172,20 +1447,40 @@
    "animacao": "golpe_espada",
    "model": "alfanje",
    "name": "ITEM_ALFANJE_NOME",
-   "description": "ITEM_ALFANJE_DESC"
+   "description": "ITEM_ALFANJE_DESC",
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.75,
+     "depois": 0.6,
+     "dano": 0.8,
+     "passo": 0.35
+    },
+    {
+     "animacao": "giro",
+     "tempo": 1.5,
+     "depois": 1.7,
+     "dano": 1.2,
+     "passo": 0.5,
+     "giro": 360
+    }
+   ]
   },
   "espadao": {
    "tag": "ARMA",
    "weight": 6.2,
-   "damage": 52.0,
+   "damage": 35.0,
    "range": 1.9,
-   "cost": 16.0,
-   "cooldown": 1.1,
-   "windup": 0.48,
+   "cost": 9.0,
+   "cooldown": 0.9,
+   "windup": 0.45,
    "impacto": 0.45,
    "style": "slash",
-   "angle": 82.0,
-   "targets": 4,
    "knockback": 5.0,
    "valor": 110,
    "classe": "pesada",
@@ -1199,20 +1494,40 @@
    "model": "espadao",
    "name": "ITEM_ESPADAO_NOME",
    "description": "ITEM_ESPADAO_DESC",
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.9,
+   "golpes": [
+    {
+     "animacao": "golpe_montante",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_montante_2",
+     "tempo": 0.8,
+     "depois": 0.85,
+     "passo": 0.4
+    },
+    {
+     "animacao": "golpe_montante_3",
+     "tempo": 1.2,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.5,
+     "empurra": 1.6,
+     "atordoa": 3.0
+    }
+   ]
   },
   "faca": {
    "tag": "ARMA",
    "weight": 0.4,
-   "damage": 8.0,
+   "damage": 9.0,
    "range": 0.8,
-   "cost": 3.5,
-   "cooldown": 0.26,
+   "cost": 2.0,
+   "cooldown": 0.23,
    "windup": 0.1,
    "impacto": 0.37,
    "style": "slash",
-   "angle": 35.0,
-   "targets": 1,
    "sneak_mult": 2.5,
    "valor": 10,
    "classe": "leve",
@@ -1224,20 +1539,45 @@
    "animacao": "golpe_adaga",
    "model": "faca",
    "name": "ITEM_FACA_NOME",
-   "description": "ITEM_FACA_DESC"
+   "description": "ITEM_FACA_DESC",
+   "golpes": [
+    {
+     "animacao": "golpe_adaga",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga_2",
+     "tempo": 0.8,
+     "depois": 0.65,
+     "dano": 0.8,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga",
+     "tempo": 0.8,
+     "depois": 0.65,
+     "dano": 0.8,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga_3",
+     "tempo": 1.2,
+     "depois": 1.8,
+     "dano": 1.4,
+     "passo": 0.6
+    }
+   ]
   },
   "punhal": {
    "tag": "ARMA",
    "weight": 0.7,
-   "damage": 12.0,
+   "damage": 11.0,
    "range": 0.8,
-   "cost": 5.0,
-   "cooldown": 0.32,
+   "cost": 3.0,
+   "cooldown": 0.29,
    "windup": 0.13,
    "impacto": 0.37,
    "style": "slash",
-   "angle": 30.0,
-   "targets": 1,
    "sneak_mult": 3.0,
    "bleed": {
     "dps": 2.0,
@@ -1253,20 +1593,38 @@
    "animacao": "golpe_adaga",
    "model": "punhal",
    "name": "ITEM_PUNHAL_NOME",
-   "description": "ITEM_PUNHAL_DESC"
+   "description": "ITEM_PUNHAL_DESC",
+   "golpes": [
+    {
+     "animacao": "golpe_adaga",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.2
+    },
+    {
+     "animacao": "golpe_adaga_3",
+     "tempo": 1.35,
+     "depois": 2.0,
+     "dano": 1.9,
+     "passo": 0.8
+    }
+   ]
   },
   "maca_cravos": {
    "tag": "ARMA",
    "weight": 3.4,
-   "damage": 25.0,
+   "damage": 19.0,
    "range": 1.1,
-   "cost": 9.5,
-   "cooldown": 0.6,
-   "windup": 0.26,
+   "cost": 6.5,
+   "cooldown": 0.52,
+   "windup": 0.25,
    "impacto": 0.4,
    "style": "slash",
-   "angle": 40.0,
-   "targets": 1,
    "crush": 1.4,
    "stagger": 0.7,
    "knockback": 4.0,
@@ -1284,20 +1642,41 @@
    "animacao": "golpe_maca",
    "model": "maca_cravos",
    "name": "ITEM_MACA_CRAVOS_NOME",
-   "description": "ITEM_MACA_CRAVOS_DESC"
+   "description": "ITEM_MACA_CRAVOS_DESC",
+   "corte": 0.7,
+   "golpes": [
+    {
+     "animacao": "golpe_maca",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.85,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca",
+     "tempo": 1.3,
+     "depois": 1.5,
+     "dano": 1.4,
+     "passo": 0.4,
+     "empurra": 1.4,
+     "atordoa": 1.5
+    }
+   ]
   },
   "estrela": {
    "tag": "ARMA",
    "weight": 4.3,
-   "damage": 35.0,
+   "damage": 25.0,
    "range": 1.2,
-   "cost": 12.0,
-   "cooldown": 0.78,
-   "windup": 0.32,
+   "cost": 8.5,
+   "cooldown": 0.62,
+   "windup": 0.31,
    "impacto": 0.41,
    "style": "slash",
-   "angle": 45.0,
-   "targets": 2,
    "crush": 1.5,
    "stagger": 1.0,
    "knockback": 5.5,
@@ -1311,21 +1690,34 @@
    "animacao": "golpe_maca",
    "model": "estrela",
    "name": "ITEM_ESTRELA_NOME",
-   "description": "ITEM_ESTRELA_DESC"
+   "description": "ITEM_ESTRELA_DESC",
+   "corte": 0.8,
+   "golpes": [
+    {
+     "animacao": "golpe_maca",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 1.2,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.45,
+     "empurra": 1.5,
+     "atordoa": 1.5
+    }
+   ]
   },
   "malho": {
    "tag": "ARMA",
    "weight": 9.5,
-   "damage": 70.0,
+   "damage": 51.0,
    "range": 1.8,
-   "cost": 19.0,
-   "cooldown": 1.55,
-   "windup": 0.72,
+   "cost": 18.0,
+   "cooldown": 1.25,
+   "windup": 0.66,
    "impacto": 0.5,
    "style": "smash",
-   "area_offset": 1.4,
-   "area_radius": 1.9,
-   "targets": 7,
    "crush": 1.4,
    "stagger": 1.3,
    "knockback": 7.0,
@@ -1340,21 +1732,35 @@
    "model": "malho",
    "name": "ITEM_MALHO_NOME",
    "description": "ITEM_MALHO_DESC",
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.9,
+   "golpes": [
+    {
+     "animacao": "pancada_martelo",
+     "passo": 0.3
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 1.15,
+     "depois": 1.3,
+     "dano": 1.4,
+     "passo": 0.4,
+     "empurra": 1.4,
+     "atordoa": 1.3,
+     "derruba": 1.4
+    }
+   ]
   },
   "martelo_guerra": {
    "tag": "ARMA",
    "weight": 3.8,
-   "damage": 40.0,
+   "damage": 30.0,
    "range": 1.5,
-   "cost": 12.0,
-   "cooldown": 0.95,
-   "windup": 0.42,
+   "cost": 8.5,
+   "cooldown": 0.78,
+   "windup": 0.38,
    "impacto": 0.47,
    "style": "smash",
-   "area_offset": 1.1,
-   "area_radius": 1.2,
-   "targets": 4,
    "crush": 1.4,
    "stagger": 0.9,
    "knockback": 5.0,
@@ -1369,20 +1775,42 @@
    "model": "martelo_guerra",
    "name": "ITEM_MARTELO_GUERRA_NOME",
    "description": "ITEM_MARTELO_GUERRA_DESC",
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.8,
+   "golpes": [
+    {
+     "animacao": "pancada_martelo",
+     "passo": 0.3
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.35
+    },
+    {
+     "animacao": "pancada_martelo",
+     "tempo": 1.25,
+     "depois": 1.4,
+     "dano": 1.45,
+     "passo": 0.45,
+     "empurra": 1.4,
+     "atordoa": 1.5,
+     "derruba": 0.8
+    }
+   ]
   },
   "machado_duplo": {
    "tag": "ARMA",
    "weight": 5.2,
-   "damage": 40.0,
+   "damage": 27.0,
    "range": 1.6,
-   "cost": 14.0,
-   "cooldown": 0.98,
-   "windup": 0.4,
+   "cost": 8.0,
+   "cooldown": 0.78,
+   "windup": 0.38,
    "impacto": 0.44,
    "style": "slash",
-   "angle": 60.0,
-   "targets": 3,
    "knockback": 4.0,
    "bleed": {
     "dps": 6.0,
@@ -1399,20 +1827,40 @@
    "model": "machado_duplo",
    "name": "ITEM_MACHADO_DUPLO_NOME",
    "description": "ITEM_MACHADO_DUPLO_DESC",
-   "porte": "duas"
+   "porte": "duas",
+   "corte": 0.8,
+   "golpes": [
+    {
+     "animacao": "golpe_montante",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_montante_2",
+     "tempo": 0.8,
+     "depois": 0.85,
+     "passo": 0.4
+    },
+    {
+     "animacao": "golpe_montante_3",
+     "tempo": 1.25,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.5,
+     "empurra": 1.6,
+     "atordoa": 2.6
+    }
+   ]
   },
   "picareta": {
    "tag": "ARMA",
    "weight": 2.8,
-   "damage": 26.0,
+   "damage": 23.0,
    "range": 1.3,
-   "cost": 9.5,
-   "cooldown": 0.62,
-   "windup": 0.27,
+   "cost": 8.0,
+   "cooldown": 0.54,
+   "windup": 0.26,
    "impacto": 0.41,
    "style": "slash",
-   "angle": 30.0,
-   "targets": 1,
    "crush": 1.8,
    "stagger": 0.4,
    "valor": 45,
@@ -1425,21 +1873,34 @@
    "animacao": "golpe_machado",
    "model": "picareta",
    "name": "ITEM_PICARETA_NOME",
-   "description": "ITEM_PICARETA_DESC"
+   "description": "ITEM_PICARETA_DESC",
+   "corte": 0.5,
+   "golpes": [
+    {
+     "animacao": "golpe_machado",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_machado",
+     "tempo": 1.25,
+     "depois": 1.5,
+     "dano": 1.35,
+     "passo": 0.4,
+     "atordoa": 1.8,
+     "abre": 2.5
+    }
+   ]
   },
   "tridente": {
    "tag": "ARMA",
    "weight": 3.4,
-   "damage": 27.0,
+   "damage": 20.0,
    "range": 2.1,
-   "cost": 11.0,
-   "cooldown": 0.7,
-   "windup": 0.3,
+   "cost": 7.0,
+   "cooldown": 0.58,
+   "windup": 0.28,
    "impacto": 0.39,
    "style": "thrust",
-   "angle": 7.0,
-   "width": 0.5,
-   "targets": 2,
    "alinhar_ao_golpe": true,
    "valor": 65,
    "classe": "media",
@@ -1452,20 +1913,41 @@
    "model": "tridente",
    "name": "ITEM_TRIDENTE_NOME",
    "description": "ITEM_TRIDENTE_DESC",
-   "porte": "haste"
+   "porte": "haste",
+   "corte": 0.75,
+   "golpes": [
+    {
+     "animacao": "estocada_lanca",
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_lanca_2",
+     "tempo": 0.8,
+     "depois": 0.75,
+     "dano": 0.85,
+     "passo": 0.3
+    },
+    {
+     "animacao": "estocada_lanca",
+     "tempo": 1.3,
+     "depois": 1.5,
+     "dano": 1.4,
+     "passo": 0.6,
+     "atordoa": 2.4,
+     "puxa": 0.8
+    }
+   ]
   },
   "foice": {
    "tag": "ARMA",
    "weight": 4.0,
-   "damage": 38.0,
+   "damage": 28.0,
    "range": 1.8,
-   "cost": 13.0,
-   "cooldown": 1.0,
-   "windup": 0.42,
+   "cost": 7.0,
+   "cooldown": 0.8,
+   "windup": 0.4,
    "impacto": 0.44,
    "style": "slash",
-   "angle": 85.0,
-   "targets": 4,
    "bleed": {
     "dps": 4.0,
     "time": 3.0
@@ -1481,7 +1963,30 @@
    "model": "foice",
    "name": "ITEM_FOICE_NOME",
    "description": "ITEM_FOICE_DESC",
-   "porte": "haste"
+   "porte": "haste",
+   "corte": 0.9,
+   "golpes": [
+    {
+     "animacao": "golpe_foice",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_foice_2",
+     "tempo": 0.8,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_foice",
+     "tempo": 1.2,
+     "depois": 1.4,
+     "dano": 1.4,
+     "passo": 0.5,
+     "puxa": 0.7,
+     "atordoa": 1.6
+    }
+   ]
   },
   "arco_longo": {
    "tag": "ARMA",
@@ -1493,7 +1998,6 @@
    "windup": 0.45,
    "impacto": 0.52,
    "style": "shoot",
-   "targets": 1,
    "ammo": "flecha",
    "ammo_extra": [
     "flecha_larga",
@@ -1541,7 +2045,6 @@
    "windup": 0.3,
    "impacto": 0.17,
    "style": "shoot",
-   "targets": 1,
    "ammo": "virote",
    "ammo_extra": [
     "virote_pesado"
@@ -1575,7 +2078,6 @@
    "windup": 0.3,
    "impacto": 0.5,
    "style": "shoot",
-   "targets": 1,
    "ammo": "pedra",
    "projectile_speed": 18.0,
    "pierce": 1,
@@ -2905,15 +3407,13 @@
   "maca_carcereiro": {
    "tag": "ARMA",
    "weight": 3.4,
-   "damage": 29.0,
+   "damage": 19.0,
    "range": 1.3,
-   "cost": 9.5,
-   "cooldown": 0.6,
-   "windup": 0.26,
+   "cost": 5.5,
+   "cooldown": 0.52,
+   "windup": 0.25,
    "impacto": 0.4,
    "style": "slash",
-   "angle": 40.0,
-   "targets": 1,
    "crush": 1.4,
    "stagger": 0.7,
    "knockback": 4.0,
@@ -2934,21 +3434,48 @@
    "unico": {
     "ferida": 0.5
    },
-   "model": "maca_carcereiro"
+   "model": "maca_carcereiro",
+   "corte": 0.75,
+   "golpes": [
+    {
+     "animacao": "golpe_maca",
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.85,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca",
+     "tempo": 0.85,
+     "depois": 0.7,
+     "dano": 0.9,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 1.35,
+     "depois": 1.5,
+     "dano": 1.7,
+     "passo": 0.5,
+     "empurra": 1.6,
+     "atordoa": 1.8
+    }
+   ]
   },
   "malho_capataz": {
    "tag": "ARMA",
    "weight": 9.5,
-   "damage": 74.0,
+   "damage": 48.0,
    "range": 1.7,
-   "cost": 19.0,
-   "cooldown": 1.55,
-   "windup": 0.72,
+   "cost": 13.5,
+   "cooldown": 1.22,
+   "windup": 0.64,
    "impacto": 0.5,
    "style": "smash",
-   "area_offset": 1.4,
-   "area_radius": 1.9,
-   "targets": 7,
    "crush": 1.4,
    "stagger": 1.3,
    "knockback": 7.0,
@@ -2966,21 +3493,43 @@
    "unico": {
     "tremor": 3
    },
-   "model": "malho_capataz"
+   "model": "malho_capataz",
+   "corte": 0.92,
+   "golpes": [
+    {
+     "animacao": "pancada_martelo",
+     "passo": 0.3
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 0.9,
+     "depois": 0.85,
+     "dano": 0.95,
+     "passo": 0.35
+    },
+    {
+     "animacao": "pancada_martelo",
+     "tempo": 1.15,
+     "depois": 1.35,
+     "dano": 1.5,
+     "passo": 0.5,
+     "empurra": 1.5,
+     "atordoa": 1.4,
+     "derruba": 1.6
+    }
+   ]
   },
   "montante_abade": {
    "tag": "ARMA",
    "weight": 5.5,
-   "damage": 52.0,
+   "damage": 33.0,
    "range": 1.9,
-   "cost": 15.0,
-   "cooldown": 1.04,
-   "windup": 0.45,
+   "cost": 6.5,
+   "cooldown": 0.84,
+   "windup": 0.42,
    "impacto": 0.45,
    "classe": "pesada",
    "style": "slash",
-   "angle": 80.0,
-   "targets": 4,
    "knockback": 4.5,
    "proficiencias": [
     "laminas",
@@ -2998,20 +3547,48 @@
     "vida": 6.0
    },
    "model": "montante_abade",
-   "escala_modelo": 1.12
+   "escala_modelo": 1.12,
+   "corte": 0.92,
+   "golpes": [
+    {
+     "animacao": "golpe_montante",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_montante_2",
+     "tempo": 0.75,
+     "depois": 0.7,
+     "dano": 0.85,
+     "passo": 0.45
+    },
+    {
+     "animacao": "golpe_montante",
+     "tempo": 0.75,
+     "depois": 0.7,
+     "dano": 0.95,
+     "passo": 0.45
+    },
+    {
+     "animacao": "golpe_montante_3",
+     "tempo": 1.15,
+     "depois": 1.35,
+     "dano": 1.5,
+     "passo": 0.7,
+     "empurra": 1.6,
+     "atordoa": 3.0
+    }
+   ]
   },
   "foice_prioresa": {
    "tag": "ARMA",
    "weight": 4.0,
-   "damage": 43.0,
+   "damage": 30.0,
    "range": 1.8,
-   "cost": 13.0,
-   "cooldown": 1.0,
-   "windup": 0.42,
+   "cost": 6.0,
+   "cooldown": 0.8,
+   "windup": 0.4,
    "impacto": 0.44,
    "style": "slash",
-   "angle": 85.0,
-   "targets": 4,
    "bleed": {
     "dps": 4.0,
     "time": 3.0
@@ -3031,21 +3608,49 @@
     "ceifa": 0.55
    },
    "model": "foice_prioresa",
-   "escala_modelo": 1.14
+   "escala_modelo": 1.14,
+   "corte": 0.92,
+   "golpes": [
+    {
+     "animacao": "golpe_foice",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_foice_2",
+     "tempo": 0.75,
+     "depois": 0.7,
+     "dano": 0.85,
+     "passo": 0.4
+    },
+    {
+     "animacao": "golpe_foice",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.9,
+     "passo": 0.4
+    },
+    {
+     "animacao": "giro",
+     "tempo": 1.3,
+     "depois": 1.5,
+     "dano": 1.5,
+     "passo": 0.5,
+     "giro": 360,
+     "puxa": 0.8,
+     "atordoa": 1.6
+    }
+   ]
   },
   "martelo_fornalha": {
    "tag": "ARMA",
    "weight": 3.8,
-   "damage": 48.0,
+   "damage": 33.0,
    "range": 1.6,
-   "cost": 12.0,
-   "cooldown": 0.95,
-   "windup": 0.42,
+   "cost": 7.0,
+   "cooldown": 0.78,
+   "windup": 0.38,
    "impacto": 0.47,
    "style": "smash",
-   "area_offset": 1.1,
-   "area_radius": 1.2,
-   "targets": 4,
    "crush": 1.4,
    "stagger": 0.9,
    "knockback": 5.0,
@@ -3064,7 +3669,38 @@
     "queima": 7.0,
     "brasa": 26.0
    },
-   "model": "martelo_fornalha"
+   "model": "martelo_fornalha",
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "pancada_martelo",
+     "passo": 0.35
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 0.8,
+     "depois": 0.75,
+     "dano": 0.9,
+     "passo": 0.4
+    },
+    {
+     "animacao": "pancada_martelo",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.95,
+     "passo": 0.4
+    },
+    {
+     "animacao": "pancada_martelo_2",
+     "tempo": 1.25,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.5,
+     "empurra": 1.5,
+     "atordoa": 1.6,
+     "derruba": 1.0
+    }
+   ]
   }
  }
 }

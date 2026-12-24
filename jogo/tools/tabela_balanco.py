@@ -3,12 +3,13 @@
 Uso (da pasta jogo/):
     python3 tools/tabela_balanco.py [itens.json] [inimigos.json] [proficiencias.json]
 
-Para cada arma, no domínio 1 e sem talentos nem habilidades: alcance (nas armas
-corpo a corpo é o da hitbox, medido por tools/medir_alcance.gd), tempo do golpe
-(preparo e ciclo até o próximo golpe, com o delay do peso), quando a esquiva libera, dano por segundo num alvo (com
-sangramento), contra blindado, fôlego por golpe, quantos golpes seguidos um
-fôlego cheio aguenta, e quantos golpes e quanto tempo para derrubar cada
-monstro no 1º andar. O mesmo modelo de tempo de DungeonPlayer.attack.
+Para cada arma, no domínio 1 e sem talentos nem habilidades: o dano de cada
+passo da sequência ("golpes"), alcance (nas armas corpo a corpo é o da hitbox,
+medido por tools/medir_alcance.gd), preparo do primeiro passo, ciclo da
+sequência inteira com o delay do peso, dano por segundo num monstro (com
+sangramento) e em blindado, fôlego por golpe e quanto tempo um fôlego cheio
+aguenta, a parte do dano que sobra a cada corpo a mais, e quantos golpes e
+quanto tempo para derrubar cada monstro no 1º andar.
 """
 import json
 import math
@@ -31,41 +32,55 @@ armas["(punhos)"] = punhos
 NOMES = {"corrompido": "Corr.", "espreitador": "Espr.", "guardiao": "Guard.", "brutamontes": "Brut.", "chefe": "Chefe"}
 
 
+CORTE = {"slash": 0.8, "thrust": 0.65, "smash": 0.75}  # CharacterSheet.CUT
 PESO = 0.1  # DungeonPlayer.DELAY_PER_KG: segundos a mais por kg, só para golpear de novo
 
 
-def ciclo(a):
-    """Preparo, golpe (lentidão e esquiva contam daqui) e ciclo até o próximo golpe."""
+def passos(a):
+    """Preparo, golpe (até o próximo passo) e dano de cada passo da sequência ("golpes")."""
     w = float(a.get("windup", 0.22))
-    c = max(float(a.get("cooldown", 0.62)), w + 0.15)
-    return w, c, c + PESO * float(a.get("weight", 0.0))
+    depois = max(0.0, float(a.get("cooldown", 0.62)) - w)
+    lista = []
+    for g in a.get("golpes", [{}]):
+        pw = w * float(g.get("tempo", 1))
+        lista.append((pw, max(pw + depois * float(g.get("depois", 1)), pw + 0.15), float(a["damage"]) * float(g.get("dano", 1))))
+    return lista
+
+
+def derrubar(vida, seq, peso, mult):
+    """Golpes e segundos até a vida acabar, tocando a sequência sem parar (o peso conta depois do último passo)."""
+    t, n = 0.0, 0
+    while True:
+        for i, (w, golpe, dano) in enumerate(seq):
+            n += 1
+            vida -= dano * mult
+            if vida <= 0:
+                return n, t + w
+            t += golpe + (peso if i == len(seq) - 1 else 0.0)
 
 
 def linha(nome, a):
-    w, golpe, c = ciclo(a)
-    dano = float(a["damage"])
+    seq = passos(a)
+    peso = PESO * float(a.get("weight", 0.0))
+    c = sum(g for _, g, _ in seq) + peso
+    dano = sum(d for _, _, d in seq)
     sangra = float(a.get("bleed", {}).get("dps", 0.0))
-    dps = dano / c + sangra
-    blind = dano * float(a.get("crush", 1.0)) / c
     custo = float(a.get("cost", 10.0))
-    # Regeneração quando a lentidão do golpe acabou (último 10% do golpe e o delay do peso).
-    liquido = custo - REGEN * (c - 0.9 * golpe)
-    seguidos = "%.0f" % (100.0 / liquido) if liquido > 0 else "sem fim"
-    esquiva = w + (golpe - w) * 0.5
+    # O fôlego volta nos últimos 10% do golpe final e no delay do peso.
+    gasto = (custo * len(seq) - REGEN * (peso + 0.1 * seq[-1][1])) / c
+    dura = "%.0f s" % (100.0 / gasto) if gasto > 1.0 else "sem fim"
+    esmaga = float(a.get("crush", 1.0))
     mortes = []
     for m in ["corrompido", "espreitador", "guardiao", "brutamontes", "chefe"]:
         info = monstros[m]
-        vida = float(info["health"])
-        por_golpe = dano * (float(a.get("crush", 1.0)) if info.get("armored") else 1.0)
-        golpes = math.ceil(vida / por_golpe)
-        mortes.append("%d (%.1f s)" % (golpes, w + (golpes - 1) * c))
-    alvos = a.get("targets", 1)
-    return "| %s | %.0f | %.1f | %.2f | %.2f | %.2f | %.0f | %.0f | %.1f | %s | %s | %s |" % (
-        nome, dano, float(a.get("range", 1.5)), w, c, esquiva, dps, blind, custo, seguidos, alvos, " | ".join(mortes))
+        mortes.append("%d (%.1f s)" % derrubar(float(info["health"]), seq, peso, esmaga if info.get("armored") else 1.0))
+    corte = "" if a["style"] == "shoot" else "%d%%" % round(100 * float(a.get("corte", CORTE[a["style"]])))
+    return "| %s | %s | %.1f | %.2f | %.2f | %.0f | %.0f | %.1f | %s | %s | %s |" % (
+        nome, "+".join("%.0f" % d for _, _, d in seq), float(a.get("range", 1.5)), seq[0][0], c, dano / c + sangra, dano * esmaga / c + sangra, custo, dura, corte, " | ".join(mortes))
 
 
-print("| Arma | Dano | Alcance | Preparo | Ciclo | Esquiva | DPS | DPS blind. | Fôlego | Seguidos | Alvos | " + " | ".join(NOMES.values()) + " |")
-print("|" + " --- |" * (11 + len(NOMES)))
+print("| Arma | Sequência | Alcance | Preparo | Ciclo | DPS | DPS blind. | Fôlego | Dura | Atravessa | " + " | ".join(NOMES.values()) + " |")
+print("|" + " --- |" * (10 + len(NOMES)))
 for nome, a in armas.items():
     print(linha(nome, a))
 print()

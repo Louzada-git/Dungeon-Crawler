@@ -65,35 +65,45 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	if sheet != null and sheet.enabled and data.has("proficiencias"):
 		var path: Array = data["proficiencias"]
 		_row(grid, "Domínio", "nível %d  ·  +%d%% dano, −%d%% fôlego" % [sheet.mastery(path), roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)])
+	var combo: int = Techniques.steps(data).size()
 	_row(grid, "Dano", "%d" % int(data["damage"]))
+	if combo > 1:
+		var blows: PackedStringArray = []
+		for i in combo:
+			blows.append(UiStyle.num(roundf(Techniques.step(data, i)["damage"])))
+		_row(grid, "Sequência", "%d golpes: %s" % [combo, " + ".join(blows)])
+		var last: String = Techniques.step_text(data, combo - 1)
+		if last != "":
+			_row(grid, "Último golpe", last)
 	_row(grid, "Alcance", "%s m" % UiStyle.fmt(float(data.get("range", 1.5)), 1))
 	_row(grid, "Fôlego por golpe", UiStyle.num(float(data.get("cost", 10))))
-	var windup: float = float(data.get("windup", 0.22))
-	var delay: float = maxf(float(data.get("cooldown", 0.62)), windup + 0.15) - windup
+	var first: Dictionary = Techniques.step(data, 0)
+	var end: Dictionary = Techniques.step(data, combo - 1)
+	var windup: float = float(first["windup"])
+	var delay: float = maxf(float(end["cooldown"]) - float(end["windup"]), 0.15)
 	var heavy: float = DungeonPlayer.weight_delay(data)
 	_row(grid, "Peso do golpe", {"leve": "Leve", "media": "Médio", "pesada": "Pesado"}.get(str(data.get("classe", "media")), "Médio"))
 	_row(grid, "Preparação", "%s s" % UiStyle.fmt(windup, 2))
-	_row(grid, "Delay depois do golpe", "%s s  ·  esquiva em %s s" % [UiStyle.fmt(delay + heavy, 2), UiStyle.fmt(delay * DungeonPlayer.DODGE_AFTER, 2)])
+	_row(grid, "Delay depois do último" if combo > 1 else "Delay depois do golpe", "%s s  ·  esquiva em %s s" % [UiStyle.fmt(delay + heavy, 2), UiStyle.fmt(delay * DungeonPlayer.DODGE_AFTER, 2)])
 	if heavy > 0.0:
 		_row(grid, "", "inclui %s s do peso (só para golpear de novo)" % UiStyle.fmt(heavy, 2))
-	var targets: int = int(data.get("targets", 1))
 	match style:
 		"thrust":
 			_row(grid, "Golpe", "Estocada: acerta o que a ponta e a haste tocam")
-			_row(grid, "Alvos", "atravessa até %d" % targets if targets > 1 else "primeiro da linha")
 		"smash":
-			_row(grid, "Golpe", "Pancada de cima: acerta onde a cabeça bate")
-			_row(grid, "Alvos", "todos que ela tocar (até %d)" % targets)
+			_row(grid, "Golpe", "Pancada de cima: acerta o que a cabeça toca")
 		"shoot":
 			var pierce: int = int(data.get("pierce", 1))
 			_row(grid, "Golpe", "Disparo à distância")
-			_row(grid, "Alvos", "atravessa até %d" % pierce if pierce > 1 else "primeiro atingido")
+			_row(grid, "Atravessa", "até %d inimigos" % pierce if pierce > 1 else "para no primeiro")
 			for ammo in Items.ammo_list(data):
 				var have: String = ("  ·  %d na mochila" % inventory.count(ammo)) if inventory != null else ""
 				_row(grid, "Munição", str(Items.info(ammo).get("name", ammo)) + have)
 		_:
 			_row(grid, "Golpe", "Corte: acerta o que a lâmina toca no movimento")
-			_row(grid, "Alvos", "até %d" % targets if targets > 1 else "um")
+	if style != "shoot":
+		var left: float = float(data.get("corte", CharacterSheet.CUT.get(style, 0.8)))
+		_row(grid, "Atravessa", "%d%% do dano em cada corpo a mais" % roundi(left * 100))
 	var specials: Array = []
 	if data.has("sneak_mult"):
 		specials.append("Furtivo: dano ×%s em monstro desprevenido" % UiStyle.fmt(float(data["sneak_mult"]), 1))

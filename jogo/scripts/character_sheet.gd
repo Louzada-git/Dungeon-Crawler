@@ -13,6 +13,10 @@ class_name CharacterSheet
 ## - Experience fades when mastery is far above the monster's floor
 ##   (beating weak monsters does not keep teaching).
 
+## Share of the damage left for each body after the first in the same blow, by
+## style, when the weapon does not have its own "corte".
+const CUT := {"slash": 0.8, "thrust": 0.65, "smash": 0.75}
+
 signal level_up(branch: String, level: int)
 signal perk_unlocked(branch: String, perk: Dictionary)
 
@@ -174,8 +178,13 @@ static func base_stats(item_id: String) -> Dictionary:
 	if item_id == "":
 		var fists: Dictionary = ProficiencyTree.section("punhos").duplicate(true)
 		fists.erase("_sobre")
-		return fists
-	return Items.info(item_id).duplicate(true)
+		return _with_cut(fists)
+	return _with_cut(Items.info(item_id).duplicate(true))
+
+static func _with_cut(stats: Dictionary) -> Dictionary:
+	if stats.has("damage") and CUT.has(str(stats.get("style", ""))) and not stats.has("corte"):
+		stats["corte"] = CUT[str(stats["style"])]
+	return stats
 
 func path_xp(path: Array) -> float:
 	var total: float = 0.0
@@ -236,18 +245,17 @@ func weapon_stats(item_id: String) -> Dictionary:
 		for perk in active_perks(branch):
 			var mods: Dictionary = perk.get("mods", {})
 			for key in mods:
-				if not (stats.has(key) or key == "recover_bonus" or key.contains(".")):
-					continue
-				if key.contains("."):
-					var parts: PackedStringArray = key.split(".")
+				var parts: PackedStringArray = str(key).split(".")
+				if parts[0] in ["primeiro", "ultimo", "todos"]:
+					# A step of the weapon's combo ("ultimo.dano").
+					Techniques.apply(stats, {"golpes": parts[0], "campo": parts[1], "soma": mods[key]}, str(stats.get("style", "slash")))
+				elif parts.size() > 1:
 					if stats.has(parts[0]) and stats[parts[0]] is Dictionary:
 						stats[parts[0]][parts[1]] = float(stats[parts[0]].get(parts[1], 0.0)) + float(mods[key])
-				elif stats.has(key) or key in ["recover_bonus"]:
-					var value: float = float(stats.get(key, 0.0)) + float(mods[key])
-					if key == "targets":
-						stats[key] = int(value)
-					else:
-						stats[key] = value
+				elif stats.has(key) or key == "recover_bonus":
+					stats[key] = float(stats.get(key, 0.0)) + float(mods[key])
+	if stats.has("corte"):
+		stats["corte"] = minf(1.0, float(stats["corte"]))
 	stats["damage"] = float(stats["damage"]) * damage_mult(path)
 	stats["cost"] = maxf(1.0, float(stats.get("cost", 10.0)) * cost_mult(path))
 	stats["mastery"] = mastery(path)
