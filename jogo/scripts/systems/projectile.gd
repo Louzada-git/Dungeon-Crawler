@@ -62,6 +62,10 @@ func _physics_process(delta: float) -> void:
 					ContainerSystem.add_ground(game, enemy.global_position, ammo, 1)
 			queue_free()
 			return
+	if Breakables.at_point(game, from, end):
+		_fall()
+		queue_free()
+		return
 	global_position = end
 	traveled += step
 	if not wall.is_empty() or traveled >= max_distance:

@@ -24,6 +24,7 @@ static func resolve_player_attack(game: DungeonGame) -> void:
 	var head: Vector3 = _head(game, samples)
 	if style == "smash":
 		_smash_fx(game, head, not touched.is_empty())
+	Breakables.swing(game, samples)
 	var limit: int = mini(touched.size(), int(weapon.get("targets", 6 if style == "smash" else 1)))
 	var notes: Array = []
 	# Techniques may strike more than once (Golpe duplo, Sequência de socos).
@@ -86,15 +87,21 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 		hit["stagger"] = float(weapon["stagger"])
 	if weapon.has("knockback"):
 		hit["knockback"] = float(weapon["knockback"])
+	if weapon.has("crush") or str(weapon.get("style", "")) == "smash":
+		hit["crush"] = true
+	amount = game.relics.before_hit(game, enemy, amount)
 	var before: float = enemy.health
 	var path: Array = weapon.get("proficiencias", [])
 	# Strong blows (sneak attacks, crushed armour, heavy stuns) get a bigger burst.
 	var strong: bool = note != "" or float(weapon.get("stagger", 0.0)) >= 1.1 or float(weapon.get("knockback", 3.0)) >= 6.0
+	hit["forte"] = strong
 	enemy.receive_damage(amount, direction, hit)
+	game.hit_stop(0.075 if strong else 0.035)
 	Vfx.enemy_hit(game, enemy, strong, weapon.has("crush"))
 	# Practice: the monster teaches in proportion to the damage that landed.
 	var dealt: float = clampf(minf(amount, before), 0.0, before)
 	game.sheet.award_damage(enemy, dealt, path)
+	game.relics.after_hit(game, enemy, dealt)
 	# Bálsamo (Tratamento): each blow that lands heals the adventurer.
 	if weapon.has("cura") and dealt > 0.0 and game.player.health > 0.0:
 		game.player.health = minf(game.player.max_health, game.player.health + float(weapon["cura"]))
@@ -118,7 +125,8 @@ static func _shoot_one(game: DungeonGame, weapon: Dictionary, spread: float) -> 
 	var player = game.player
 	var ammo: String = game.ammo_for(weapon)
 	if ammo != "":
-		if not game.inventory.remove(ammo, 1):
+		var free: bool = game.relics.on("municao") and randf() < game.relics.sum("municao")
+		if not free and not game.inventory.remove(ammo, 1):
 			game.message("Sem munição.", 1.5)
 			return
 		weapon = Items.with_ammo(weapon, ammo)
@@ -129,7 +137,7 @@ static func _shoot_one(game: DungeonGame, weapon: Dictionary, spread: float) -> 
 	shot.direction = player.attack_facing.normalized().rotated(Vector3.UP, spread)
 	shot.speed = float(weapon.get("projectile_speed", 22.0))
 	shot.max_distance = float(weapon.get("range", 14.0))
-	shot.pierce = int(weapon.get("pierce", 1))
+	shot.pierce = int(weapon.get("pierce", 1)) + int(game.relics.sum("perfura"))
 	game.add_child(shot)
 	shot.global_position = player.position + Vector3(0, 1.15, 0) + shot.direction * 0.45
 	game.sound.play_at("swing", player.global_position, 0.5)
