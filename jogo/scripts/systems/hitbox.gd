@@ -94,7 +94,7 @@ static func enemy_body(enemy) -> Array:
 		# The body is where the model is, also while it throws itself into a blow.
 		at += Vector3(enemy.visual.position.x, 0, enemy.visual.position.z)
 	var r: float = float(enemy.stats.get("radius", 0.4))
-	if enemy.down:
+	if enemy.down or TechniqueMoves.fallen(enemy):
 		return [[at + Vector3(0, r, 0), at + Vector3(0, maxf(r, 0.75 - r), 0), r]]
 	var size: float = float(enemy.stats.get("scale", 1.0))
 	var list: Array = enemy.stats.get("corpo", BODIES.get(str(enemy.stats.get("model", "")), []))

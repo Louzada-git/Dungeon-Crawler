@@ -35,7 +35,7 @@ static func resolve_player_attack(game: DungeonGame) -> void:
 ## numbers are in player.attack_weapon).
 static func begin(game: DungeonGame, anim: String, seconds: float) -> Swing:
 	var weapon: Dictionary = game.player.attack_weapon
-	var swing := Swing.of_player(game, weapon, game.player.attack_item, anim, seconds)
+	var swing := Swing.of_player(game, weapon, TechniqueMoves.striker(weapon, game.player.attack_item), anim, seconds)
 	# Bodies already cut in this blow, and whether the head has hit the ground.
 	# Weak: the swing holds these callbacks, they must not hold it back.
 	var me: WeakRef = weakref(swing)
@@ -163,6 +163,7 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 		enemy.apply_bleed(float(weapon["bleed"].get("dps", 4.0)), float(weapon["bleed"].get("time", 4.0)), path)
 		if note == "":
 			note = "Ferida aberta: o monstro sangra."
+	TechniqueMoves.on_land(game, enemy, weapon, direction)
 	return note
 
 ## Releases a projectile and spends one unit of ammunition.

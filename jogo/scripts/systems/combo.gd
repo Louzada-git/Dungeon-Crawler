@@ -110,7 +110,9 @@ static func pick(wanted: String, step: Dictionary, weapon: Dictionary, animator:
 		return DungeonPlayer.attack_animation_for(weapon, animator)
 	var cut: int = wanted.rfind("_")
 	var plain: String = wanted.substr(0, cut) if cut > 0 and wanted.substr(cut + 1).is_valid_int() else ""
-	for id in [wanted, plain, str(step.get("animacao_base", ""))]:
+	# Poles and two-handed weapons have their own giro, salto_golpe and investida.
+	var carried: String = wanted + "_" + str(weapon.get("porte", "")) if wanted != "" and weapon.has("porte") else ""
+	for id in [carried, wanted, plain, str(step.get("animacao_base", ""))]:
 		if id != "" and animator.has_animation(id):
 			return id
 	return DungeonPlayer.attack_animation_for(weapon, animator)
