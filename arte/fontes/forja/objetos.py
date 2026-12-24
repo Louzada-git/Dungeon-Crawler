@@ -431,6 +431,22 @@ def _(e, r):
     e.tubo("clara", [(0, 0.90, 0), (0, 1.06, 0), (0, 1.16, 0)], [0.075, 0.055, 0.075], 0.03); e.bola("clara", (0, 1.24, 0), (0.085, 0.10, 0.085), None, 0.02); e.cone("clara", (0, 1.30, 0), (0, 1.40, 0), 0.05, 0.006, 0.03)
 
 
+@obj("escada", tri=1300, tam=256, rugas=0.006, passo=0.0125, semente=4)
+def _(e, r):
+    # Degraus soltos de laje, com o lado comido e limo nos cantos; sobe para trás (-Z).
+    for i in range(6):
+        y, z = 0.24 * i, 0.0 - 0.32 * i - 0.0; ultimo = i == 5
+        if i: e.caixa("pedra", (0, y * 0.5 - 0.02, z - 0.02), (1.52, y, 0.34), None, 0.02, 0.0)
+        x = -0.84
+        while x < 0.80:      # cada degrau em duas ou três lajes desencontradas
+            w = min(r.uniform(0.48, 0.80), 0.84 - x); w = 0.84 - x if 0.84 - x - w < 0.25 else w
+            if y + 0.10 <= 1.21: e.caixa("clara" if r.uniform() < 0.4 else "pedra", (x + w / 2, y + 0.045 if i < 5 else 1.155, z - 0.01), (w - 0.012, 0.090, 0.345), rot(x=r.uniform(-1.5, 1.5), z=r.uniform(-1.2, 1.2)), 0.018, 0.0)
+            x += w
+        for s in (-1, 1):
+            if r.uniform() < 0.6: e.caixa("pedra", (s * 0.85, y + 0.09, z + 0.15), V([0.14, 0.12, 0.13]) * r.uniform(0.7, 1.2), rot(*r.uniform(0, 80, 3)), 0.0, 0.012, tira=True)
+    for x, z, t in ((0.70, 0.12, 0.10), (-0.74, 0.10, 0.07)): e.caixa("pedra", (x, t * 0.4, z), (t * 1.3, t, t), rot(*r.uniform(-20, 40, 3)), 0.014, 0.0)
+
+
 @obj("lapide", tri=1200, tam=256, luzes=("runa",), rugas=0.005, passo=0.0105)
 def _(e, r):
     g = rot(x=-6)
