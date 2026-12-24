@@ -28,7 +28,7 @@ static func build(id: String, count: int = 1, equipped: bool = false) -> Control
 	head.add_child(names)
 	names.add_child(UiStyle.label(str(data.get("name", id)), 15, UiStyle.TEXT, "semibold"))
 	var cat: Array = UiStyle.category(str(data.get("tag", "")))
-	var subtitle: String = cat[0] + ("  ·  em mãos" if equipped else "")
+	var subtitle: String = cat[0] + (", em mãos" if equipped else "")
 	names.add_child(UiStyle.label(subtitle, 12, cat[1], "medium"))
 	var rule := ColorRect.new()
 	rule.color = UiStyle.BORDER_SOFT
@@ -64,7 +64,7 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	_row(grid, "Empunhadura", "Duas mãos" if int(data.get("maos", 1)) == 2 else "Uma mão")
 	if sheet != null and sheet.enabled and data.has("proficiencias"):
 		var path: Array = data["proficiencias"]
-		_row(grid, "Domínio", "nível %d  ·  +%d%% dano, −%d%% fôlego" % [sheet.mastery(path), roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)])
+		_row(grid, "Domínio", "nível %d (+%d%% de dano, −%d%% de fôlego)" % [sheet.mastery(path), roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)])
 	var combo: int = Techniques.steps(data).size()
 	_row(grid, "Dano", "%d" % int(data["damage"]))
 	if combo > 1:
@@ -84,23 +84,23 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	var heavy: float = DungeonPlayer.weight_delay(data)
 	_row(grid, "Peso do golpe", {"leve": "Leve", "media": "Médio", "pesada": "Pesado"}.get(str(data.get("classe", "media")), "Médio"))
 	_row(grid, "Preparação", "%s s" % UiStyle.fmt(windup, 2))
-	_row(grid, "Delay depois do último" if combo > 1 else "Delay depois do golpe", "%s s  ·  esquiva em %s s" % [UiStyle.fmt(delay + heavy, 2), UiStyle.fmt(delay * DungeonPlayer.DODGE_AFTER, 2)])
+	_row(grid, "Delay depois do último" if combo > 1 else "Delay depois do golpe", "%s s (esquiva em %s s)" % [UiStyle.fmt(delay + heavy, 2), UiStyle.fmt(delay * DungeonPlayer.DODGE_AFTER, 2)])
 	if heavy > 0.0:
 		_row(grid, "", "inclui %s s do peso (só para golpear de novo)" % UiStyle.fmt(heavy, 2))
 	match style:
 		"thrust":
-			_row(grid, "Golpe", "Estocada: acerta o que a ponta e a haste tocam")
+			_row(grid, "Golpe", "Estocada")
 		"smash":
-			_row(grid, "Golpe", "Pancada de cima: acerta o que a cabeça toca")
+			_row(grid, "Golpe", "Pancada de cima")
 		"shoot":
 			var pierce: int = int(data.get("pierce", 1))
-			_row(grid, "Golpe", "Disparo à distância")
+			_row(grid, "Golpe", "Tiro")
 			_row(grid, "Atravessa", "até %d inimigos" % pierce if pierce > 1 else "para no primeiro")
 			for ammo in Items.ammo_list(data):
-				var have: String = ("  ·  %d na mochila" % inventory.count(ammo)) if inventory != null else ""
+				var have: String = (" (%d na mochila)" % inventory.count(ammo)) if inventory != null else ""
 				_row(grid, "Munição", str(Items.info(ammo).get("name", ammo)) + have)
 		_:
-			_row(grid, "Golpe", "Corte: acerta o que a lâmina toca no movimento")
+			_row(grid, "Golpe", "Corte")
 	if style != "shoot":
 		var left: float = float(data.get("corte", CharacterSheet.CUT.get(style, 0.8)))
 		_row(grid, "Atravessa", "%d%% do dano em cada corpo a mais" % roundi(left * 100))
@@ -125,7 +125,7 @@ static func _item_rows(grid: GridContainer, id: String, data: Dictionary) -> voi
 	if data.has("heal"):
 		effects.append("+%d vida" % int(data["heal"]))
 	if data.has("food"):
-		effects.append("+%d saciedade" % int(data["food"]))
+		effects.append("+%d de comida" % int(data["food"]))
 	if data.has("stamina_gain"):
 		effects.append("+%d fôlego" % int(data["stamina_gain"]))
 	if not effects.is_empty():
@@ -152,7 +152,7 @@ static func _item_rows(grid: GridContainer, id: String, data: Dictionary) -> voi
 		if spec.get("sempre", false):
 			_row(grid, "Chance", "abre qualquer fechadura e fica nela")
 		elif float(spec.get("quebra", 1.0)) < 1.0 or float(spec.get("bonus", 0.0)) > 0.0:
-			_row(grid, "Melhor que a gazua", "+%d%% de chance  ·  quebra %d%% menos" % [roundi(float(spec.get("bonus", 0.0)) * 100), roundi((1.0 - float(spec.get("quebra", 1.0))) * 100)])
+			_row(grid, "Melhor que a gazua", "+%d%% de chance, quebra %d%% menos" % [roundi(float(spec.get("bonus", 0.0)) * 100), roundi((1.0 - float(spec.get("quebra", 1.0))) * 100)])
 	if id == "gazua":
 		if sheet != null:
 			_row(grid, "Chance", "simples %d%%, média %d%%, difícil %d%%, mestre %d%%" % [roundi(sheet.pick_chance(1) * 100), roundi(sheet.pick_chance(2) * 100), roundi(sheet.pick_chance(3) * 100), roundi(sheet.pick_chance(4) * 100)])
