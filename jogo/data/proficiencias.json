@@ -337,7 +337,7 @@
    "name": "Desarmado",
    "parent": "contundentes",
    "atributo": "forca",
-   "text": "Luta com os punhos, quando não há arma em mãos.",
+   "text": "Bater com os punhos.",
    "perks": [
     {
      "nivel": 5,
@@ -361,7 +361,7 @@
    "name": "Bloqueio",
    "grupo": "combate",
    "atributo": "vigor",
-   "text": "Treina ao aparar golpes na guarda: botão direito com arma corpo a corpo ou de mãos vazias.",
+   "text": "Sobe quando você bloqueia ou apara.",
    "perks": [
     {
      "nivel": 5,
@@ -385,7 +385,7 @@
    "name": "Armadura pesada",
    "grupo": "combate",
    "atributo": "vigor",
-   "text": "Treina ao receber golpes vestindo armadura pesada.",
+   "text": "Sobe quando você leva golpe de armadura pesada.",
    "perks": [
     {
      "nivel": 5,
@@ -409,7 +409,7 @@
    "name": "Atletismo",
    "grupo": "combate",
    "atributo": "vigor",
-   "text": "Treina correndo, principalmente fugindo de monstros.",
+   "text": "Sobe correndo, e mais rápido com monstro atrás.",
    "perks": [
     {
      "nivel": 5,
@@ -425,7 +425,7 @@
    "name": "Furtividade",
    "grupo": "furtividade",
    "atributo": "agilidade",
-   "text": "Treina andando agachado (C) perto de monstros que não te viram e atacando desprevenidos.",
+   "text": "Sobe andando agachado perto de monstros e atacando quem não te viu.",
    "perks": [
     {
      "nivel": 5,
@@ -495,7 +495,7 @@
    "name": "Armadura leve",
    "grupo": "furtividade",
    "atributo": "agilidade",
-   "text": "Treina ao receber golpes vestindo armadura leve.",
+   "text": "Sobe quando você leva golpe de armadura leve.",
    "perks": [
     {
      "nivel": 5,
@@ -512,7 +512,7 @@
    "name": "Acrobacia",
    "grupo": "furtividade",
    "atributo": "agilidade",
-   "text": "Treina ao escapar de golpes esquivando.",
+   "text": "Sobe quando a esquiva escapa de um golpe.",
    "perks": [
     {
      "nivel": 5,
@@ -528,7 +528,7 @@
    "name": "Arrombamento",
    "grupo": "furtividade",
    "atributo": "destreza",
-   "text": "Treina abrindo fechaduras com gazuas.",
+   "text": "Sobe abrindo fechaduras.",
    "perks": [
     {
      "nivel": 5,
@@ -552,7 +552,7 @@
    "name": "Tratamento",
    "grupo": "sobrevivencia",
    "atributo": "vigor",
-   "text": "Treina ao tratar ferimentos de verdade.",
+   "text": "Sobe tratando ferimento.",
    "perks": [
     {
      "nivel": 5,
