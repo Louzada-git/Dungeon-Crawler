@@ -128,12 +128,11 @@ func monsters() -> void:
 	for i in 110:
 		await frames(1)
 	check(p.health < p.max_health, "Flecha do arqueiro acerta quem fica parado")
-	p.position = e.position + Vector3(-1.6, 0, 0)
-	heal()
+	strike(e, 9999, {"crush": true})
+	strike(e, 1)
+	e = summon("arqueiro", 1.6)
 	var before: float = e.position.distance_to(p.position)
 	e.cooldown = 2.0
-	e.attack_recovery = 0
-	e.windup = 0
 	await frames(35)
 	check(e.position.distance_to(p.position) > before + 0.4, "Arqueiro recua quando você chega perto")
 	strike(e, 9999, {"crush": true})
@@ -172,6 +171,9 @@ func monsters() -> void:
 	heal()
 	await frames(5)
 
+func all_of(wanted: Array, seen: Dictionary) -> bool:
+	return wanted.all(func(m): return seen.has(m))
+
 ## Runs until `done` is true or `seconds` pass.
 func until(done: Callable, seconds: float) -> bool:
 	for i in int(seconds * 60):
@@ -191,6 +193,8 @@ func newcomers() -> void:
 	check(not m.disguised and m.aggro, "Mexer nele o acorda")
 	p.position = m.position + Vector3(-3.6, 0, 0)
 	heal()
+	m.plan = m.blows["lingua"]
+	m._plan_time = 9.0
 	var start: float = m.position.distance_to(p.position)
 	var pulled: bool = await until(func(): return p.impulse.length() > 3.0, 6.0)
 	await frames(20)
@@ -206,7 +210,7 @@ func newcomers() -> void:
 	var c := summon("caranguejo", 2.6)
 	await frames(30)
 	c.visual.rotation.y = atan2(p.position.x - c.position.x, p.position.z - c.position.z)
-	c.windup = 0; c.attack_recovery = 0; c.stagger = 0; c.firm = 0; c.aggro = true
+	c.cancel_blow(); c.attack_recovery = 0; c.stagger = 0; c.firm = 0; c.aggro = true
 	var full: float = c.health
 	c.receive_damage(20.0, c.position - p.position)
 	var front: float = full - c.health
@@ -225,6 +229,8 @@ func newcomers() -> void:
 	check(p.held_time <= 0.0, "Rolar solta da garra")
 	c._die()
 	var t := summon("tecela", 5.5)
+	t.plan = t.blows["teia"]
+	t._plan_time = 9.0
 	heal()
 	check(await until(func(): return p.held_time > 0.0, 8.0), "A teia da tecelã prende de longe")
 	var gap: float = t.position.distance_to(p.position)
@@ -452,22 +458,21 @@ func every_floor() -> void:
 		boss.last_seen = center
 		var moves: Dictionary = {}
 		var closed: bool = false
-		for i in 1500:
+		var fury: Dictionary = {}
+		for i in 3600:
 			if p.position.distance_to(boss.position) > 7.0 or boss.rush_time > 0:
 				p.position = center
 			heal()
 			await frames(1)
 			closed = closed or game.encounters.locked()
 			if boss.windup > 0:
-				moves[boss.move] = true
-			if i == 700:
+				(fury if boss.enraged else moves)[boss.move] = true
+			if not boss.enraged and boss.attacks_done >= boss.stats["sequencia"].size():
 				boss.receive_damage(boss.maximum_health * 0.6, Vector3.RIGHT)
-			if boss.attacks_done >= boss.stats["golpes"].size() + 1:
+			if boss.enraged and boss.attacks_done >= boss.stats["furia"].size():
 				break
-		var wanted: Dictionary = {}
-		for m in boss.stats["golpes"]:
-			wanted[m] = true
-		check(closed and moves.size() == wanted.size(), "%s: as grades fecham e todos os golpes saem (%s)" % [boss.display_name(), ", ".join(moves.keys())])
+		check(closed and all_of(boss.stats["sequencia"], moves), "%s: as grades fecham e todos os golpes saem (%s)" % [boss.display_name(), ", ".join(moves.keys())])
+		check(all_of(boss.stats["furia"], fury) and boss.stats["furia"].any(func(m): return not boss.stats["sequencia"].has(m)), "%s: furioso, muda de padrão (%s)" % [boss.display_name(), ", ".join(fury.keys())])
 		boss.receive_damage(99999, Vector3.RIGHT)
 		boss.receive_damage(99999, Vector3.RIGHT)
 		p.position = Features.find(game, "relicario")["pos"] + Vector3(1.4, 0, 0)
