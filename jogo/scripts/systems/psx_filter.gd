@@ -1,13 +1,16 @@
 extends Node
 class_name PsxFilter
 ## PlayStation-style look, applied on top of the normal scene:
-## - post-process below the HUD: the frame is sampled in big pixels (about LINES
+## - post-process below the HUD: the frame is sampled in big pixels (STRENGTHS
 ##   rows), reduced to 15-bit colour with 4×4 ordered dithering;
 ## - opaque materials swap to a shader that snaps vertices to the same coarse
 ##   grid (the PS1 wobble) and reads textures without smoothing.
 ## The HUD stays sharp. Turning it off restores every original material.
 
-const LINES: float = 300.0
+## Rows of pixels of each strength: soft keeps the paintings readable, strong is
+## the real PS1 look.
+const STRENGTHS: Array = [0.0, 540.0, 300.0]
+const NAMES: Array = ["desligado", "leve", "forte"]
 const COLOR_LEVELS: float = 32.0
 
 const POST_SHADER := """
@@ -56,8 +59,33 @@ uniform bool use_emission_texture = false;
 uniform vec3 uv1_scale = vec3(1.0);
 uniform vec3 uv1_offset = vec3(0.0);
 uniform float snap_lines = 300.0;
+uniform sampler2D normal_texture : hint_normal, filter_nearest_mipmap, repeat_enable;
+uniform bool use_normal = false;
+uniform float world_scale = 0.0;
 void vertex() {
-	UV = UV * uv1_scale.xy + uv1_offset.xy;
+	if (world_scale > 0.0) {
+		// Walls and floors: the painting is fixed to the world, so it goes on from
+		// one tile to the next.
+		vec3 p = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+		vec3 n = normalize(mat3(MODEL_MATRIX) * NORMAL);
+		vec3 across = vec3(1.0, 0.0, 0.0);
+		vec3 up = vec3(0.0, 1.0, 0.0);
+		if (abs(n.y) > 0.6) {
+			UV = p.xz;
+			up = vec3(0.0, 0.0, -1.0);
+		} else if (abs(n.z) > abs(n.x)) {
+			across.x = sign(n.z);
+			UV = vec2(p.x * across.x, -p.y);
+		} else {
+			across = vec3(0.0, 0.0, -sign(n.x));
+			UV = vec2(p.z * across.z, -p.y);
+		}
+		UV *= world_scale;
+		TANGENT = normalize((vec4(across, 0.0) * MODEL_MATRIX).xyz);
+		BINORMAL = normalize((vec4(up, 0.0) * MODEL_MATRIX).xyz);
+	} else {
+		UV = UV * uv1_scale.xy + uv1_offset.xy;
+	}
 	vec4 clip = PROJECTION_MATRIX * MODELVIEW_MATRIX * vec4(VERTEX, 1.0);
 	vec2 grid = vec2(snap_lines * VIEWPORT_SIZE.x / max(VIEWPORT_SIZE.y, 1.0), snap_lines) * 0.5;
 	clip.xy = round(clip.xy / clip.w * grid) / grid * clip.w;
@@ -74,6 +102,9 @@ void fragment() {
 	ALBEDO = c.rgb;
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
+	if (use_normal) {
+		NORMAL_MAP = texture(normal_texture, UV).rgb;
+	}
 	EMISSION = emission * emission_energy;
 	if (use_emission_texture) {
 		vec3 e = texture(emission_texture, UV).rgb;
@@ -84,6 +115,8 @@ void fragment() {
 """
 
 var enabled: bool = true
+## 0 off, 1 soft, 2 strong.
+var strength: int = 1
 var layer: CanvasLayer
 var screen: ColorRect
 var post: ShaderMaterial
@@ -123,10 +156,22 @@ func _ready() -> void:
 	_update_scale()
 	screen.visible = enabled
 
-## Pixel size that keeps roughly LINES rows on any window height.
+## Pixel size that keeps roughly the chosen number of rows on any window height.
 func pixel_size() -> float:
 	var h: float = float(get_viewport().get_visible_rect().size.y)
-	return maxf(1.0, roundf(h / LINES))
+	return maxf(1.0, roundf(h / lines()))
+
+func lines() -> float:
+	return STRENGTHS[maxi(1, strength)]
+
+func set_strength(value: int) -> void:
+	var before: float = lines()
+	strength = clampi(value, 0, 2)
+	if lines() != before:
+		for mat in _converted.values():
+			mat.set_shader_parameter("snap_lines", lines())
+	_update_scale()
+	set_enabled(strength > 0)
 
 func _update_scale() -> void:
 	if post:
@@ -254,6 +299,11 @@ func psx_material(source: Material) -> Material:
 	copy.set_shader_parameter("use_texture", m.albedo_texture != null)
 	if m.albedo_texture != null:
 		copy.set_shader_parameter("albedo_texture", m.albedo_texture)
+	if m.normal_enabled and m.normal_texture != null:
+		copy.set_shader_parameter("normal_texture", m.normal_texture)
+		copy.set_shader_parameter("use_normal", true)
+	if m.uv1_triplanar:
+		copy.set_shader_parameter("world_scale", m.uv1_scale.x)
 	copy.set_shader_parameter("use_vertex_color", m.vertex_color_use_as_albedo)
 	copy.set_shader_parameter("roughness", m.roughness)
 	copy.set_shader_parameter("metallic", m.metallic)
@@ -265,7 +315,7 @@ func psx_material(source: Material) -> Material:
 			copy.set_shader_parameter("use_emission_texture", true)
 	copy.set_shader_parameter("uv1_scale", m.uv1_scale)
 	copy.set_shader_parameter("uv1_offset", m.uv1_offset)
-	copy.set_shader_parameter("snap_lines", LINES)
+	copy.set_shader_parameter("snap_lines", lines())
 	copy.set_meta("psx_source", m)
 	_converted[key] = copy
 	return copy
