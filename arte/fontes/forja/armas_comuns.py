@@ -10,7 +10,6 @@ import sys
 import numpy as np
 
 from armas import TINTAS as DAS_UNICAS
-from armas import punho
 from escultor import Escultura, liso, tinta
 from malha import RAIZ, Glb, eixo, rot
 from objetos import madeira
@@ -25,7 +24,7 @@ def fita(base, escuro, claro, semente=6):
 
 TINTAS = {**DAS_UNICAS,
           "aco": tinta("7f878b", "343a3e", "ccd4d6", ("5a3a28", 9, 0.26, 0.5), 14, 0.6, 0.07, (40, (0.2, 1, 0.2), 0.28), 3, gasto=1.0, sujo=0.9),
-          "fio": tinta("b4bcbf", "6f787c", "f2f6f6", ("6b4a34", 22, 0.34, 0.5), 16, 0.5, 0.05, (50, (1, 0.2, 1), 0.25), 4, gasto=0.8, sujo=0.4),
+          "fio": tinta("a3abae", "646d71", "dfe5e6", ("6b4a34", 22, 0.34, 0.5), 16, 0.5, 0.05, (50, (1, 0.2, 1), 0.25), 4, gasto=0.8, sujo=0.4),
           "azulado": tinta("56697d", "222c38", "a5b8c8", None, 14, 0.5, 0.06, (40, (0.2, 1, 0.2), 0.28), 3, gasto=1.1, sujo=0.9), "enferrujado": tinta("74685c", "2f2620", "b3aca2", ("74391b", 9, -0.05, 0.8), 12, 0.7, 0.12, (40, (0.3, 1, 0.3), 0.25), 8, gasto=0.8, sujo=1.0),
           "sulco": tinta("33383b", "14171a", "5d6568", sujo=0.8), "roxa": fita("4a2a5c", "1b0d24", "80579a"), "azul": fita("27466e", "0d1a2c", "567fae"), "rubra": fita("7a2320", "2c0a0b", "b3524a"), "negra": fita("2a2624", "0e0c0b", "5c534d"), "crua": fita("9a7c50", "4a371e", "cdb081"),
           "bronze": tinta("4f7a63", "1d3329", "8fb89a", ("8a6a30", 10, 0.10, 0.75), 12, 0.7, 0.10, None, 9, gasto=0.9, sujo=1.0, pinga=("2a4a40", 14, 0.1, 0.6)),
@@ -37,7 +36,7 @@ TODAS = {}
 def arma(nome, y0, y1, tri=1200, passo=0.0042, tam=256, luzes=()):
     def deco(f):
         def faz():
-            e = Escultura(); e.chato = 2.0
+            e = Escultura(); e.chato, e.exato = 2.0, True
             f(e, np.random.default_rng(3))
             e.esculpir(tri, passo); e.pintar(TINTAS, tam, luzes, None)
             # Comprimento exato, sem tirar a empunhadura do lugar.
@@ -51,6 +50,18 @@ def arma(nome, y0, y1, tri=1200, passo=0.0042, tam=256, luzes=()):
         TODAS[nome] = faz
         return f
     return deco
+
+
+def punho(e, y0, y1, r=0.019, m="tira", voltas=0):
+    """Tira de couro enrolada: anéis inclinados, um encostado no outro."""
+    e.cone(m, (0, y0, 0), (0, y1, 0), r * 1.04, r * 1.04)
+    n = max(3, round((y1 - y0) / (r * 1.05))); ch, e.chato = e.chato, 0.0
+    for i in range(n):
+        y = y0 + (y1 - y0) * (i + 0.5) / n
+        for a in np.linspace(0, math.tau, 9)[:-1]:
+            q = lambda t: V([math.cos(t) * r * 0.92, y + math.sin(t) * r * 0.24, math.sin(t) * r * 0.92])
+            e.cone(m, q(a), q(a + math.tau / 8), r * 0.42, r * 0.42, 0.001)
+    e.chato = ch
 
 
 def lamina(e, p, l, esp, m="aco", fio="fio", borda=0.30, lados=(1, 1)):

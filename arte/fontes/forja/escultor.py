@@ -40,6 +40,11 @@ def _dist(m, x, y, z):
             k = dx * m[9] + dy * m[10] + dz * m[11]
             e = k * (1.0 / m[12] - 1.0)
             dx += e * m[9]; dy += e * m[10]; dz += e * m[11]
+            if m[14] > 0.5:     # exata: folha fina (lâmina, pena) sem mancha na pintura
+                n2 = dx * dx + dy * dy + dz * dz
+                q = k / m[12]
+                g = math.sqrt(max(n2 + (1.0 / (m[12] * m[12]) - 1.0) * q * q, 1e-14) / max(n2, 1e-14))
+                return (math.sqrt(n2) - (m[7] + (m[8] - m[7]) * h)) / g
         return math.sqrt(dx * dx + dy * dy + dz * dz) - (m[7] + (m[8] - m[7]) * h)
     px, py, pz = x - m[1], y - m[2], z - m[3]
     if t == 4:      # cone de pontas retas, mesmos números do outro, quina em 13
@@ -232,6 +237,7 @@ class Escultura:
         self.rugas = rugas
         # Cone mais curto que `chato` vezes o raio ganha pontas retas (aro, roda, tampa).
         self.chato = 0.0
+        self.exato = False      # mede certo a massa muito achatada (lâminas)
         self._emenda = False
 
     def _massa(self, tipo, dados, mat, k, centro, alcance, tira):
@@ -253,7 +259,7 @@ class Escultura:
             quina = 0.001 if self._emenda else min(0.010, l * 0.3, max(min(ra, rb), 0.001) * 0.5)
             self._massa(DISCO, [*a, *b, ra, rb, *e, achata, quina], mat, k, (a + b) / 2, l / 2 + max(ra, rb) * max(1, achata), tira)
             return
-        self._massa(CONE, [*a, *b, ra, rb, *e, achata], mat, k, (a + b) / 2, np.linalg.norm(b - a) / 2 + max(ra, rb) * max(1, achata), tira)
+        self._massa(CONE, [*a, *b, ra, rb, *e, achata, 0.0, float(self.exato)], mat, k, (a + b) / 2, np.linalg.norm(b - a) / 2 + max(ra, rb) * max(1, achata), tira)
 
     def tubo(self, mat, pontos, raios, k=0.02, **o):
         antes = self.chato
