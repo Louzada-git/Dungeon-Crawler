@@ -917,7 +917,7 @@ func _turn_body(delta: float, loose: bool) -> void:
 	elif attack_timer > 0 and not (loose and walking):
 		look = attack_facing
 		rate = 45.0 if blow_phase() == Blow.CUT else 22.0
-	_yaw = lerp_angle(_yaw,atan2(look.x,look.z),1.0-exp(-delta*rate))
+	_yaw = wrapf(lerp_angle(_yaw,atan2(look.x,look.z),1.0-exp(-delta*rate)),-PI,PI)
 	visual.rotation.y = _yaw+spin
 	_yaw_shown = visual.rotation.y
 
