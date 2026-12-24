@@ -8,6 +8,12 @@ class_name MonsterAnims
 ## All of them land at half their length, like "attack".
 
 const FPS := 30.0
+## The claw past the wrist and its thickness at scale 1, and the share of the
+## animation when it cuts, before and after the impact.
+const CLAW := 0.32
+const CLAW_RADIUS := 0.14
+const BEFORE := 0.14
+const AFTER := 0.12
 const LENGTH := 1.0
 const BACKHAND := "golpe_volta"
 const LEFT := "golpe_esquerda"
@@ -27,10 +33,23 @@ static func prepare(player: AnimationPlayer, sk: Skeleton3D) -> void:
 	if prefix == "":
 		return
 	var library: AnimationLibrary = player.get_animation_library(player.get_animation_library_list()[0])
-	var keep: Array = Hitbox.save_pose(sk)
+	var keep: Array = save_pose(sk)
 	library.add_animation(BACKHAND, _build(sk, prefix, func(t: float) -> Array: return _backhand(player, sk, t)))
 	library.add_animation(LEFT, _build(sk, prefix, func(t: float) -> Array: return _mirrored(player, sk, t)))
-	Hitbox.load_pose(sk, keep)
+	load_pose(sk, keep)
+
+static func save_pose(sk: Skeleton3D) -> Array:
+	var out: Array = []
+	for b in sk.get_bone_count():
+		out.append([sk.get_bone_pose_position(b), sk.get_bone_pose_rotation(b), sk.get_bone_pose_scale(b)])
+	return out
+
+static func load_pose(sk: Skeleton3D, pose: Array) -> void:
+	for b in pose.size():
+		sk.set_bone_pose_position(b, pose[b][0])
+		sk.set_bone_pose_rotation(b, pose[b][1])
+		sk.set_bone_pose_scale(b, pose[b][2])
+	sk.force_update_all_bone_transforms()
 
 ## Path to the skeleton as the tracks of the model write it.
 static func _prefix(source: Animation) -> String:
@@ -71,12 +90,12 @@ static func _backhand(player: AnimationPlayer, sk: Skeleton3D, t: float) -> Arra
 		# Back to the stance by the short way, not through the blow again.
 		f = smoothstep(0.0, 1.0, f)
 		_pose(player, sk, a[1])
-		var from: Array = Hitbox.save_pose(sk)
+		var from: Array = save_pose(sk)
 		_pose(player, sk, b[1])
-		var to: Array = Hitbox.save_pose(sk)
+		var to: Array = save_pose(sk)
 		for i in from.size():
 			from[i] = [(from[i][0] as Vector3).lerp(to[i][0], f), (from[i][1] as Quaternion).slerp(to[i][1], f), from[i][2]]
-		Hitbox.load_pose(sk, from)
+		load_pose(sk, from)
 	else:
 		_pose(player, sk, lerpf(a[1], b[1], f))
 	var spine: int = sk.find_bone("mixamorig_Spine")
@@ -85,7 +104,7 @@ static func _backhand(player: AnimationPlayer, sk: Skeleton3D, t: float) -> Arra
 		var up: Vector3 = _axes(sk)[1]
 		var turn := Basis(parent.inverse() * up, deg_to_rad(lerpf(a[2], b[2], f)))
 		sk.set_bone_pose_rotation(spine, (turn * Basis(sk.get_bone_pose_rotation(spine))).get_rotation_quaternion())
-	return Hitbox.save_pose(sk)
+	return save_pose(sk)
 
 ## [side, up] of the body in the space of the skeleton, from its rest.
 static func _axes(sk: Skeleton3D) -> Array:
@@ -103,7 +122,7 @@ static func _mirrored(player: AnimationPlayer, sk: Skeleton3D, t: float) -> Arra
 	_pose(player, sk, t)
 	var side: Vector3 = _axes(sk)[0]
 	var mirror := Basis.from_scale(Vector3.ONE - 2.0 * side.abs())
-	var out: Array = Hitbox.save_pose(sk)
+	var out: Array = save_pose(sk)
 	var turned: Array = []
 	for b in sk.get_bone_count():
 		var pair: int = sk.find_bone(_other(sk.get_bone_name(b)))
@@ -130,14 +149,17 @@ static func _other(bone: String) -> String:
 ## one, the left one or both ("direita", "esquerda", "duas").
 static func hands(enemy, anim: String, t: float, which: String) -> Array:
 	var sk: Skeleton3D = Visuals.skeleton(enemy.visual)
-	var view: Transform3D = Hitbox.facing_view(enemy, enemy.visual, sk, enemy.committed)
-	var keep: Array = Hitbox.save_pose(sk)
+	# The skeleton in the space of the model, and the model turned to the line of the blow.
+	var inside: Transform3D = enemy.visual.global_transform.affine_inverse() * sk.global_transform
+	var place := Transform3D(Basis(Vector3.UP, atan2(enemy.committed.x, enemy.committed.z)) * Basis.from_scale(enemy.visual.scale), enemy.global_position + Vector3(0, enemy.visual.position.y, 0))
+	var view: Transform3D = place * inside
+	var keep: Array = save_pose(sk)
 	Hitbox.pose_at(enemy.animator, sk, anim, t)
 	var size: float = float(enemy.stats.get("scale", 1.0))
 	var out: Array = []
 	for side in (["Right", "Left"] if which == "duas" else ["Left" if which == "esquerda" else "Right"]):
-		var fore: Vector3 = Hitbox.bone_at(sk, view, "mixamorig_%sForeArm" % side).origin
-		var hand: Vector3 = Hitbox.bone_at(sk, view, "mixamorig_%sHand" % side).origin
-		out.append([fore, hand + (hand - fore).normalized() * Hitbox.CLAW * size, Hitbox.CLAW_RADIUS * size])
-	Hitbox.load_pose(sk, keep)
+		var fore: Vector3 = (view * sk.get_bone_global_pose(sk.find_bone("mixamorig_%sForeArm" % side))).origin
+		var hand: Vector3 = (view * sk.get_bone_global_pose(sk.find_bone("mixamorig_%sHand" % side))).origin
+		out.append([fore, hand + (hand - fore).normalized() * CLAW * size, CLAW_RADIUS * size])
+	load_pose(sk, keep)
 	return out
