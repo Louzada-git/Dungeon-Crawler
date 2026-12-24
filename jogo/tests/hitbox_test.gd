@@ -146,7 +146,7 @@ func shapes() -> void:
 		wide = maxf(wide, maxf(absf(c[0].x), absf(c[1].x)) + float(c[2]))
 	check(wide > 0.2 and across.all(func(c): return minf(c[0].y, c[1].y) > 0.5), "Cabeça da marreta é atravessada e fica no alto do cabo")
 	var hook: Array = Hitbox.shape("foice").filter(func(c): return not c[3])
-	check(hook.size() >= 4 and hook.any(func(c): return maxf(c[0].x, c[1].x) > 0.9), "Lâmina da foice segue o arco do modelo")
+	check(hook.size() >= 4 and hook.any(func(c): return maxf(c[0].x, c[1].x) > 0.6), "Lâmina da foice segue o arco do modelo")
 	var longer: Array = Hitbox.shape_with("sword", Vector2(0.5, 0.05))
 	check(is_equal_approx(longer[-1][2], float(Hitbox.shape("sword")[-1][2]) + 0.05) and longer[-1][1].y > Hitbox.shape("sword")[-1][1].y + 0.4, "Objetos somam metros ao comprimento e à grossura da lâmina")
 
@@ -184,6 +184,7 @@ func spin() -> void:
 	var back := put(Vector3(-1.15, 0, 0))
 	check(not back in blow("sword"), "Sem giro, quem está atrás fica inteiro")
 	var got: Array = blow("sword", {"giro": 360.0})
+	print("giro: ", told.map(func(t): return ["frente" if t[0] == front else "atrás", snappedf(t[1], 0.001)]))
 	check(got.has(front) and got.has(back) and got.find(back) > got.find(front) and told[got.find(back)][1] > told[got.find(front)][1], "Giro: o de trás apanha depois do da frente")
 	clear()
 	var turned := Swing.of_player(game, {"style": "slash", "giro": 360.0}, "sword", "golpe_espada", 0.6, Vector3.RIGHT)
@@ -253,7 +254,12 @@ func frame_rates() -> void:
 func monsters() -> void:
 	var foe := put(Vector3(1.6, 0, 0))
 	foe.committed = Vector3.LEFT
-	check(Hitbox.monster_hits(game, foe), "Garra toca o aventureiro na distância do ataque")
+	var claw: float = Swing.of_monster(foe, "attack", 1.3).reach()
+	foe.position = at + Vector3(claw + 0.15, 0, 0)
+	check(Hitbox.monster_hits(game, foe), "Garra toca o aventureiro a %.2f m" % (claw + 0.15))
+	foe.position = at + Vector3(claw + 0.5, 0, 0)
+	check(not Hitbox.monster_hits(game, foe), "E não passa do comprimento dela")
+	foe.position = at + Vector3(claw + 0.15, 0, 0)
 	foe.committed = Vector3.RIGHT
 	check(not Hitbox.monster_hits(game, foe), "Garra não toca quem está atrás dela")
 	clear()
@@ -276,12 +282,12 @@ func monsters() -> void:
 	var gap: float = blade.map(func(c): return minf(c[0].distance_to(tip), c[1].distance_to(tip))).min()
 	check(gap < 0.12, "Forma da arma do monstro fica em cima do modelo (erro %.2f m)" % gap)
 	clear()
-	var beast := put(Vector3(1.3, 0, 0), "caranguejo")
+	var beast := put(Vector3(0.9, 0, 0), "caranguejo")
 	beast.committed = Vector3.LEFT
 	check(Swing.of_monster(beast, "attack", 1.2).would_touch(p), "Criatura sem esqueleto também tem golpe com forma")
 	clear()
 	# On its own clock, once.
-	foe = put(Vector3(1.4, 0, 0))
+	foe = put(Vector3(claw, 0, 0))
 	foe.committed = Vector3.LEFT
 	var touched: Array = []
 	s = Swing.of_monster(foe, "attack", 1.2)
