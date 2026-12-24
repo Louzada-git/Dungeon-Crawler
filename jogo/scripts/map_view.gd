@@ -128,10 +128,10 @@ func _draw_room_names(factor: float, center: Vector2) -> void:
 		if not seen:
 			continue
 		var c: Vector2 = project(Vector2(rect.position) + Vector2(rect.size) * 0.5 - Vector2(0.5, 0.5) - ORIGIN, factor) + center
-		var text: String = str(room["name"]).to_upper()
-		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12).x
-		draw_string(f, c + Vector2(-w * 0.5 + 1, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color(0, 0, 0, 0.85))
-		draw_string(f, c + Vector2(-w * 0.5, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, 12, Color("e6dfc9"))
+		var text: String = str(room["name"])
+		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12)).x
+		draw_string(f, c + Vector2(-w * 0.5 + 1, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12), Color(0, 0, 0, 0.85))
+		draw_string(f, c + Vector2(-w * 0.5, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12), Color("e6dfc9"))
 
 ## Wheel zooms, a drag moves the map, a double click centres it again.
 func _gui_input(event: InputEvent) -> void:
