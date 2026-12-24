@@ -4,6 +4,7 @@ extends SceneTree
 #   xvfb-run godot --path . --rendering-driver opengl3 --resolution 1440x900 -s res://tests/animacoes_capture.gd -- --seed=4242
 # With --folha: a sheet of poses instead, one row per blow, one column per
 # moment, the weapon in the hand and the path of its tip (red: while it cuts).
+# A third name dresses an armor: idle:sword:placas.
 #   ... -- --out=/tmp/x --folha=golpe_espada:sword,golpe_montante_2:montante --vista=frente|cima|lado|costas|iso [--colunas=9] [--nome=x]
 const VIEWS := {"frente": Vector2(0, 0), "costas": Vector2(180, 0), "lado": Vector2(-90, 0), "cima": Vector2(180, 90), "iso": Vector2(-35, 45), "tres": Vector2(150, 14)}
 var out: String
@@ -96,6 +97,14 @@ func sheet() -> void:
 			var moment: float = hit * c / half if c <= half else lerpf(hit, 1.0, (c - half) / half)
 			Hitbox.pose_at(player, sk, pair[0], length * moment)
 			player.active = false
+			if pair.size() > 2:
+				var worn: Node3D = Visuals.item_model(pair[2])
+				DungeonPlayer.mount(sk, "spine").add_child(worn)
+				var place: Dictionary = Items.info(pair[2]).get("corpo", {})
+				var at: Array = place.get("pos", [0, 0, 0])
+				var grown: Array = place.get("escala", [1, 1, 1])
+				worn.position = Vector3(at[0], at[1], at[2])
+				worn.scale = Vector3(grown[0], grown[1], grown[2])
 			if item != "":
 				var weapon: Node3D = Visuals.item_model(item)
 				var hand := Node3D.new()
