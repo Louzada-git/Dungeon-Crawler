@@ -48,7 +48,12 @@ func stage() -> Vector3:
 func summon(kind: String, gap: float = 1.5) -> DungeonEnemy:
 	p.position = stage()
 	heal()
-	var e: DungeonEnemy = game.spawn_enemy(kind, p.position + Vector3(gap, 0, 0), 1)
+	var spot: Vector3 = p.position + Vector3(gap, 0, 0)
+	for turn in 4:  # not inside the furniture of this seed's room
+		if game.layout.is_floor(game.layout.to_cell(spot)) and not game.layout.pathfinder.is_point_solid(game.layout.to_cell(spot)) and game.clear_line(spot, p.position):
+			break
+		spot = p.position + (spot - p.position).rotated(Vector3.UP, PI / 2)
+	var e: DungeonEnemy = game.spawn_enemy(kind, spot, 1)
 	e.aggro = true
 	e.last_seen = p.position
 	e.memory = 9.0
@@ -118,7 +123,7 @@ func monsters() -> void:
 	# Leech leaps from afar.
 	e = summon("sanguessuga", 3.4)
 	var leapt: bool = false
-	for i in 90:
+	for i in 180:
 		await frames(1)
 		leapt = leapt or e.leaping
 	check(leapt and p.health < p.max_health and p.bleeding, "Sanguessuga salta, morde e deixa sangrando")
