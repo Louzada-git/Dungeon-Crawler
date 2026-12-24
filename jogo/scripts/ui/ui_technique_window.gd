@@ -30,10 +30,10 @@ var capturing: int = -1
 var _signature: String = ""
 
 func _init(game_ref, ui_ref) -> void:
-	super._init("Habilidades", UiIcon.new("golpe", UiStyle.ACCENT), 840, 670)
+	super._init("Habilidades", 840, 670)
 	game = game_ref
 	ui = ui_ref
-	position = Vector2(80, 70)
+	position = Vector2(290, 10)
 	close_requested.connect(func(): ui.toggle_techniques())
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 14)
@@ -57,9 +57,9 @@ func _init(game_ref, ui_ref) -> void:
 	row.add_child(rule)
 	var right := VBoxContainer.new()
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	right.add_theme_constant_override("separation", 6)
+	right.add_theme_constant_override("separation", 2)
 	row.add_child(right)
-	combat_label = UiStyle.label("Monstros te caçando: as habilidades só mudam fora de combate.", 13, UiStyle.BAD, "medium")
+	combat_label = UiStyle.label("Não dá para mexer com monstro atrás de você.", 13, UiStyle.BAD, "medium")
 	combat_label.visible = false
 	right.add_child(combat_label)
 	hab_title = UiStyle.label("", 18, UiStyle.TEXT, "semibold")
@@ -70,14 +70,14 @@ func _init(game_ref, ui_ref) -> void:
 	right.add_child(traits_label)
 	unlock_label = UiStyle.label("", 12, UiStyle.DIM)
 	right.add_child(unlock_label)
-	right.add_child(UiStyle.caps("Slots  ·  cada objeto age sobre o que está à esquerda dele", 10, UiStyle.DIM))
+	right.add_child(UiStyle.caps("Espaços (cada objeto muda os que estão à esquerda)", 10, UiStyle.DIM))
 	slot_box = HBoxContainer.new()
 	slot_box.add_theme_constant_override("separation", 6)
 	right.add_child(slot_box)
-	right.add_child(UiStyle.caps("Objetos  ·  livres / cópias  ·  um por proficiência; ganhe mais subindo o nível", 10, UiStyle.DIM))
+	right.add_child(UiStyle.caps("Objetos (livres / total)", 10, UiStyle.DIM))
 	# One objeto per proficiency branch: the ones you have come first, the rest scroll.
 	object_scroll = ScrollContainer.new()
-	object_scroll.custom_minimum_size.y = 132
+	object_scroll.custom_minimum_size.y = 78
 	object_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	right.add_child(object_scroll)
 	object_box = GridContainer.new()
@@ -162,10 +162,10 @@ func _show_keys(problem: String = "") -> void:
 		key_hint.text = problem
 		key_hint.add_theme_color_override("font_color", UiStyle.BAD)
 	elif capturing >= 0:
-		key_hint.text = "Aperte a tecla para o %dº espaço (Esc cancela). Os números de cima são da barra rápida; os do teclado numérico podem." % (capturing + 1)
+		key_hint.text = "Aperte a tecla nova para o %dº espaço. Esc cancela. Os números de cima já são da barra rápida." % (capturing + 1)
 		key_hint.add_theme_color_override("font_color", UiStyle.ACCENT)
 	else:
-		key_hint.text = "Clique numa tecla para trocar. Os números de cima são da barra rápida; o teclado numérico pode."
+		key_hint.text = "Clique numa tecla para trocar."
 		key_hint.add_theme_color_override("font_color", UiStyle.DIM)
 
 func locked() -> bool:
@@ -205,7 +205,7 @@ func add_object(id: String) -> void:
 		return
 	var objs: Array = game.techniques.objects(selected).duplicate()
 	if objs.size() >= Techniques.open_slots(game.sheet, selected, game.inventory.equipped):
-		game.message("Sem slot livre em %s. Tire um objeto ou suba %s." % [Techniques.form_name(selected), _slot_measure()], 2.5)
+		game.message("%s está cheia. Tire um objeto ou suba %s." % [Techniques.form_name(selected), _slot_measure()], 2.5)
 		return
 	objs.append(id)
 	game.techniques.set_objects(selected, objs)
@@ -283,11 +283,11 @@ func refresh(force: bool = false) -> void:
 	hab_title.text = Techniques.form_name(selected)
 	traits_label.text = str(form.get("texto", ""))
 	if Techniques.basic(selected):
-		unlock_label.text = "Básica: a sequência da arma em mãos. Slots crescem com o domínio da arma."
+		unlock_label.text = "Ganha espaços com o domínio da arma."
 	elif unlocked:
-		unlock_label.text = "Destravada com %s. Slots crescem com %s." % [Techniques.requirement_text(form["requer"]), _slot_measure()]
+		unlock_label.text = "Liberada com %s. Ganha espaços com %s." % [Techniques.requirement_text(form["requer"]), _slot_measure()]
 	else:
-		unlock_label.text = "Trancada: precisa de %s." % Techniques.requirement_text(form["requer"])
+		unlock_label.text = "Precisa de %s." % Techniques.requirement_text(form["requer"])
 	# Slots
 	_clear(slot_box)
 	var objs: Array = book.objects(selected)
@@ -321,7 +321,7 @@ func refresh(force: bool = false) -> void:
 			empty.custom_minimum_size = Vector2(150, 30)
 			empty.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			empty.mouse_filter = Control.MOUSE_FILTER_STOP
-			empty.tooltip_text = "Clique num objeto abaixo para pôr aqui." if i < open_slots else "Este slot abre quando %s chegar a %d." % [_slot_measure(), need]
+			empty.tooltip_text = "Clique num objeto abaixo." if i < open_slots else "Abre com %s %d." % [_slot_measure(), need]
 			cell.add_child(empty)
 	# Objetos
 	_clear(object_box)
@@ -332,7 +332,7 @@ func refresh(force: bool = false) -> void:
 		var label: String
 		if have == 0:
 			var branch: String = Techniques.object_branch(id)
-			label = "%s  ·  %s %d" % [Techniques.object_name(id), ProficiencyTree.display_name(branch), int(Techniques.OBJECTS[id]["requer"][branch])]
+			label = "%s (%s %d)" % [Techniques.object_name(id), ProficiencyTree.display_name(branch), int(Techniques.OBJECTS[id]["requer"][branch])]
 		else:
 			label = "%s  %d/%d" % [Techniques.object_name(id), maxi(free, 0), have]
 		var b := UiStyle.button(label, add_object.bind(id))
@@ -343,7 +343,7 @@ func refresh(force: bool = false) -> void:
 		elif next > 0:
 			tip += "\nPróxima cópia: %s nível %d." % [ProficiencyTree.display_name(Techniques.object_branch(id)), next]
 		if not fits:
-			tip += "\nNão faz sentido com a arma em mãos."
+			tip += "\nNão serve na arma que você está usando."
 		b.tooltip_text = tip
 		b.disabled = off or free <= 0 or not fits
 		b.custom_minimum_size = Vector2(178, 28)
@@ -387,7 +387,7 @@ func _fill_list() -> void:
 	var weapon: String = game.inventory.equipped
 	var fit: Array = Techniques.forms_for(weapon)
 	var others: Array = Techniques.FORMS.keys().filter(func(f): return not f in fit)
-	for group in [["Com a arma em mãos", fit], ["Outras armas", others]]:
+	for group in [["Desta arma", fit], ["Outras armas", others]]:
 		if group[1].is_empty():
 			continue
 		list_box.add_child(UiStyle.caps(group[0], 10, UiStyle.DIM))
@@ -399,14 +399,14 @@ func _fill_list() -> void:
 					keys.append(game.technique_key_name(s))
 			var line: String
 			if unlocked:
-				line = "%d objeto%s%s" % [book.objects(form_id).size(), "" if book.objects(form_id).size() == 1 else "s", ("  ·  barra [%s]" % ",".join(keys)) if not keys.is_empty() else ""]
+				line = "%d objeto%s%s" % [book.objects(form_id).size(), "" if book.objects(form_id).size() == 1 else "s", (", tecla %s" % ",".join(keys)) if not keys.is_empty() else ""]
 			else:
-				line = "trancada  ·  " + Techniques.requirement_text(Techniques.FORMS[form_id].get("requer", {}))
+				line = "precisa de " + Techniques.requirement_text(Techniques.FORMS[form_id].get("requer", {}))
 			var b := UiStyle.button("%s\n%s" % [Techniques.form_name(form_id), line], select.bind(form_id))
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 			b.custom_minimum_size = Vector2(230, 44)
 			if form_id == selected:
-				b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.86, 0.72, 0.40, 0.22), UiStyle.ACCENT, 1))
+				b.add_theme_stylebox_override("normal", UiStyle.slab("placa_presa"))
 			if not unlocked or not form_id in fit:
 				b.add_theme_color_override("font_color", UiStyle.DIM)
 			list_box.add_child(b)
