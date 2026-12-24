@@ -113,9 +113,9 @@
     {
      "nivel": 5,
      "name": "Corte amplo",
-     "text": "+1 alvo nos cortes de espada",
+     "text": "a lâmina perde menos força em cada corpo que atravessa",
      "mods": {
-      "targets": 1
+      "corte": 0.08
      }
     }
    ]
@@ -157,10 +157,10 @@
    "perks": [
     {
      "nivel": 6,
-     "name": "Varredura",
-     "text": "o golpe varre um trecho maior",
+     "name": "Arremate",
+     "text": "o último golpe da sequência bate 15% mais",
      "mods": {
-      "angle": 10
+      "ultimo.dano": 0.15
      }
     }
    ]
@@ -235,9 +235,9 @@
     {
      "nivel": 6,
      "name": "Tremor",
-     "text": "a cabeça acerta +0,4 m em volta de onde bate",
+     "text": "o último golpe da sequência derruba por 0,5 s a mais",
      "mods": {
-      "area_radius": 0.4
+      "ultimo.derruba": 0.5
      }
     }
    ]
@@ -280,10 +280,10 @@
    "perks": [
     {
      "nivel": 5,
-     "name": "Alcance",
-     "text": "+0,3 m de alcance",
+     "name": "Passo largo",
+     "text": "cada golpe da sequência avança 0,15 m a mais",
      "mods": {
-      "range": 0.3
+      "todos.passo": 0.15
      }
     }
    ]
@@ -311,9 +311,9 @@
     {
      "nivel": 6,
      "name": "Atravessar",
-     "text": "+1 alvo na estocada",
+     "text": "a haste perde menos força em cada corpo que atravessa",
      "mods": {
-      "targets": 1
+      "corte": 0.12
      }
     }
    ]
@@ -326,9 +326,9 @@
     {
      "nivel": 6,
      "name": "Ceifar",
-     "text": "+1 alvo no golpe",
+     "text": "o último golpe da sequência puxa 0,5 m a mais",
      "mods": {
-      "targets": 1
+      "ultimo.puxa": 0.5
      }
     }
    ]
@@ -583,24 +583,52 @@
   "_sobre": "Golpe de mãos vazias (sem arma equipada). O soco é contundente: treina Contundentes › Desarmado. 'weight' serve só para o delay entre golpes (0,1 s por kg).",
   "name": "Punhos",
   "tag": "ARMA",
-  "damage": 8.0,
+  "damage": 6.0,
   "range": 0.8,
   "weight": 1.0,
-  "cost": 4.0,
-  "cooldown": 0.34,
-  "windup": 0.14,
+  "cost": 2.5,
+  "cooldown": 0.28,
+  "windup": 0.13,
   "impacto": 0.35,
   "classe": "leve",
   "style": "slash",
-  "angle": 35.0,
-  "targets": 1,
   "stagger": 0.35,
   "knockback": 3.5,
   "proficiencias": [
    "contundentes",
    "desarmado"
   ],
-  "animacao": "soco"
+  "animacao": "soco",
+  "corte": 0.6,
+  "golpes": [
+   {
+    "animacao": "soco",
+    "passo": 0.25
+   },
+   {
+    "animacao": "soco_2",
+    "tempo": 0.75,
+    "depois": 0.6,
+    "dano": 0.85,
+    "passo": 0.25
+   },
+   {
+    "animacao": "soco",
+    "tempo": 0.75,
+    "depois": 0.6,
+    "dano": 0.85,
+    "passo": 0.25
+   },
+   {
+    "animacao": "soco_3",
+    "tempo": 1.35,
+    "depois": 1.7,
+    "dano": 1.7,
+    "passo": 0.45,
+    "empurra": 1.6,
+    "atordoa": 2.0
+   }
+  ]
  },
  "migracao": {
   "esquiva": "acrobacia"
