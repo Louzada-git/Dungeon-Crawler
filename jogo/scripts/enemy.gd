@@ -62,8 +62,13 @@ var stuck: Dictionary = {}
 var sneak_budget: float = 0.0
 ## Far from the adventurer and not hunting: hidden, and its animation stopped.
 var asleep: bool = false
-## Way of fighting ("corpo", "saltador", "atirador", "conjurador", "voador", "bomba").
+## Way of fighting ("corpo", "saltador", "atirador", "conjurador", "voador",
+## "bomba", "mimico", "caranguejo", "tecela").
 var ia: String = "corpo"
+## A mimic that still passes for a chest.
+var disguised: bool = false
+## It was on fire when it fell (the hammer of the first furnace).
+var was_burning: bool = false
 ## Came during play (ambush, boss, Carpideira): it is not in the floor's
 ## description, so saves and floor states leave it out.
 var summoned: bool = false
@@ -79,6 +84,8 @@ var slow_time: float = 0.0
 var slow_share: float = 0.0
 ## Shield knocked aside: seconds without it.
 var guard_open: float = 0.0
+## The last blow stopped on the shell: it does not daze.
+var _held: bool = false
 ## A rush or a leap: seconds left, its velocity and whether it already hit.
 var rush_time: float = 0.0
 var rush_velocity: Vector3 = Vector3.ZERO
@@ -126,6 +133,9 @@ func _ready() -> void:
 	else:
 		visual = Visuals.model(model, scale_factor)
 	add_child(visual)
+	if ia == "mimico" and creature:
+		disguised = true
+		creature.disguise(true)
 	_arm()
 	if stats.has("luz"):
 		# What burns inside lights the room.
@@ -182,8 +192,26 @@ func _arm() -> void:
 	hand.add_child(weapon)
 	weapon.position = Vector3(0, 0.035, 0)
 
+## The chest shows its teeth.
+func reveal() -> void:
+	if not disguised:
+		return
+	disguised = false
+	creature.disguise(false)
+	born = 0.35
+	aggro = true
+	last_seen = game.player.global_position
+	memory = 6.0
+	Vfx.dust_ring(game, global_position, 0.8)
+	game.sound.play_at("rugido", global_position, 0.7)
+	game.camera_impact(0.08)
+	game.message("O baú tem dentes!", 2)
+
 ## Comes out of the ground: a moment of dust before it acts.
 func rise() -> void:
+	if disguised:
+		disguised = false
+		creature.disguise(false)
 	born = 0.7
 	aggro = true
 	last_seen = game.player.global_position
@@ -225,6 +253,12 @@ func _physics_process(delta: float) -> void:
 	# One ray a frame: it decides whether the monster is drawn and whether it sees you.
 	var can_see: bool = game.clear_line(global_position, player.global_position)
 	visible = distance < 20 and (can_see or aggro)
+	if disguised:
+		health_label.visible = false
+		creature.breathe(delta)
+		if can_see and distance < 1.35 and not game.is_safe():
+			reveal()
+		return
 	health_label.visible = not boss and (aggro or health < maximum_health)
 	health_label.text = "%s  %d%s" % [display_name(), ceil(health), "  · sangrando" if bleed_time > 0 else ""]
 	health_label.modulate = Color("ff8f7a") if bleed_time > 0 else Color("ecb9a7")
@@ -253,14 +287,14 @@ func _physics_process(delta: float) -> void:
 			if lane.visible:
 				lane.position = committed * 4.5 + Vector3(0, 0.06, 0)
 				lane.rotation.y = atan2(committed.x, committed.z)
-		elif ia in ["atirador", "conjurador", "voador"]:
+		elif ia in ["atirador", "conjurador", "voador"] or move in ["teia", "lingua"]:
 			# Keeps aiming until just before the shot.
 			if windup > 0.25 and can_see:
 				committed = (player.global_position - global_position)
 				committed.y = 0
 				committed = committed.normalized()
 				visual.rotation.y = atan2(committed.x, committed.z)
-		elif ia == "saltador":
+		elif _leaps():
 			pass
 		else:
 			telegraph.visible = true
@@ -320,6 +354,9 @@ func _physics_process(delta: float) -> void:
 		elif can_see and aggro:
 			direction = (target - global_position).normalized()
 	direction.y = 0
+	if ia == "caranguejo" and aggro:
+		_sidle(delta, player, direction, distance)
+		return
 	velocity = direction * speed * pace()
 	velocity.y = -2
 	move_and_slide()
@@ -347,7 +384,7 @@ func pace() -> float:
 	var share: float = 1.0 - (slow_share if slow_time > 0 else 0.0)
 	var ground: String = game.layout.liquid_at(global_position)
 	if ground != "" and ia != "voador":
-		share *= 1.25 if ia == "saltador" else (1.0 if stats.get("pasta", "") == "bichos" and ground == "ossos" else Liquids.slow(ground))
+		share *= 1.25 if ia in ["saltador", "caranguejo"] else (1.0 if stats.get("pasta", "") == "bichos" and ground == "ossos" else Liquids.slow(ground))
 	return share
 
 ## Shooters step back when the adventurer is close and circle when he is not.
@@ -372,6 +409,39 @@ func _keep_away(delta: float, player, distance: float) -> void:
 	if cooldown < 0.75:
 		Visuals.play(animator, "walk" if want != Vector3.ZERO else "guard")
 
+func _leaps() -> bool:
+	return ia in ["saltador", "mimico", "tecela"]
+
+## The crab comes in zigzag and always shows you the shell; it turns slowly, so
+## whoever runs around it finds its back.
+func _sidle(delta: float, player, direction: Vector3, distance: float) -> void:
+	var toward: Vector3 = player.global_position - global_position
+	toward.y = 0
+	var side: float = 1.0 if fmod(Time.get_ticks_msec() * 0.001 + get_instance_id() % 7, 3.2) < 1.6 else -1.0
+	var way: Vector3 = direction
+	if distance > 1.6 and direction.length() > 0.1:
+		var across: Vector3 = Vector3.UP.cross(direction) * side
+		var next: Vector2i = game.layout.to_cell(global_position + (direction + across).normalized())
+		if game.layout.is_floor(next) and not game.layout.pathfinder.is_point_solid(next):
+			way = (direction + across * 0.9).normalized()
+	velocity = way * speed * pace()
+	velocity.y = -2
+	move_and_slide()
+	visual.rotation.y = rotate_toward(visual.rotation.y, atan2(toward.x, toward.z), delta * 1.9)
+	step_time -= delta
+	if way.length() > 0.1 and step_time <= 0:
+		game.sound.play_at("ossos", global_position, 0.18)
+		step_time = 0.35
+
+## Blows some monsters choose by distance.
+func _pick_move(player) -> String:
+	var gap: float = global_position.distance_to(player.global_position)
+	if stats.has("lingua") and gap > 2.5:
+		return "lingua"
+	if ia == "tecela" and gap > 2.8 and player.held_time <= 0.0:
+		return "teia"
+	return "golpe"
+
 func _next_move() -> String:
 	var list: Array = stats.get("golpes", ["golpe", "golpe", "pancada"])
 	return str(list[attacks_done % list.size()])
@@ -379,7 +449,7 @@ func _next_move() -> String:
 func _begin_attack(player) -> void:
 	_sleep(false)
 	chase = 0.0
-	move = _next_move() if boss else "golpe"
+	move = _next_move() if boss else _pick_move(player)
 	if move in BossMoves.FAR and move != "leque" and not game.clear_line(global_position, player.global_position):
 		move = "golpe"
 	slamming = move == "pancada"
@@ -422,11 +492,19 @@ func _strike(player) -> void:
 		BossMoves.strike(self, move)
 		cooldown = (1.0 if not enraged else 0.7) if move != "sumir" else 0.15
 		return
-	if ia == "saltador":
+	if move == "lingua":
+		_lash(player, amount, offset, sees)
+		return
+	if move == "teia":
+		cooldown = 1.3
+		EnemyShot.fire(game, global_position + Vector3(0, float(stats.get("altura", 1.0)), 0) + committed * 0.6, committed, "teia", float(stats.get("tiro_vel", 11.0)), amount * 0.35)
+		game.sound.play_at("chiado", global_position, 0.6)
+		return
+	if _leaps():
 		leaping = true
 		rush_hit = false
 		rush_time = 0.4
-		rush_velocity = committed * float(stats.get("salto", 4.0)) / rush_time
+		rush_velocity = committed * minf(float(stats.get("salto", 4.0)), offset.length() + 0.6) / rush_time
 		cooldown = 1.7
 		return
 	if ia in ["atirador", "conjurador", "voador"]:
@@ -446,6 +524,21 @@ func _strike(player) -> void:
 	slamming = false
 	cooldown = 1.2 if not enraged else 0.85
 
+## The mimic's tongue: it catches whoever is in line and pulls.
+func _lash(player, amount: float, offset: Vector3, sees: bool) -> void:
+	cooldown = 1.1
+	var length: float = float(stats["lingua"])
+	var caught: bool = sees and offset.length() < length + 0.3 and offset.normalized().dot(committed) > 0.93 and not game.is_safe()
+	creature.lash(minf(length, offset.length()) if caught else length)
+	game.sound.play_at("swing", global_position, 0.7)
+	if not caught:
+		return
+	var before: float = player.health
+	player.receive_damage(amount * 0.35, committed)
+	if player.health < before and player.health > 0:
+		player.impulse = -committed * sqrt(24.0 * maxf(0.2, offset.length() - 1.2))
+		game.hint("mimico", "A língua puxa. Role para o lado quando ele abrir a boca, ou erga a guarda.")
+
 ## A blow of this monster lands: damage, and what comes with it.
 func _wound(player, amount: float, from: Vector3) -> void:
 	var before: float = player.health
@@ -456,6 +549,8 @@ func _wound(player, amount: float, from: Vector3) -> void:
 		return
 	if stats.get("sangra", false):
 		player.bleeding = true
+	if stats.has("prende"):
+		player.hold(float(stats["prende"]), 0.85, "A garra prendeu você!")
 	if stats.get("incendeia", false):
 		player.catch_fire(2.5)
 	if game.relics.on("espinhos"):
@@ -464,6 +559,9 @@ func _wound(player, amount: float, from: Vector3) -> void:
 func _shoot(amount: float) -> void:
 	cooldown = 1.9
 	casts += 1
+	if str(stats.get("tiro", "")) == "granada":
+		_bombard(amount)
+		return
 	var hand: Vector3 = global_position + Vector3(0, float(stats.get("altura", 1.2)), 0) + committed * 0.6
 	if ia == "conjurador":
 		# The Carpideira calls the fallen before she wails.
@@ -481,6 +579,18 @@ func _shoot(amount: float) -> void:
 		cooldown = 2.4
 	EnemyShot.fire(game, hand, committed, str(stats.get("tiro", "flecha")), float(stats.get("tiro_vel", 11.0)), amount)
 	game.sound.play_at({"fogo": "fogo", "lamento": "lamento"}.get(str(stats.get("tiro", "")), "swing"), global_position, 0.5)
+
+## The Artilheiro aims at where you are going; every third volley is of three.
+func _bombard(amount: float) -> void:
+	cooldown = 2.6
+	var player = game.player
+	var target: Vector3 = player.global_position + Vector3(player.velocity.x, 0, player.velocity.z) * 0.6
+	var mouth: Vector3 = global_position + Vector3(0, float(stats.get("altura", 1.8)), 0) - committed * 0.2
+	for i in (3 if casts % 3 == 0 else 1):
+		var spot: Vector3 = target + (committed * (i * 2.1) if i < 2 else -committed * 2.1)
+		if i == 0 or game.layout.is_floor(game.layout.to_cell(spot)):
+			Mortar.lob(game, mouth, spot, amount, 1.2 + 0.18 * i)
+	game.sound.play_at("estouro", global_position, 0.5)
 
 ## A guard's rush: `length` metres at `pace_now` m/s along the committed line.
 func charge(length: float, pace_now: float) -> void:
@@ -534,6 +644,12 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 	if not alive:
 		return
 	_sleep(false)
+	if disguised:
+		# Whoever distrusts a chest strikes first, and strikes well.
+		reveal()
+		born = 0.0
+		amount *= 1.6
+		hit["stagger"] = maxf(1.2, float(hit.get("stagger", 0.0)))
 	if down:
 		# Finished on the ground.
 		_die()
@@ -545,7 +661,8 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 	health -= amount
 	# Bosses flinch briefly instead of being stun-locked; the others are stunned
 	# and lose their attack, then stay steady for a while.
-	var steady: bool = not boss and firm > 0.0
+	var steady: bool = not boss and (firm > 0.0 or _held)
+	_held = false
 	if boss:
 		stagger = 0.12 if hit.has("stagger") else 0.06
 	elif not steady:
@@ -571,7 +688,7 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 		game.sound.play_at("rugido", global_position, 1.0)
 		game.camera_impact(0.12)
 	if health <= 0:
-		if stats.get("remonta", false) and not hit.has("crush") and not hit.has("queda"):
+		if stats.get("remonta", false) and not hit.has("sela") and not hit.has("crush") and not hit.has("queda"):
 			_fall_apart()
 		else:
 			_die()
@@ -580,7 +697,10 @@ func receive_damage(amount: float, direction: Vector3 = Vector3.ZERO, hit: Dicti
 ## striking, or the blow is heavy enough to knock the shield aside.
 func _shielded(amount: float, direction: Vector3, hit: Dictionary) -> float:
 	var share: float = float(stats.get("escudo", 0.0))
-	if share <= 0.0 or guard_open > 0 or windup > 0 or attack_recovery > 0 or stagger > 0 or not aggro or hit.has("eco"):
+	# Behind a shell a daze does not help: only its blow, its back or a crack.
+	var shell: bool = stats.get("casca", false)
+	_held = false
+	if share <= 0.0 or guard_open > 0 or windup > 0 or not aggro or hit.has("eco") or (not shell and (attack_recovery > 0 or stagger > 0)):
 		return amount
 	var front := Vector3(sin(visual.rotation.y), 0, cos(visual.rotation.y))
 	if direction.length() < 0.01 or front.dot(-direction.normalized()) < 0.35:
@@ -589,8 +709,9 @@ func _shielded(amount: float, direction: Vector3, hit: Dictionary) -> float:
 	game.sound.play_at("escudo", global_position, 0.7)
 	if hit.has("crush") or float(hit.get("stagger", 0.0)) >= 0.9 or float(hit.get("knockback", 0.0)) >= 6.0:
 		guard_open = 3.5
-		game.message("O escudo abriu!", 1.5)
+		game.message("A casca rachou!" if stats.get("casca", false) else "O escudo abriu!", 1.5)
 		return amount * 0.6
+	_held = shell
 	return amount * (1.0 - share)
 
 ## A skeleton comes down in pieces and will rise unless it is hit there.
@@ -715,6 +836,7 @@ func _die() -> void:
 		return
 	alive = false
 	down = false
+	was_burning = burn_time > 0 or health <= 0 and burn_dps > 0
 	bleed_time = 0
 	burn_time = 0
 	rush_time = 0
