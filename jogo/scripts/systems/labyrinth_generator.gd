@@ -663,6 +663,12 @@ static func _fill_room(rng: RandomNumberGenerator, desc: Dictionary, index: int,
 			entry["objective"] = true  # the relic chest, guarded by the boss
 		desc["containers"].append(entry)
 		n += 1
+	# Another chest, this one with teeth.
+	if _has_mimic(int(desc["seed"]), floor_number, index, kind):
+		var cell: Vector2i = _free_edge(rng, r, floors, occupied)
+		if not occupied.has(cell):
+			occupied[cell] = true
+			desc["enemies"].append({"id": tag + "_mimico", "type": "mimico", "cell": [cell.x, cell.y], "level": floor_number})
 	# Monsters
 	var foes: Array = []
 	var area: int = r.get_area()
@@ -715,6 +721,15 @@ static func _roll_lock(labyrinth_seed: int, floor_number: int, room: int, chest:
 	@warning_ignore("integer_division")
 	var base: int = 1 + (floor_number - 1) / 3 + (1 if kind == "tesouro" else 0)
 	return clampi(base + lr.randi_range(-1, 1), 1, 4)
+
+## From the second floor on, some rooms have one chest too many.
+static func _has_mimic(labyrinth_seed: int, floor_number: int, room: int, kind: String) -> bool:
+	var odds: float = {"tesouro": 0.35, "covil": 0.12, "suprimentos": 0.22, "combate": 0.10}.get(kind, 0.0)
+	if floor_number < 2 or odds <= 0.0:
+		return false
+	var mr := RandomNumberGenerator.new()
+	mr.seed = floor_seed(labyrinth_seed, floor_number) ^ (room * 15485863 + 977)
+	return mr.randf() < odds
 
 static func _flood(floors: Dictionary, solid: Dictionary, start: Vector2i) -> Dictionary:
 	var seen: Dictionary = {start: true}
