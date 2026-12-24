@@ -10,6 +10,7 @@ class_name DungeonGame
 ## - fixed world (data/mundos/cisternas.json): used by the automated tests.
 
 const KNOWLEDGE_PATH := "user://conhecimento.json"
+const KNOWLEDGE_VERSION := 2
 
 var sound: GameAudio
 var aim_marker: AimMarker
@@ -66,6 +67,23 @@ var chosen_ammo: String = ""
 var merchant: Node3D
 var shop_stock: Dictionary = {}
 var _skip_load: bool = false
+## Relics of this run, and the maximum life paid to blood altars.
+var relics := Relics.new()
+var blood_paid: int = 0
+## What already happened on this floor: broken pieces, used altars, finished
+## ambushes (id -> true). Kept with the floor's state.
+var marks: Dictionary = {}
+var breakables: Array[Dictionary] = []
+var features: Array[Dictionary] = []
+var encounters: Encounters
+## Damage numbers over the monsters (pause menu).
+var show_numbers: bool = true
+## The title screen is up: the game waits behind it.
+var title_open: bool = false
+## Set before reloading the scene, to go straight to the new adventurer.
+static var skip_title: bool = false
+## Why the last save was set aside, told once the game is up again.
+static var refused_note: String = ""
 ## PlayStation-style filter (pause menu); preference kept in settings_path.
 var psx: PsxFilter
 var settings_path: String = "user://configuracoes.cfg"
@@ -75,6 +93,7 @@ func _ready() -> void:
 	var args: PackedStringArray = OS.get_cmdline_user_args()
 	test_mode = "--test" in args or "--capture" in args
 	generated = not test_mode
+	Engine.time_scale = 1.0
 	if test_mode:
 		save_path = "user://teste_base_v1.json"
 	if "--test-labirinto" in args:
@@ -88,10 +107,11 @@ func _ready() -> void:
 	psx.name = "FiltroPSX"
 	psx.enabled = load_setting("video", "psx", true)
 	add_child(psx)
+	show_numbers = load_setting("jogo", "numeros", true)
 	# Progression is off in the fixed test world so its exact numbers stay put.
 	sheet.enabled = generated
 	if generated:
-		message_text = "Prepare a mochila. A descida fica na sala do capataz."
+		message_text = "Prepare a mochila. A descida fica depois do guarda."
 		_choose_seed(args)
 		layout = DungeonLayout.new(floor_description(current_floor))
 	else:
@@ -99,6 +119,7 @@ func _ready() -> void:
 	camp_position = layout.to_world(layout.camp)
 	sound = GameAudio.new()
 	add_child(sound)
+	sound.set_region(str(region()["id"]))
 	WorldBuilder.environment(self)
 	WorldBuilder.build(self)
 	inventory.add("sword")
@@ -118,12 +139,17 @@ func _ready() -> void:
 	camera = camera_rig.camera
 	var light := OmniLight3D.new()
 	player.add_child(light)
-	light.position = Vector3(0, 2, 0)
-	light.light_color = Color("d8e2de")
-	light.light_energy = 0.25
-	light.omni_range = 7
+	light.name = "Lampiao"
+	light.position = Vector3(0.25, 1.75, 0.2)
+	light.shadow_enabled = true
+	light.shadow_bias = 0.08
+	lamp = light
+	refresh_lamp()
 	aim_marker = AimMarker.new()
 	add_child(aim_marker)
+	encounters = Encounters.new()
+	encounters.game = self
+	add_child(encounters)
 	setup_content()
 	if generated:
 		discovered = knowledge.get(current_floor, {})
@@ -139,14 +165,117 @@ func _ready() -> void:
 	var loaded: bool = false
 	if not test_mode and not _skip_load and FileAccess.file_exists(save_path):
 		loaded = load_game()
-	if generated and not loaded and not _skip_load and not "--test-labirinto" in args:
-		choosing_character = true
-		ui.show_creation()
+		if not loaded:
+			# Never play on top of a half-read save: set it aside and start over
+			# from the backup or from what the player knows of the labyrinth.
+			SaveSystem.set_aside(save_path)
+			refused_note = "O save não pôde ser lido e foi guardado à parte. O mapa que você conhece continua com você."
+			get_tree().reload_current_scene.call_deferred()
+			return
+	if refused_note != "":
+		message(refused_note, 9)
+		refused_note = ""
+	var playing: bool = generated and not _skip_load and not "--test-labirinto" in args
+	if playing and not skip_title:
+		title_open = true
+		ui.show_title(loaded)
+	elif playing and not loaded:
+		choose_character()
+	skip_title = false
 	discover()
 	if test_mode:
 		call_deferred("run_test_mode")
 	elif "--test-labirinto" in args:
 		call_deferred("run_labyrinth_tests")
+
+## The region of the floor being played.
+func region() -> Dictionary:
+	return Regions.of(current_floor)
+
+var lamp: OmniLight3D
+
+## The lamp at the belt: the light the adventurer always has.
+func refresh_lamp() -> void:
+	if lamp == null:
+		return
+	lamp.light_color = Regions.color(region()["lampiao"])
+	lamp.light_energy = 1.35 * (1.0 + relics.sum("luz") * 0.4)
+	lamp.omni_range = 8.5 * (1.0 + relics.sum("luz"))
+
+func choose_character() -> void:
+	choosing_character = true
+	ui.show_creation()
+
+## From the title: go on with the run, or make an adventurer for a new one.
+func leave_title(loaded: bool) -> void:
+	title_open = false
+	get_tree().paused = false
+	if loaded:
+		announce_region()
+	else:
+		choose_character()
+
+## The name of the region (or of the floor) across the screen.
+func announce_region() -> void:
+	if not generated or ui == null:
+		return
+	if Regions.bottomless(current_floor):
+		ui.big_title("Sem fundo", "%dº andar" % current_floor)
+	elif Regions.opens(current_floor):
+		ui.big_title(str(region()["nome"]), str(region()["frase"]))
+	else:
+		ui.big_title("%dº andar" % current_floor, str(region()["nome"]))
+
+func announce_boss(boss_enemy: DungeonEnemy) -> void:
+	ui.big_title(boss_enemy.display_name(), "guarda do %dº andar" % current_floor if not boss_enemy.stats.get("final", false) else "quem alimenta o fogo")
+	sound.play_at("rugido", boss_enemy.global_position, 1.0)
+
+## A tip shown the first time something happens, once per player.
+func hint(id: String, text: String) -> void:
+	if test_mode or load_setting("dicas", id, false):
+		return
+	save_setting("dicas", id, true)
+	message(text, 6)
+
+## A monster that comes during play (ambush, guard, Carpideira).
+func spawn_enemy(kind: String, pos: Vector3, level: int, with_loot: bool = false) -> DungeonEnemy:
+	var enemy := DungeonEnemy.new()
+	enemy.game = self
+	enemy.enemy_id = enemies.size()
+	enemy.uid = "chegou_%d_%d" % [Time.get_ticks_msec(), enemies.size()]
+	enemy.kind = kind
+	enemy.level = level
+	enemy.summoned = true
+	enemy.loot = with_loot
+	enemy.position = pos
+	add_child(enemy)
+	enemies.append(enemy)
+	return enemy
+
+## The picture holds for an instant when a blow lands.
+var _stops: int = 0
+func hit_stop(seconds: float) -> void:
+	if test_mode or DisplayServer.get_name() == "headless":
+		return
+	_stops += 1
+	Engine.time_scale = 0.06
+	get_tree().create_timer(seconds, true, false, true).timeout.connect(func():
+		_stops -= 1
+		if _stops <= 0:
+			Engine.time_scale = 1.0)
+
+## Último suspiro: once per floor, the blow that would kill leaves a third of the life.
+func spare_life() -> bool:
+	if not relics.on("ultimo") or marks.has("ultimo_suspiro"):
+		return false
+	marks["ultimo_suspiro"] = true
+	player.health = player.max_health / 3.0
+	player.invulnerable = 1.5
+	player.bleeding = false
+	player.burning = 0
+	Danger.burst(self, player.global_position, 2.5, 10.0, false)
+	message("Último suspiro. Ainda não.", 3)
+	return true
 
 func load_setting(section: String, key: String, fallback: Variant) -> Variant:
 	var cfg := ConfigFile.new()
@@ -186,7 +315,7 @@ func third_person() -> bool:
 ## a menu or Alt needs the cursor. Called every frame by the HUD, which keeps
 ## running while the game is paused (inventory, map, pause menu).
 func update_cursor() -> void:
-	cursor_captured = third_person() and not ended and not choosing_character and ui != null and not ui.cursor_needed()
+	cursor_captured = third_person() and not ended and not choosing_character and not title_open and ui != null and not ui.cursor_needed()
 	var wanted: Input.MouseMode = Input.MOUSE_MODE_CAPTURED if cursor_captured else Input.MOUSE_MODE_VISIBLE
 	if Input.mouse_mode != wanted:
 		Input.mouse_mode = wanted
@@ -213,10 +342,16 @@ func _choose_seed(args: PackedStringArray) -> void:
 		if raw is Dictionary and raw.get("version") == SaveSystem.VERSION and raw.get("mode") == "labirinto":
 			labyrinth_seed = int(raw.get("seed", 0))
 			current_floor = maxi(1, int(raw.get("floor", 1)))
+			# Broken pieces and used altars change what is built.
+			marks = SaveSystem.parse_marks(raw.get("marks"))
 			return
 	if FileAccess.file_exists(knowledge_path):
 		var known = JSON.parse_string(FileAccess.get_file_as_string(knowledge_path))
-		if known is Dictionary and known.has("seed"):
+		if known is Dictionary and int(known.get("version", 1)) < KNOWLEDGE_VERSION:
+			# The labyrinth of older versions was another one: only the
+			# habilidades the player had set up still mean something.
+			techniques.restore(known.get("tecnicas", {}), false)
+		elif known is Dictionary and known.has("seed"):
 			labyrinth_seed = int(known["seed"])
 			knowledge = SaveSystem.parse_knowledge(known.get("knowledge", {}))
 			deepest = int(known.get("deepest", 1))
@@ -233,14 +368,15 @@ func apply_attributes(fill: bool) -> void:
 	inventory.capacity = sheet.capacity()
 	inventory.comfort = sheet.comfort()
 	if player:
-		player.max_health = sheet.max_health()
-		player.max_stamina = sheet.max_stamina()
+		player.max_health = maxf(20.0, sheet.max_health() + relics.sum("vida") - blood_paid)
+		player.max_stamina = sheet.max_stamina() + relics.sum("folego")
 		if fill:
 			player.health = player.max_health
 			player.stamina = player.max_stamina
 		else:
 			player.health = minf(player.health, player.max_health)
 			player.stamina = minf(player.stamina, player.max_stamina)
+	refresh_lamp()
 	if ui:
 		ui.update_hud()
 
@@ -252,6 +388,7 @@ func start_character(values: Dictionary) -> void:
 		choose_weapon(str(values["arma"]))
 	apply_attributes(true)
 	choosing_character = false
+	announce_region()
 	message("Atributos definem o seu potencial. As proficiências crescem com o uso: P mostra o progresso.", 7)
 
 ## Swaps the starting sword for the chosen weapon (bows and crossbows come with
@@ -368,9 +505,17 @@ func attempt_lockpick(container: Dictionary, roll: float = -1.0, break_roll: flo
 	if difficulty <= 0:
 		return true
 	var tool: String = lockpick_tool()
-	if tool == "":
+	if tool == "" and not relics.on("ladrao"):
 		message("Fechadura %s. Você precisa de uma gazua." % LOCK_NAMES[difficulty], 3)
 		return false
+	if relics.on("ladrao"):
+		container.erase("lock")
+		sheet.award("arrombamento", 6.0 * difficulty, current_floor)
+		sound.play_at("clique", player.global_position, 0.8)
+		message("A fechadura reconhece a mão.", 2)
+		if ui:
+			ui.open_inventory(container)
+		return true
 	var spec: Dictionary = Items.DATA[tool]["arrombar"]
 	var tool_name: String = str(Items.info(tool).get("name", tool))
 	var value: float = randf() if roll < 0 else roll
@@ -407,6 +552,7 @@ func setup_content() -> void:
 		var enemy := DungeonEnemy.new()
 		enemy.game = self
 		enemy.enemy_id = index
+		enemy.loot = true
 		enemy.uid = entry["id"]
 		enemy.kind = entry["type"]
 		enemy.level = int(entry.get("level", 1))
@@ -414,6 +560,13 @@ func setup_content() -> void:
 		add_child(enemy)
 		enemies.append(enemy)
 		index += 1
+	for entry in layout.world.get("traps", []):
+		var trap := Trap.new()
+		trap.game = self
+		trap.kind = str(entry["type"])
+		trap.time = float(entry.get("phase", 0.0)) * float(Trap.CYCLE[trap.kind])
+		world_root.add_child(trap)
+		trap.position = layout.to_world(DungeonLayout.cell(entry["cell"]))
 	place_merchant()
 
 ## The merchant goes in the entrance room with a fresh stock for this floor
@@ -444,7 +597,7 @@ func _process(delta: float) -> void:
 	ui.update_hud(true)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if ui == null or ended or choosing_character:
+	if ui == null or ended or choosing_character or title_open:
 		return
 	if event.is_action_pressed("inventory"):
 		ui.toggle_inventory()
@@ -553,8 +706,13 @@ func objective_text() -> String:
 	if not generated:
 		return "Volte ao abrigo" if fixed_goal_done() else "Derrote o carcereiro"
 	if boss_alive():
-		return "Derrote o capataz do %dº andar" % current_floor
-	return "Desça ao %dº andar ou volte ao abrigo" % (current_floor + 1)
+		return "Derrote o guarda: %s" % boss().display_name()
+	var reward: Dictionary = Features.find(self, "relicario")
+	if not reward.is_empty() and reward["node"] != null:
+		return "Escolha uma relíquia"
+	if current_floor == Regions.last_floor() and not marks.has("final"):
+		return "Veja o que há atrás do forno"
+	return "Desça ao %dº andar" % (current_floor + 1)
 
 # --- floors ------------------------------------------------------------------------
 
@@ -564,8 +722,10 @@ func snapshot_floor() -> Dictionary:
 		cs.append({"id": c["id"], "name": c["name"], "pos": c["pos"], "items": c["items"].duplicate(), "chest": c["chest"], "lock": int(c.get("lock", 0))})
 	var es: Dictionary = {}
 	for e in enemies:
+		if e.summoned:
+			continue
 		es[e.uid] = {"health": e.health, "alive": e.alive, "pos": [e.position.x, e.position.z], "stuck": e.stuck.duplicate()}
-	return {"containers": cs, "enemies": es, "shop": shop_stock.duplicate()}
+	return {"containers": cs, "enemies": es, "shop": shop_stock.duplicate(), "marks": marks.duplicate()}
 
 func apply_floor_state(state: Dictionary) -> void:
 	for c in containers:
@@ -581,6 +741,12 @@ func apply_floor_state(state: Dictionary) -> void:
 	for e in enemies:
 		if saved.has(e.uid):
 			SaveSystem.restore_enemy(e, saved[e.uid])
+	refresh_reliquary()
+
+## A guard already fallen leaves the reliquary standing until it is used.
+func refresh_reliquary() -> void:
+	if generated and boss() != null and not boss_alive():
+		Features.raise_reliquary(self, false)
 
 ## Leaves the current floor for floor n. Going down arrives at the entrance of
 ## the new floor; going up arrives next to its stairs down.
@@ -589,10 +755,12 @@ func change_floor(n: int, going_down: bool) -> void:
 		return
 	if ui:
 		ui.close_all()
+	encounters.clear()
 	floor_states[current_floor] = snapshot_floor()
 	WorldBuilder.clear(self)
 	current_floor = n
 	deepest = maxi(deepest, n)
+	marks = floor_states.get(n, {}).get("marks", {}).duplicate()
 	layout = DungeonLayout.new(floor_description(n))
 	camp_position = layout.to_world(layout.camp)
 	WorldBuilder.build(self)
@@ -611,9 +779,18 @@ func change_floor(n: int, going_down: bool) -> void:
 	discover()
 	sound.play_at("step", player.global_position, 0.6)
 	if going_down:
-		message("%dº andar. %s" % [n, "A descida fica na sala do capataz." if boss_alive() else "Este andar já foi vencido."], 5)
+		message("%dº andar. %s" % [n, "%s guarda a descida." % boss().display_name() if boss_alive() else "Este andar já foi vencido."], 5)
+		announce_region()
+		if sound:
+			sound.set_region(str(region()["id"]))
 	else:
+		if sound:
+			sound.set_region(str(region()["id"]))
 		message("De volta ao %dº andar." % n, 3)
+	refresh_lamp()
+	# Every staircase is a safe point: the run is written on arrival.
+	if generated and not _skip_load:
+		save_game(false)
 
 ## Description of floor n of this labyrinth, generated once per session.
 func floor_description(n: int) -> Dictionary:
@@ -679,7 +856,7 @@ func pick_chance_with(tool: String, difficulty: int) -> float:
 ## What E does here, decided in one place for the prompt and for the key:
 ## {"action": ..., "text": prompt, "container": ...}; {} when nothing.
 ## Actions: casa (fixed world, goal done), descansar, loja, subir, descer,
-## descida_trancada, arrombar, sem_gazua, abrir.
+## descida_trancada, arrombar, sem_gazua, abrir, usar (altars, fountains...).
 func interaction() -> Dictionary:
 	if has_shelter() and player.position.distance_to(camp_position) < 1.6:
 		if fixed_goal_done():
@@ -687,12 +864,17 @@ func interaction() -> Dictionary:
 		return {"action": "descansar", "text": "E   DESCANSAR E SALVAR NO ABRIGO"}
 	if near_merchant():
 		return {"action": "loja", "text": "E   LOJA  ·  comprar e vender com o mercador"}
+	var special: Dictionary = Features.near(self)
+	if not special.is_empty():
+		return {"action": "usar", "feature": special, "text": Features.prompt(self, special)}
 	if generated:
 		if _near(stairs_up_cell()):
 			return {"action": "subir", "text": "E   SUBIR  ·  para o %dº andar" % (current_floor - 1)}
 		if _near(stairs_down_cell()):
 			if boss_alive():
-				return {"action": "descida_trancada", "text": "E   DESCER  ·  trancada até o capataz cair"}
+				return {"action": "descida_trancada", "text": "E   DESCER  ·  trancada até o guarda cair"}
+			if current_floor == Regions.last_floor() and not marks.has("final"):
+				return {"action": "final", "text": "E   ATRÁS DO FORNO  ·  decidir"}
 			return {"action": "descer", "text": "E   DESCER  ·  para o %dº andar" % (current_floor + 1)}
 	var loot: Dictionary = nearest_container()
 	if loot.is_empty():
@@ -700,6 +882,8 @@ func interaction() -> Dictionary:
 	var difficulty: int = int(loot.get("lock", 0))
 	if difficulty > 0:
 		var tool: String = lockpick_tool()
+		if relics.on("ladrao"):
+			return {"action": "arrombar", "container": loot, "text": "E   ABRIR  ·  %s  ·  a fechadura cede a você" % loot["name"]}
 		if tool == "":
 			return {"action": "sem_gazua", "container": loot, "text": "E   TRANCADO  ·  %s  ·  fechadura %s, precisa de gazua" % [loot["name"], LOCK_NAMES[difficulty]]}
 		return {"action": "arrombar", "container": loot, "text": "E   ARROMBAR  ·  %s  ·  fechadura %s, %d%% de chance" % [loot["name"], LOCK_NAMES[difficulty], roundi(pick_chance_with(tool, difficulty) * 100)]}
@@ -728,7 +912,11 @@ func interact() -> void:
 		"descer":
 			change_floor(current_floor + 1, true)
 		"descida_trancada":
-			message("A descida está trancada. Derrote o capataz deste andar.", 3)
+			message("A descida está trancada. Derrote o guarda deste andar.", 3)
+		"usar":
+			Features.use(self, what["feature"])
+		"final":
+			ui.show_final_choice()
 		"arrombar", "sem_gazua":
 			attempt_lockpick(what["container"])
 		"abrir":
@@ -736,25 +924,6 @@ func interact() -> void:
 			sound.play_at("loot", player.global_position, 0.6)
 			ui.open_inventory(loot)
 			Visuals.play(Visuals.animation(loot["node"]), "open")
-
-## Development tool (pause menu): a chest with every weapon and ammunition.
-## Remove before release.
-func spawn_test_arsenal() -> Dictionary:
-	var items: Dictionary = {}
-	for id in Items.DATA:
-		var tag: String = str(Items.DATA[id].get("tag", ""))
-		if tag == "ARMA":
-			items[id] = 1
-		elif tag == "MUNICAO":
-			items[id] = 40
-	var cell: Vector2i = layout.to_cell(player.position)
-	for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-		if layout.is_floor(cell + d) and not layout.pathfinder.is_point_solid(cell + d):
-			cell = cell + d
-			break
-	var chest: Dictionary = add_loot(str(tr("RECIPIENTE_ARSENAL")), cell, items, true)
-	message("Arsenal de teste ao seu lado. E para abrir.", 4)
-	return chest
 
 func on_inventory_changed() -> void:
 	if player:
@@ -770,19 +939,27 @@ func camera_impact(strength: float) -> void:
 
 func enemy_defeated(enemy: DungeonEnemy) -> void:
 	kills += 1
+	relics.on_kill(self, enemy)
+	if not enemy.loot:
+		return
 	var title: String = str(tr("RECIPIENTE_DESPOJOS" if enemy.boss else "RECIPIENTE_PERTENCES"))
 	var items: Dictionary = EnemyTypes.info(enemy.kind).get("loot", {}).duplicate()
 	for ammo in enemy.stuck:
 		items[ammo] = int(items.get(ammo, 0)) + int(enemy.stuck[ammo])
 	enemy.stuck.clear()
-	add_loot(title, layout.to_cell(enemy.position), items, false)
+	if relics.on("moedas") and items.has("coin"):
+		items["coin"] = int(items["coin"]) * 2
+	if not items.is_empty():
+		add_loot(title, layout.to_cell(enemy.position), items, false)
 	if enemy.boss:
 		if is_instance_valid(stairs_sign):
 			stairs_sign.modulate = Color("9fdc8f")
 		camera_impact(0.2)
-		message("O capataz caiu. A descida para o %dº andar está aberta." % (current_floor + 1), 6)
-	else:
-		message("Área mais segura. E para recolher os pertences.", 3)
+		message("%s caiu. O relicário sobe do chão." % enemy.display_name(), 6)
+		if generated:
+			Features.raise_reliquary(self)
+	elif not items.is_empty():
+		message("E para recolher o que ficou.", 2)
 
 func flash_damage() -> void:
 	ui.damage_flash()
@@ -801,12 +978,14 @@ func end_run(success: bool) -> void:
 	ended = true
 	if not success:
 		# Death ends the run: its save goes, what the player learned stays.
-		if FileAccess.file_exists(save_path):
-			DirAccess.remove_absolute(save_path)
+		SaveSystem.erase(save_path)
 		write_knowledge()
 	ui.show_ending(success)
 
 func save_game(notify_user: bool = true) -> bool:
+	if notify_user and generated and in_combat():
+		message("Não dá para salvar com um monstro atrás de você.", 2.5)
+		return false
 	var ok: bool = SaveSystem.write(self, notify_user)
 	if ok:
 		write_knowledge()
@@ -824,25 +1003,41 @@ func write_knowledge() -> void:
 		return
 	var file := FileAccess.open(knowledge_path, FileAccess.WRITE)
 	if file:
-		file.store_string(JSON.stringify({"version": 1, "seed": labyrinth_seed, "deepest": deepest, "knowledge": SaveSystem.pack_knowledge(knowledge), "tecnicas": {"configs": techniques.configs.duplicate(true)}}))
+		file.store_string(JSON.stringify({"version": KNOWLEDGE_VERSION, "seed": labyrinth_seed, "deepest": deepest, "knowledge": SaveSystem.pack_knowledge(knowledge), "tecnicas": {"configs": techniques.configs.duplicate(true)}}))
 		file.close()
 
 ## After a death: same labyrinth from the start, knowledge kept.
 func restart_same() -> void:
 	get_tree().paused = false
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
+	skip_title = true
+	SaveSystem.erase(save_path)
 	write_knowledge()
 	get_tree().reload_current_scene()
 
 ## New expedition: a new labyrinth, nothing kept.
 func restart() -> void:
 	get_tree().paused = false
-	if FileAccess.file_exists(save_path):
-		DirAccess.remove_absolute(save_path)
+	skip_title = true
+	SaveSystem.erase(save_path)
 	if generated and FileAccess.file_exists(knowledge_path):
 		DirAccess.remove_absolute(knowledge_path)
 	get_tree().reload_current_scene()
+
+## The end of the descent: open the floodgates and leave.
+func finish_descent() -> void:
+	won = true
+	marks["final"] = true
+	SaveSystem.erase(save_path)
+	if FileAccess.file_exists(knowledge_path):
+		DirAccess.remove_absolute(knowledge_path)
+	ended = true
+	ui.show_ending(true)
+
+## Or go past the furnace: the bottomless floors.
+func go_past_the_furnace() -> void:
+	marks["final"] = true
+	ui.close_all()
+	change_floor(current_floor + 1, true)
 
 func run_test_mode() -> void:
 	# The exported game does not carry the tests.
