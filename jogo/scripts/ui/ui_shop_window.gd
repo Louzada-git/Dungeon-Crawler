@@ -16,7 +16,7 @@ var sell_all_button: Button
 var _last: String = ""
 
 func _init(owner_game: DungeonGame) -> void:
-	super._init("Mercador", UiIcon.new("bag", UiStyle.ACCENT), 900, 560)
+	super._init("Mercador", 900, 560)
 	game = owner_game
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 10)
@@ -24,7 +24,7 @@ func _init(owner_game: DungeonGame) -> void:
 	coins_label = UiStyle.label("", 15, UiStyle.ACCENT, "semibold")
 	coins_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(coins_label)
-	top.add_child(UiStyle.label("Duplo clique compra ou vende um  ·  arraste para o outro lado para levar tudo", 12, UiStyle.DIM))
+	top.add_child(UiStyle.label("Duplo clique compra ou vende um. Arraste para levar tudo.", 12, UiStyle.DIM))
 	var columns := HBoxContainer.new()
 	columns.add_theme_constant_override("separation", 14)
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -38,9 +38,9 @@ func _init(owner_game: DungeonGame) -> void:
 	left.add_child(_row([buy_button, buy_more_button]))
 	bag_list = UiItemList.new("loja_mochila")
 	bag_list.empty_text = "Nada na mochila para vender."
-	# "—" for what he does not buy and for the piece in use.
+	# "-" for what he does not buy and for the piece in use.
 	bag_list.price_of = func(id): return ShopSystem.sell_price(id) if ShopSystem.sellable(game, id) > 0 else 0
-	var right := _column(columns, "Sua mochila  ·  o que ele paga", bag_list)
+	var right := _column(columns, "Sua mochila", bag_list)
 	sell_button = UiStyle.button("Vender 1", func(): sell(bag_list.selected_id, 1), 130)
 	sell_all_button = UiStyle.button("Vender todos", func(): sell(bag_list.selected_id, 9999), 130)
 	right.add_child(_row([sell_button, sell_all_button]))
@@ -76,7 +76,7 @@ func _row(buttons: Array) -> HBoxContainer:
 
 ## Shows the window with this floor's stock.
 func open() -> void:
-	set_title("Mercador  ·  %dº andar" % game.current_floor if game.generated else "Mercador")
+	set_title("Mercador")
 	stock_list.selected_id = ""
 	bag_list.selected_id = ""
 	_last = ""
@@ -101,18 +101,18 @@ func refresh() -> void:
 func _refresh_detail() -> void:
 	var parts: PackedStringArray = _last.split(":")
 	if parts.size() < 2 or parts[1] == "":
-		detail.text = "O que você vender fica com ele: dá para comprar de volta. A arma em mãos e a armadura vestida não entram na venda."
+		detail.text = ""
 		return
 	var id: String = parts[1]
 	var data: Dictionary = Items.info(id)
 	if parts[0] == "loja":
-		detail.text = "%s  ·  %s cada  ·  %s" % [data.get("name", id), coins(ShopSystem.buy_price(game.current_floor, id)), data.get("description", "")]
+		detail.text = "%s, %s cada. %s" % [data.get("name", id), coins(ShopSystem.buy_price(game.current_floor, id)), data.get("description", "")]
 	else:
 		var pay: int = ShopSystem.sell_price(id)
 		var note: String = "ele paga %s cada" % coins(pay) if pay > 0 else "ele não compra isso"
 		if pay > 0 and ShopSystem.sellable(game, id) < game.inventory.count(id):
-			note += " (a peça em uso fica com você)"
-		detail.text = "%s  ·  %s  ·  %s" % [data.get("name", id), note, data.get("description", "")]
+			note += " (menos a que está em uso)"
+		detail.text = "%s, %s. %s" % [data.get("name", id), note, data.get("description", "")]
 
 ## "1 vintém", "12 vinténs".
 static func coins(n: int) -> String:
