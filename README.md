@@ -64,8 +64,8 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 |---|---|
 | ![As Cisternas](revisao/reforma/02-cisternas.jpg) | ![O Ossário](revisao/reforma/03-ossario.jpg) |
 | As Cisternas | O Ossário |
-| ![As Fornalhas](revisao/reforma/04-fornalhas.jpg) | ![Escolha de relíquia](revisao/reforma/06-reliquias.jpg) |
-| As Fornalhas | O relicário |
+| ![As Fornalhas](revisao/reforma/04-fornalhas.jpg) | ![A mochila aberta](revisao/reforma/06-reliquias.jpg) |
+| As Fornalhas | A mochila |
 | ![Aventureiro e monstros das Cisternas](revisao/reforma/07-bichos.jpg) | ![Uma sequência de três golpes](revisao/reforma/09-sequencia.jpg) |
 | Aventureiro e monstros das Cisternas | Três golpes, cada um acertando quando a lâmina chega |
 
@@ -82,7 +82,7 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 | Interagir / abrir baú / arrombar / loja | E |
 | Inventário | I ou Tab |
 | Mapa explorado | M (no mapa: roda dá zoom, arrastar move, duplo clique centraliza) |
-| Condição física | H |
+| Saúde | H |
 | Barra rápida (qualquer item) | 1 a 9 |
 | Proficiências | P |
 | Habilidades: montar e trocar teclas | T |
