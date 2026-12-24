@@ -194,7 +194,7 @@ def garra(e, m, unha, lado, r=0.013, palma=0.024, longa=0.06, k=0.010, aberta=1.
         if longa: e.tubo(unha, [o, o + d * longa * 0.5, o + (d + cai * 0.45) * longa], [u * 0.66, u * 0.52, 0.0022], 0.002)
 
 
-def rosto(e, c, k=1.0, pele="pele", g=None, boca=1.0, olho="olho", labio="labio", dente="dente", magro=0.0, orelha=True, nariz=1.0, queixo=1.0, torta=0.0):
+def rosto(e, c, k=1.0, pele="pele", g=None, boca=1.0, olho="olho", labio="labio", dente="dente", magro=0.0, orelha=True, nariz=1.0, queixo=1.0, torta=0.0, rasgada=False):
     """Cabeça de gente morta, de frente para +Z; `boca` abre a mandíbula."""
     g = np.eye(3) if g is None else g
     c = V(c, float)
@@ -227,7 +227,7 @@ def rosto(e, c, k=1.0, pele="pele", g=None, boca=1.0, olho="olho", labio="labio"
         e.cone(pele, w(s * 0.062, 0.0, 0.002), w(s * 0.054, -0.058, 0.014), 0.0150 * k, 0.0145 * k, 0.022 * k)
         e.cone(pele, w(s * 0.054, -0.058, 0.014), w(s * 0.020, -0.076, 0.080), 0.0145 * k, 0.0155 * k * queixo, 0.018 * k)
         # Bochecha esticada entre a maçã e o queixo.
-        e.cone(pele, q(s * 0.056, 0.040, 0.044), w(s * 0.046, -0.050, 0.040), 0.0095 * k, 0.0105 * k, 0.014 * k)
+        if not rasgada: e.cone(pele, q(s * 0.056, 0.040, 0.044), w(s * 0.046, -0.050, 0.040), 0.0095 * k, 0.0105 * k, 0.014 * k)
     e.cone(pele, w(-0.018, -0.078, 0.082), w(0.018, -0.078, 0.082), 0.0175 * k * queixo, 0.0175 * k * queixo, 0.014 * k)
     e.bola(pele, w(0, -0.066, 0.036), R(0.046, 0.018, 0.046), m, 0.016 * k)
     # Vão da boca, gengiva, dentes, língua e lábios.
@@ -236,6 +236,15 @@ def rosto(e, c, k=1.0, pele="pele", g=None, boca=1.0, olho="olho", labio="labio"
     e.bola("goela", fundo - g @ R(0, 0, 0.018), (0.034 * k, max(alto, 0.006 * k), 0.050 * k), g, 0.004 * k, True)
     e.tubo(labio, [q(-0.035, 0.012, 0.066), q(-0.019, 0.024, 0.083), q(0, 0.0265, 0.088), q(0.019, 0.024, 0.083), q(0.035, 0.012, 0.066)], [0.0046 * k, 0.0058 * k, 0.0062 * k, 0.0058 * k, 0.0046 * k], 0.006 * k)
     e.tubo(labio, [w(-0.034, -0.038, 0.064), w(-0.019, -0.054, 0.086), w(0, -0.0565, 0.091), w(0.019, -0.054, 0.086), w(0.034, -0.038, 0.064)], [0.0050 * k, 0.0068 * k, 0.0074 * k, 0.0068 * k, 0.0050 * k], 0.006 * k)
+    if rasgada:      # bochechas rasgadas até a orelha: carne viva, fiapos e os dentes de trás
+        for s in (-1, 1):
+            e.bola("goela", (q(s * 0.060, 0.024, 0.040) + w(s * 0.052, -0.040, 0.040)) / 2, (0.026 * k, max(alto * 0.80, 0.01), 0.040 * k), g, 0.004 * k, True)
+            e.tubo(labio, [q(s * 0.035, 0.012, 0.066), q(s * 0.054, 0.024, 0.044), q(s * 0.066, 0.022, 0.014)], [0.0055 * k, 0.0065 * k, 0.0050 * k], 0.005 * k)
+            e.tubo(labio, [w(s * 0.034, -0.038, 0.064), w(s * 0.049, -0.040, 0.040), w(s * 0.060, -0.014, 0.012)], [0.0055 * k, 0.0065 * k, 0.0050 * k], 0.005 * k)
+            for i in range(4):
+                z = 0.056 - 0.012 * i; x = s * (0.036 + 0.0045 * i)
+                e.cone(dente, q(x, 0.022, z), q(x, 0.002, z + 0.002), 0.0048 * k, 0.0022 * k, 0.001); e.cone(dente, w(x * 0.95, -0.050, z), w(x * 0.95, -0.026, z + 0.002), 0.0048 * k, 0.0022 * k, 0.001)
+            for i in range(2): e.tubo(labio, [q(s * (0.050 + 0.008 * i), 0.026, 0.046 - 0.020 * i), (q(s * 0.055, 0.02, 0.040 - 0.018 * i) + w(s * 0.052, -0.040, 0.046 - 0.018 * i)) / 2, w(s * (0.047 + 0.006 * i), -0.042, 0.040 - 0.016 * i)], [0.0042 * k, 0.0022 * k, 0.0042 * k], 0.003 * k)
     if boca > 0.3: e.bola("lingua", w(0, -0.050, 0.052), R(0.021, 0.010, 0.036), m, 0.004 * k)
     for i in range(8):
         x = (i - 3.5) * 0.0082
@@ -287,7 +296,7 @@ def lona(base, escuro, claro, semente=1, lama="2a2417", remendo=None):
 ALGA = tinta("34451f", "10180a", "64783a", ("2b2412", 14, 0.02, 0.7), 16, 0.9, 0.16, (55, (1, 0.12, 1), 0.36), 23, gasto=0.45, sujo=1.1)
 CASCO = tinta("65685c", "24271f", "95967f", ("34432a", 24, 0.02, 0.7), 22, 0.8, 0.14, None, 25, gasto=0.5, sujo=1.1)
 UNHA = tinta("6b5c3e", "241a0e", "b7a679", None, 30, 0.7, 0.1, (60, (1, 0.2, 1), 0.2), 26, gasto=0.7, sujo=1.0)
-CORDA = tinta("8a744a", "3a2c17", "c0a871", None, 20, 0.6, 0.12, (90, (1, 1, 1), 0.35), 27, gasto=0.8, sujo=1.1)
+CORDA = tinta("6b5836", "2a1f10", "988255", ("2c2413", 12, 0.04, 0.6), 20, 0.7, 0.14, (90, (1, 1, 1), 0.40), 27, gasto=0.4, sujo=1.2)
 SOLA = tinta("241c16", "0c0907", "4a3c30", None, 14, 0.6, 0.12, None, 28, gasto=0.8, sujo=1.0)
 GOELA = tinta("3a1214", "120405", "6b2526", None, 20, 0.6, 0.1, None, 29, gasto=0.3, sujo=1.0)
 LABIO = tinta("5d4a48", "2a1b1c", "8d716a", None, 24, 0.7, 0.12, None, 30, gasto=0.5, sujo=1.0)
@@ -611,20 +620,20 @@ def _():
         x.bola("fundo", f(s * 0.040, 0.105, 0.112), V([0.0235, 0.0185, 0.040]) * tam, rot(z=g0), 0.006, True)
         x.bola("olho", f(s * 0.040, 0.104, 0.0745), 0.0150, None, 0.0)
         for i in range(5): t = -0.9 + i * 0.45; x.cone("saco", f(s * 0.040, 0.105, 0.104) + V([math.sin(t) * 0.027, math.cos(t) * 0.021, 0]) * tam, f(s * 0.040, 0.105, 0.100) + V([math.sin(t) * 0.022, math.cos(t) * 0.004 - 0.004, 0]) * tam, 0.0050, 0.0016, 0.003)
-    p, g = sobre(x, linha([f(-0.056, 0.012, 0.13), f(-0.02, 0.026, 0.14), f(0.02, 0.020, 0.14), f(0.060, 0.000, 0.13)], 9), 0.0)
-    x.tubo("fundo", list(p), [0.0045] * 9, 0.002, tira=True); costura(x, "linha", p, g, 0.017, 0.0042)
+    p, g = sobre(x, linha([f(-0.056, 0.012, 0.13), f(-0.02, 0.026, 0.14), f(0.02, 0.020, 0.14), f(0.060, 0.000, 0.13)], 6), 0.0)
+    x.tubo("fundo", list(p), [0.0040] * 6, 0.002, tira=True); costura(x, "linha", p, g, 0.015, 0.0034)
     for y, w in ((-0.078, 0.0125), (-0.099, 0.0115)): cinta(x, "corda", roda(f(0, y, 0), (0, 1, 0), 0.14, 10)[0], w, 17, 0.004, 0.9, volta=True)
     x.tubo("corda", [f(0.03, -0.088, 0.100), f(0.045, -0.15, 0.135), f(0.050, -0.245, 0.150)], [0.013, 0.010, 0.013], 0.003); x.tubo("corda", [f(0.03, -0.088, 0.100), f(0.012, -0.14, 0.140), f(0.004, -0.200, 0.152)], [0.013, 0.010, 0.012], 0.003); x.bola("corda", f(0.03, -0.088, 0.104), (0.022, 0.020, 0.018), None, 0.004)
     # Molho de chaves no quadril.
-    y = e.peca("Hips"); (o,), (g,) = sobre(e, [q + [0.26, 0.0, 0.13]], 0.020); o = o + V([0.0, -0.095, 0.0]); g = V([g[0], 0, g[2]]); g /= np.linalg.norm(g); l = np.cross([0, 1, 0], g)
-    y.tubo("ferro", [o + (V([0, 1, 0]) * math.cos(t) + l * math.sin(t)) * 0.082 for t in np.linspace(0, math.tau, 19)], [0.0095] * 19, 0.001)
-    y.cone("tira", o + [0, 0.11, 0] - g * 0.008, o + [0, 0.062, 0], 0.017, 0.017, 0.002, 0.45, g)
+    y = e.peca("Hips"); (o,), (g,) = sobre(e, [q + [0.17, 0.0, 0.28]], 0.026); o = o + V([0.0, -0.112, 0.0]); g = V([g[0], 0, g[2]]); g /= np.linalg.norm(g); l = np.cross([0, 1, 0], g)
+    y.tubo("ferro", [o + (V([0, 1, 0]) * math.cos(t) + l * math.sin(t)) * 0.100 for t in np.linspace(0, math.tau, 19)], [0.0110] * 19, 0.001)
+    y.cone("tira", o + [0, 0.125, 0] - g * 0.012, o + [0, 0.080, 0], 0.017, 0.017, 0.002, 0.45, g)
     for i in range(7):
-        t = (i - 3) * 0.36; p0 = o + (V([0, -1, 0]) * math.cos(t) + l * math.sin(t)) * 0.076 + g * (0.012 * (-1) ** i)
-        chave(y, ("latao", "ferro", "preto")[i % 3], p0, V([0, -1, 0]) + l * math.sin(t) * 0.55 + g * 0.10 * (-1) ** i, (0.150, 0.185, 0.165, 0.215, 0.150, 0.190, 0.140)[i], g)
+        t = (i - 3) * 0.36; p0 = o + (V([0, -1, 0]) * math.cos(t) + l * math.sin(t)) * 0.094 + g * (0.014 * (-1) ** i)
+        chave(y, ("latao", "ferro", "preto")[i % 3], p0, V([0, -1, 0]) + l * math.sin(t) * 0.55 + g * 0.10 * (-1) ** i, (0.165, 0.205, 0.180, 0.240, 0.165, 0.210, 0.155)[i], g, 0.0115)
     # Corrente enrolada no braço da garra, presa a uma algema.
-    z = e.peca("RightForeArm"); j, m0 = P["RightForeArm"], P["RightHand"]; gx = eixo(j, m0)[0]; N = 38
-    p, g = sobre(e, [j + (m0 - j) * (0.16 + 0.66 * i / (N - 1)) + gx @ V([math.sin(i * 0.70) * 0.09, 0, math.cos(i * 0.70) * 0.09]) for i in range(N)], 0.0075)
+    z = e.peca("RightForeArm"); j, m0 = P["RightForeArm"], P["RightHand"]; gx = eixo(j, m0)[0]; N = 34
+    p, g = sobre(e, [j + (m0 - j) * (0.26 + 0.58 * i / (N - 1)) + gx @ V([math.sin(i * 0.70) * 0.09, 0, math.cos(i * 0.70) * 0.09]) for i in range(N)], 0.0050)
     corrente(z, "ferro", p, g, 0.036, 0.0062)
     z.cone("preto", j + (m0 - j) * 0.90, j + (m0 - j) * 0.99, 0.047, 0.047, 0.002); z.bola("ferro", j + (m0 - j) * 0.945 + [0, 0, 0.048], (0.014, 0.018, 0.014), None, 0.002)
     couro = tinta("4a2f1d", "1b0f08", "7d5636", ("230a07", 6, 0.04, 0.8), 8, 0.75, 0.13, None, 17, gasto=0.55, sujo=1.0, pinga=("1a0705", 9, 0.10, 0.75))
@@ -632,9 +641,165 @@ def _():
          "saco": lona("9a8258", "4a3a22", "cdb688", 14, "3a1f14"), "linha": tinta("1b1512", "0a0706", "3a3028"), "olho": leitoso("e8d8a0", "7a3a20", 1.0), "couro": tinta("452c1b", "190e07", "72502f", None, 10, 0.7, 0.12, None, 7, gasto=0.5, sujo=1.0)}
     e.saiotes = {"abas": (q[1] - 0.02, q[1] - 0.45, 0.85)}
     y.esculpir(750, 0.0042); y.pintar(t, 128)
-    z.esculpir(1000, 0.0036); z.pintar(t, 128)
+    z.esculpir(850, 0.0036); z.pintar(t, 128)
     x.esculpir(1150, 0.0042); x.pintar(t, 256, ("olho",)); apaga(x, 0.5)
-    e.esculpir(4700, 0.0062); e.pintar(t, 512, (), LODO); e.salvar(0.016)
+    e.esculpir(4200, 0.0062); e.pintar(t, 512, (), LODO); e.salvar(0.016)
+
+
+# ------------------------------------------------------------------ carnical
+
+@monstro("carnical")
+def _():
+    e = Monstro("carnical", 0.0016)
+    P, r = e.P, np.random.default_rng(21)
+    q, a, b, c, n, h = (P[o] for o in ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"))
+    # Tanga de mortalha, oca, com a barra em tiras.
+    e.em("Hips"); aba(e, "abas", "avesso", q + [0, -0.40, 0.0], 0.44, 0.205, 0.150, [], 7, 0.022, 0.80, 0.9, 0.018)
+    for i in range(13):
+        t = math.tau * i / 13; z = V([math.sin(t), 0, math.cos(t) * 0.80]); o = q + [0, -0.38, 0] + z * 0.192
+        e.cone("abas", o, o + z * 0.03 - [0, r.uniform(0.05, 0.30), 0], 0.036, 0.008, 0.016, 0.40, z)
+    # Corpo seco: bacia aparecendo, barriga funda, costelas e a corcova da coluna.
+    e.bola("pele", q + [0, 0.0, 0], (0.118, 0.085, 0.074), None, 0.04)
+    for s in (-1, 1): e.tubo("pele", [q + [s * 0.035, -0.055, 0.060], q + [s * 0.105, 0.045, 0.062], q + [s * 0.130, 0.085, 0.012], q + [s * 0.07, 0.085, -0.060]], [0.012, 0.018, 0.018, 0.014], 0.022)
+    e.em("Spine"); e.cone("pele", q + [0, 0.05, -0.022], b + [0, 0.0, -0.030], 0.084, 0.092, 0.05, 0.78)
+    e.em("Spine1"); e.bola("pele", b + [0, 0.085, -0.010], (0.136, 0.125, 0.104), None, 0.05)
+    e.em("Spine2"); e.bola("pele", c + [0, 0.045, -0.022], (0.150, 0.150, 0.122), None, 0.05)
+    e.bola("pele", c + [0, 0.115, -0.070], (0.110, 0.100, 0.090), None, 0.06)
+    e.em("Spine"); e.bola("pele", a + [0, 0.05, 0.110], (0.085, 0.105, 0.060), None, 0.04, True)
+    for lado, s in LADOS:
+        for i in range(6):
+            e.em("Spine2" if i < 3 else "Spine1"); y = c[1] + 0.085 - 0.046 * i; l = 0.128 + 0.022 * math.sin(i * 0.7); z = 0.102 + 0.014 * math.sin(i * 0.8)
+            e.tubo("pele", [V([s * math.sin(t) * l, y - 0.045 * t / 3 + 0.02 * max(0, t - 2.2), c[2] - 0.004 - math.cos(t) * z]) for t in np.linspace(0.5, 2.55 - 0.10 * max(0, i - 3), 8)], [0.0125] * 7 + [0.009], 0.010)
+        e.em("Spine2"); e.bola("pele", c + [s * 0.095, 0.045, -0.105], (0.060, 0.085, 0.018), rot(y=s * 22, z=s * 12), 0.014)
+        e.cone("pele", c + [s * 0.045, 0.11, -0.115], c + [s * 0.145, 0.095, -0.075], 0.013, 0.013, 0.012)
+        e.em(lado + "Shoulder"); e.cone("pele", n + [s * 0.02, -0.025, -0.045], P[lado + "Arm"], 0.040, 0.040, 0.05)
+        e.tubo("pele", [n + [s * 0.018, -0.060, 0.052], (P[lado + "Shoulder"] + P[lado + "Arm"]) / 2 + [0, 0.010, 0.058], P[lado + "Arm"] + [0, 0.020, 0.018]], [0.013, 0.0105, 0.014], 0.014)
+        braco(e, "pele", lado, s, 0.048, 0.034, 0.031, 0.033, 0.021, 1.2, 0.016)
+        garra(e, "podre", "unha", lado, 0.0118, 0.024, 0.115, 0.007)
+        perna(e, "pele", lado, s, 0.066, 0.044, 0.040, 0.027, 1.2, 0.022)
+        pe(e, "podre", lado, 1.10, "unha")
+        # Faixas da mortalha no antebraço e na canela, com a ponta solta.
+        f, m0 = P[lado + "ForeArm"], P[lado + "Hand"]; d = (m0 - f) / np.linalg.norm(m0 - f); gx = eixo(f, m0)[0]
+        e.em(lado + "ForeArm"); p, _g = cinta(e, "faixa", [f + (m0 - f) * t + gx @ V([math.sin(t * 34) * 0.06, 0, math.cos(t * 34) * 0.06]) for t in np.linspace(0.30, 0.95, 26)], 0.015, 26, 0.002, 0.34)
+        e.tubo("faixa", [p[4], p[4] + [0, -0.10, -0.02], p[4] + [0.01 * s, -0.24, -0.015]], [0.016, 0.018, 0.005], 0.003, achata=0.3)
+        j, k0 = P[lado + "Leg"], P[lado + "Foot"]; gx = eixo(j, k0)[0]
+        if s < 0:
+            e.em(lado + "Leg"); p, _g = cinta(e, "faixa", [j + (k0 - j) * t + gx @ V([math.sin(t * 24) * 0.07, 0, math.cos(t * 24) * 0.07]) for t in np.linspace(0.32, 0.92, 22)], 0.019, 22, 0.002, 0.34)
+            e.tubo("faixa", [p[8], p[8] + [-0.02, -0.12, 0.02], p[8] + [-0.01, -0.25, 0.03]], [0.018, 0.018, 0.005], 0.003, achata=0.3)
+    # Coluna saltada: cada vértebra é um espinho.
+    linhas = [q + [0, 0.06, -0.085], a + [0, 0.02, -0.095], b + [0, 0.0, -0.110], c + [0, -0.02, -0.150], c + [0, 0.10, -0.170], n + [0, -0.01, -0.120], n + [0, 0.05, -0.035]]
+    p, g = sobre(e, linha(linhas, 15), 0.001)
+    for i in range(15):
+        y = p[i][1]; e.em("Hips" if y < a[1] else "Spine" if y < b[1] else "Spine1" if y < c[1] - 0.02 else "Spine2" if y < n[1] - 0.02 else "Neck")
+        z = 0.55 + 0.45 * math.sin(math.pi * i / 14); u = V([0, -0.25, 0]) + g[i]; u /= np.linalg.norm(u)
+        e.bola("pele", p[i], (0.024, 0.017, 0.022), None, 0.010); e.cone("osso", p[i] + u * 0.012, p[i] + u * (0.018 + 0.052 * z), 0.0125, 0.0035, 0.006)
+        for s in (-1, 1): e.cone("pele", p[i], p[i] + [s * 0.032, 0.002, 0.004], 0.010, 0.006, 0.009)
+    # Xale de mortalha nos ombros, preso no pescoço.
+    e.em("Spine2")
+    for i in range(15):
+        t = math.tau * i / 15; l = r.uniform(0.12, 0.30) * (1.25 if math.cos(t) < 0 else 0.85); u = V([math.sin(t), 0, math.cos(t)])
+        p, _g = sobre(e, [n + [0, 0.005, -0.03] + u * [0.075, 0, 0.075], n + [0, -0.045, -0.035] + u * [0.15, 0, 0.115], n + [0, -0.06 - l * 0.55, -0.035] + u * [0.20, 0, 0.16]], 0.010)
+        if abs(math.sin(t)) > 0.92: p[2] = p[1] + (p[2] - p[1]) * 0.35
+        e.tubo("faixa", [p[0], p[1], p[2], p[2] + u * 0.018 - [0, l * 0.55, 0]], [0.034, 0.042, 0.032, 0.006], 0.012, achata=0.34, eixo_achata=u + [0, 0.6, 0])
+    e.em("Neck"); e.cone("pele", n - [0, 0.03, 0.045], h + [0, -0.01, 0.045], 0.046, 0.040, 0.03)
+    for s in (-1, 1): e.cone("pele", n + [s * 0.018, -0.055, 0.045], h + [s * 0.040, 0.0, 0.040], 0.0095, 0.010, 0.010)
+    # Cabeça esticada para a frente, boca rasgada até a orelha.
+    x, _h = e.cabeca(0.0014)
+    base = h + V([0, -0.045, 0.085]); g0 = rot(x=-4)
+    fq, fw = rosto(x, base, 1.10, g=g0, boca=1.75, magro=1.0, nariz=0.35, queixo=0.85, labio="carne", rasgada=True)
+    x.cone("pele", fq(0, 0.03, -0.045), n + [0, 0.035, 0.0], 0.052, 0.044, 0.03)
+    for s in (-1, 1):
+        x.tubo("pele", [fq(s * 0.076, 0.080, -0.012), fq(s * 0.098, 0.115, -0.034), fq(s * 0.108, 0.158, -0.060)], [0.016, 0.012, 0.0025], 0.008, achata=0.45, eixo_achata=(1, 0, 0.6))
+        x.tubo("pele", [fq(s * 0.02, 0.150, 0.086), fq(s * 0.050, 0.165, 0.050), fq(s * 0.055, 0.195, 0.0)], [0.005, 0.0065, 0.004], 0.006)
+    for i in range(12):      # cabelo que sobrou
+        t = math.pi + (i / 11 - 0.5) * 3.4; u = r.uniform(0.004, 0.007); l = r.uniform(0.06, 0.22)
+        p, _g = sobre(x, [fq(math.sin(t) * 0.03, 0.215, -0.02 + math.cos(t) * 0.04), fq(math.sin(t) * 0.075, 0.175, -0.02 + math.cos(t) * 0.09), fq(math.sin(t) * 0.084, 0.11, -0.02 + math.cos(t) * 0.098)], 0.002)
+        x.tubo("cabelo", [*p, p[-1] + V([math.sin(t) * 0.02, -l * 0.6, math.cos(t) * 0.02]), p[-1] + V([math.sin(t) * 0.012, -l, math.cos(t) * 0.01])], [u, u, u * 0.9, u * 0.7, 0.0014], 0.002, achata=0.6)
+    vela = lona("8f866e", "3a3428", "c3bb9f", 31, "2a1712")
+    t = {**COMUM, "pele": pele("857a80", "40343f", "b9aeb0", "3a2f4c", "5c3a44", 11, 0.50, 0.40), "podre": pele("453b42", "181217", "7a6e74", "20182a", "2c1a20", 12, 0.5, 0.35), "faixa": vela, "abas": vela, "avesso": tinta("2a251c", "100e0a", "453d30", sujo=0.9),
+         "carne": tinta("7a2a28", "2e0b0d", "b5564a", None, 26, 0.8, 0.14, None, 34, gasto=0.6, sujo=0.9), "cabelo": tinta("2a2522", "0d0b0a", "5a514a", None, 30, 0.6, 0.1, (80, (1, 0.1, 1), 0.4)), "olho": leitoso("f2c25a", "7a2a10", 1.0), "unha": tinta("4a4032", "17110b", "8d7d5e", None, 30, 0.7, 0.1, (60, (1, 0.2, 1), 0.2), 26, gasto=0.7, sujo=1.0)}
+    e.saiotes = {"abas": (q[1] + 0.02, q[1] - 0.34, 0.80)}
+    x.esculpir(1900, 0.0034); x.pintar(t, 256, ("olho",)); apaga(x, 0.8)
+    e.esculpir(5600, 0.0060); e.pintar(t, 512, (), LODO); e.salvar(0.013)
+
+
+# ------------------------------------------------------------------ inchado
+
+@monstro("inchado")
+def _():
+    e = Monstro("inchado", 0.0035)
+    P, r = e.P, np.random.default_rng(33)
+    q, a, b, c, n, h = (P[o] for o in ("Hips", "Spine", "Spine1", "Spine2", "Neck", "Head"))
+    # Calça que já não fecha: rasgada na coxa, amarrada com corda.
+    e.em("Hips"); e.bola("calca", q + [0, -0.03, 0.0], (0.330, 0.200, 0.265), None, 0.06)
+    for lado, s in LADOS:
+        o, j, f = P[lado + "UpLeg"], P[lado + "Leg"], P[lado + "Foot"]; d = (j - o) / np.linalg.norm(j - o)
+        fim = 0.80 if s < 0 else 0.62; m0 = o + (j - o) * fim
+        e.em(lado + "UpLeg"); e.cone("calca", o, m0, 0.205, 0.178, 0.06)
+        for i, y in enumerate((0.25, 0.48)): m1 = o + (j - o) * y; e.tubo("calca", [m1 + V([math.sin(t) * 0.185, 0.07 * t * s, math.cos(t) * 0.185 * (-1) ** i]) for t in np.linspace(-1, 1.2, 5)], [0.008, 0.018, 0.021, 0.016, 0.006], 0.05)
+        x, u = roda(m0, d, 0.160, 10); farrapo(e, "calca", x, d, u, r, 0.048, 0.15, 0.03)
+        e.cone("avesso", m0 - d * 0.03, m0 + d * 0.4, 0.150, 0.20, 0.006, tira=True)
+    # Barriga enorme caída por cima da corda, dobras de gordura nos lados.
+    e.em("Hips"); e.bola("pele", q + [0, 0.0, 0.0], (0.285, 0.170, 0.215), None, 0.08)
+    e.em("Spine"); e.bola("pele", a + [0, 0.05, 0.110], (0.385, 0.330, 0.345), None, 0.10)
+    e.bola("pele", a + [0.0, -0.095, 0.185], (0.310, 0.205, 0.270), None, 0.09)
+    e.bola("pele", a + [-0.20, 0.10, 0.06], (0.20, 0.20, 0.22), None, 0.07)
+    e.em("Spine1"); e.bola("pele", b + [0, 0.10, 0.01], (0.340, 0.250, 0.265), None, 0.09)
+    e.em("Spine2"); e.bola("pele", c + [0, 0.09, -0.02], (0.365, 0.220, 0.255), None, 0.09)
+    e.bola("pele", c + [0.03, 0.215, -0.125], (0.260, 0.160, 0.170), None, 0.09)      # corcova
+    for lado, s in LADOS:
+        e.em("Spine2"); e.bola("pele", c + [s * 0.160, 0.015, 0.165], (0.150, 0.125, 0.090), rot(z=s * 12), 0.035)      # peito caído
+        e.em("Spine1"); e.tubo("pele", [b + [s * 0.24, 0.05, 0.19], b + [s * 0.335, 0.02, 0.03], b + [s * 0.26, 0.05, -0.17]], [0.05, 0.075, 0.05], 0.05)
+        e.em("Spine"); e.tubo("pele", [a + [s * 0.27, -0.06, 0.16], a + [s * 0.35, -0.07, 0.02], a + [s * 0.24, -0.04, -0.14]], [0.05, 0.075, 0.05], 0.05)
+        e.em(lado + "Shoulder"); e.cone("pele", n + [s * 0.04, 0.03, -0.04], P[lado + "Arm"], 0.150, 0.140, 0.09)
+        gg = 1.18 if s < 0 else 1.0      # o braço que bate é maior
+        braco(e, "pele", lado, s, 0.165 * gg, 0.135 * gg, 0.098 * gg, 0.125 * gg, 0.078 * gg, 0.7, 0.05)
+        A, B, H = P[lado + "Arm"], P[lado + "ForeArm"], P[lado + "Hand"]
+        e.em(lado + "ForeArm"); e.bola("pele", B + (H - B) * 0.45 + [0, -0.03, 0], (0.115 * gg, 0.13, 0.115 * gg), eixo(B, H)[0], 0.05)
+        e.cone("pele", H - (H - B) * 0.10, H + (H - B) * 0.02, 0.086 * gg, 0.076 * gg, 0.03)
+        garra(e, "pele", "unha", lado, 0.034 * gg, 0.066 * gg, 0.030, 0.018)
+        perna(e, "pele", lado, s, 0.180, 0.118, 0.128, 0.088, 0.7, 0.05)
+        j, f = P[lado + "Leg"], P[lado + "Foot"]; e.em(lado + "Leg")
+        e.bola("pele", f + (j - f) * 0.16, (0.112, 0.075, 0.112), None, 0.04); pe(e, "pele", lado, 2.05, "unha")
+        # Trapo amarrado no pulso.
+        e.em(lado + "ForeArm"); cinta(e, "faixa", [B + (H - B) * y + eixo(B, H)[0] @ V([math.sin(y * 60) * 0.12, 0, math.cos(y * 60) * 0.12]) for y in np.linspace(0.66, 0.90, 14)], 0.030, 14, 0.003, 0.32)
+    e.em("Hips"); 
+    for y in (0.0, -0.035): cinta(e, "corda", [q + V([math.sin(t) * 0.38, y - 0.030 + 0.03 * math.cos(t) * -1, math.cos(t) * 0.33]) for t in np.linspace(0, math.tau, 16, endpoint=False)], 0.024, 25, 0.004, 0.9, volta=True)
+    # Barriga aberta e costurada: corte fundo, beiços inchados e linha grossa.
+    e.em("Spine")
+    corte = [b + [0.03, 0.13, 0.42], b + [-0.02, 0.0, 0.50], a + [0.02, 0.02, 0.56], a + [-0.03, -0.12, 0.56], a + [0.01, -0.21, 0.50]]
+    p, g = sobre(e, linha(corte, 13), 0.0); l = V([1.0, 0, 0])
+    e.tubo("pele", [v + l * 0.030 + [0, 0, 0.0] for v in p], [0.016] + [0.026] * 11 + [0.016], 0.030); e.tubo("pele", [v - l * 0.030 for v in p], [0.016] + [0.026] * 11 + [0.016], 0.030)
+    e.tubo("ferida", list(p + g * 0.018), [0.006] + [0.017 + 0.007 * math.sin(i * 1.3) for i in range(11)] + [0.006], 0.006, tira=True)
+    for i in (3, 4, 8, 9): e.bola("tripa", p[i] + g[i] * 0.006, (0.022, 0.030, 0.020), None, 0.008)
+    pp, gg = sobre(e, linha(corte, 9), 0.0); costura(e, "linha", pp, gg, 0.062, 0.0082, 0.002)
+    e.em("Spine1"); pp, gg = sobre(e, linha([b + [-0.30, 0.10, 0.30], b + [-0.24, 0.0, 0.40], b + [-0.27, -0.10, 0.42]], 6), 0.0); e.tubo("ferida", list(pp), [0.006] * 6, 0.004, tira=True); costura(e, "linha", pp, gg, 0.036, 0.0065, 0.002)
+    # Pústulas em cachos.
+    for osso, o, raio, qtd in (("Spine2", c + [0.03, 0.30, -0.24], 0.17, 9), ("Spine2", c + [-0.18, 0.12, 0.27], 0.10, 5), ("RightArm", P["RightArm"] + [-0.05, 0.13, 0.05], 0.13, 8), ("RightForeArm", (P["RightForeArm"] + P["RightHand"]) / 2 + [-0.02, 0.08, 0.10], 0.10, 6),
+                               ("LeftArm", P["LeftArm"] + [0.10, 0.10, 0.06], 0.09, 5), ("Spine", a + [0.26, 0.06, 0.34], 0.10, 6), ("LeftLeg", P["LeftLeg"] + [0.03, -0.16, 0.12], 0.09, 5), ("Spine1", b + [0.12, 0.02, -0.30], 0.13, 6)):
+        e.em(osso); x, g = sobre(e, V(o, float) + r.uniform(-1, 1, (qtd, 3)) * raio, 0.0)
+        for v, w in zip(x, g):
+            z = r.uniform(0.016, 0.036); e.bola("inflamada", v - w * z * 0.25, z * 1.35, None, z * 0.9); e.bola("pus", v + w * z * 0.55, z * 0.70, None, z * 0.25)
+    # Cabeça afundada na papada, um olho fechado de tão inchado.
+    e.em("Neck"); e.cone("pele", n + [0, -0.02, -0.02], h + [0, 0.02, -0.03], 0.200, 0.128, 0.08)
+    x, _h = e.cabeca(0.0024); base = h + V([0, 0.0, 0.01]); k = 1.38
+    fq, fw = rosto(x, base, k, boca=0.85, magro=0.0, nariz=1.1, queixo=1.35, torta=-1.3)
+    x.cone("pele", h + [0, 0.05, -0.04], n + [0, 0.06, 0.0], 0.115, 0.165, 0.05)
+    for s in (-1, 1): x.bola("pele", fw(s * 0.052, -0.040, 0.026), V([0.036, 0.042, 0.044]) * k, None, 0.03); x.bola("pele", fq(s * 0.050, 0.045, 0.052), V([0.026, 0.024, 0.024]) * k, None, 0.02)
+    x.bola("pele", fw(0, -0.098, 0.040), V([0.074, 0.032, 0.056]) * k, None, 0.03); x.bola("pele", fw(0, -0.130, 0.010), V([0.090, 0.036, 0.066]) * k, None, 0.03)
+    x.bola("inflamada", fq(-0.036, 0.092, 0.076), V([0.030, 0.026, 0.024]) * k, None, 0.014); x.tubo("fundo", [fq(-0.058, 0.084, 0.088), fq(-0.036, 0.080, 0.104), fq(-0.014, 0.084, 0.100)], [0.002, 0.0034, 0.002], 0.003, tira=True)
+    x.bola("pele", fq(-0.045, 0.170, 0.0), V([0.060, 0.052, 0.066]) * k, None, 0.03)      # galo na testa
+    pt, g = sobre(x, [fq(u, v, w) for u, v, w in ((-0.05, 0.19, 0.06), (-0.075, 0.165, 0.03), (-0.03, 0.215, 0.02), (0.06, 0.03, 0.08), (0.075, 0.05, 0.05), (0.05, 0.16, 0.08), (-0.07, 0.03, 0.06))], 0.0)
+    for v, w in zip(pt, g): z = r.uniform(0.010, 0.018); x.bola("inflamada", v, z * 1.3, None, z); x.bola("pus", v + w * z * 0.7, z * 0.75, None, z * 0.3)
+    pp, gg = sobre(x, linha([fq(0.02, 0.20, 0.08), fq(0.055, 0.165, 0.08), fq(0.085, 0.12, 0.05)], 6), 0.0); x.tubo("ferida", list(pp), [0.004] * 6, 0.004, tira=True); costura(x, "linha", pp, gg, 0.020, 0.0042)
+    for i in range(9):
+        t = math.pi + (i / 8 - 0.5) * 3.0; p, _g = sobre(x, [fq(math.sin(t) * 0.03, 0.215, -0.02 + math.cos(t) * 0.03), fq(math.sin(t) * 0.08, 0.17, -0.02 + math.cos(t) * 0.09), fq(math.sin(t) * 0.09, 0.09, -0.02 + math.cos(t) * 0.10)], 0.002)
+        x.tubo("cabelo", list(p), [0.006, 0.008, 0.003], 0.003, achata=0.5)
+    t = {**COMUM, "pele": pele("a08a72", "5a4334", "cdb795", "56606a", "86564e", 41, 0.55, 0.40), "inflamada": tinta("9a4a40", "4a1c1a", "c97a64", None, 20, 0.7, 0.12, None, 42, gasto=0.4, sujo=0.9), "pus": tinta("cdb552", "7d6420", "f0e2a0", None, 26, 0.6, 0.08, None, 43, gasto=0.7, sujo=0.6),
+         "ferida": tinta("4a1214", "170304", "7d2a26", None, 22, 0.7, 0.14, None, 44, gasto=0.3, sujo=1.0), "tripa": tinta("8c3a3c", "3e1216", "c97f74", None, 26, 0.7, 0.1, None, 45, gasto=0.8, sujo=0.9), "linha": tinta("1d1713", "0a0706", "4a3d32"), "calca": lona("4c4636", "1d1a13", "7a7259", 46), "avesso": tinta("1d1a12", "0b0906", "332d22", sujo=0.8),
+         "faixa": lona("847a62", "352f24", "b3a98c", 47, "3a1512"), "cabelo": tinta("2a2522", "0d0b0a", "5a514a", None, 30, 0.6, 0.1, (80, (1, 0.1, 1), 0.4)), "olho": leitoso("e6dcb0", "7a3428", 1.0)}
+    x.esculpir(1700, 0.0048); x.pintar(t, 256, ("olho",)); apaga(x, 0.55)
+    e.esculpir(5800, 0.0090); e.pintar(t, 512, (), LODO); e.salvar(0.030)
 
 
 if __name__ == "__main__":
