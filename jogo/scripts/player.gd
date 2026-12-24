@@ -155,6 +155,11 @@ var test_aim: Vector3 = Vector3.ZERO
 
 func _ready() -> void:
 	collision_layer = 2
+	# The floors are flat: no ground logic, which stopped the body dead when it
+	# brushed a doorpost and the floor at once. It slides along anything.
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
+	axis_lock_linear_y = true
 	collision_mask = 1 | 4
 	var collision = CollisionShape3D.new()
 	var capsule = CapsuleShape3D.new()
@@ -555,7 +560,7 @@ func _physics_process(delta: float) -> void:
 	motion_velocity = horizontal if glide == Vector3.ZERO else glide
 	impulse = impulse.move_toward(Vector3.ZERO,12*delta)
 	velocity = horizontal+stride+impulse
-	velocity.y = -2
+	velocity.y = 0
 	move_and_slide()
 	if sprinting and horizontal.length() > 3.0 and not game.is_safe():
 		game.on_sprint(horizontal.length()*delta)
