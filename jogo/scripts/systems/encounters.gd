@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 			_wait = 0.9
 			_foes.clear()
 			close(rect)
-			game.message("As grades sobem. Não é você que está caçando.", 3)
+			game.message("Emboscada! As grades fecharam.", 3)
 			return
 
 func _room_of(boss: DungeonEnemy) -> Rect2i:
@@ -117,7 +117,7 @@ func _run_ambush(delta: float) -> void:
 		game.marks[ambush["id"]] = true
 		ambush = {}
 		open()
-		game.message("Silêncio. As grades descem.", 3)
+		game.message("As grades abriram.", 3)
 		return
 	_wait -= delta
 	if _wait > 0.0:
