@@ -256,3 +256,4 @@ Caminhos de um, dois ou três ramos andam no mesmo ritmo. Trocar de espada no 3�
 
 - Suítes no projeto (Godot 4.7.2 headless): mundo fixo **994**, labirinto **61** e a nova de abertura (`tests/inicio_test.gd`) **16** verificações, zero falhas. Não conferido no executável exportado.
 - Corrigido: fechar durante a criação do aventureiro pulava a criação na abertura seguinte; save inválido começava no andar antigo e era sobrescrito; dava para atacar de dentro do abrigo sem resposta; F5 e o menu salvavam fora do abrigo.
+- O botão "Arsenal de teste" saiu do menu de pausa, e a verificação dele saiu da suíte: mundo fixo com **993** verificações, zero falhas.

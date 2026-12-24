@@ -385,10 +385,6 @@ func _build_pause() -> void:
 	camera_button.custom_minimum_size.y = 34
 	camera_button.tooltip_text = "Isométrica: vista de cima, mira pelo cursor.\nTerceira pessoa: câmera atrás do personagem, o mouse vira a câmera e\nos golpes vão para onde ela olha. Alt solta o cursor; janelas também."
 	left.add_child(camera_button)
-	var arsenal := UiStyle.button("Arsenal de teste", func(): game.spawn_test_arsenal(); close_all())
-	arsenal.custom_minimum_size.y = 34
-	arsenal.tooltip_text = "Ferramenta de desenvolvimento: um baú com todas as armas\ne munição aparece ao seu lado. Sai antes do lançamento."
-	left.add_child(arsenal)
 	var restart := UiStyle.button("Nova expedição", confirm_restart)
 	restart.custom_minimum_size.y = 34
 	left.add_child(restart)

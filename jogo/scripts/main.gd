@@ -755,25 +755,6 @@ func interact() -> void:
 			ui.open_inventory(loot)
 			Visuals.play(Visuals.animation(loot["node"]), "open")
 
-## Development tool (pause menu): a chest with every weapon and ammunition.
-## Remove before release.
-func spawn_test_arsenal() -> Dictionary:
-	var items: Dictionary = {}
-	for id in Items.DATA:
-		var tag: String = str(Items.DATA[id].get("tag", ""))
-		if tag == "ARMA":
-			items[id] = 1
-		elif tag == "MUNICAO":
-			items[id] = 40
-	var cell: Vector2i = layout.to_cell(player.position)
-	for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-		if layout.is_floor(cell + d) and not layout.pathfinder.is_point_solid(cell + d):
-			cell = cell + d
-			break
-	var chest: Dictionary = add_loot(str(tr("RECIPIENTE_ARSENAL")), cell, items, true)
-	message("Arsenal de teste ao seu lado. E para abrir.", 4)
-	return chest
-
 func on_inventory_changed() -> void:
 	if player:
 		player.refresh_weapon()
