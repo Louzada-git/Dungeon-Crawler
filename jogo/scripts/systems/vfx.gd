@@ -40,8 +40,22 @@ void vertex() {
 }
 void fragment() {
 	vec4 c = texture(sheet, UV) * tint;
-	ALBEDO = c.rgb;
 	ALPHA = c.a * fade;
+	ALBEDO = c.rgb;
+	LIGHT_ADDED
+}
+"""
+## Light added over the scene. Not "blend_add": the Compatibility renderer
+## sometimes draws the first additive object of a frame opaque (white boxes),
+## because the light passes leave its blend state behind. Premultiplied colour
+## with hardly any alpha gives the same picture and never fails.
+const ADDED := "ALBEDO = c.rgb * ALPHA; ALPHA *= 0.12;"
+const TRAIL_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_premul_alpha;
+void fragment() {
+	ALBEDO = COLOR.rgb * COLOR.a;
+	ALPHA = COLOR.a * 0.35;
 }
 """
 
@@ -68,7 +82,7 @@ static func duration(id: String) -> float:
 static func _shader(additive: bool) -> Shader:
 	if not _shaders.has(additive):
 		var shader := Shader.new()
-		shader.code = SHADER.replace("BLEND", "blend_add" if additive else "blend_mix")
+		shader.code = SHADER.replace("BLEND", "blend_premul_alpha" if additive else "blend_mix").replace("LIGHT_ADDED", ADDED if additive else "")
 		_shaders[additive] = shader
 	return _shaders[additive]
 
@@ -284,10 +298,11 @@ static func dust_ring(game: Node, center: Vector3, radius: float) -> void:
 
 
 ## Seconds the blade trail takes to fade (captures hold it longer).
-static var trail_time: float = 0.18
+static var trail_time: float = 0.22
 
 ## The trail still growing (one blow at a time) and the colour of the next one.
 static var _trail: Trail
+static var _trail_material: ShaderMaterial
 static var _trail_tint := Color(0.95, 0.93, 0.86)
 
 ## The next capsules begin another trail, in this colour (a new blow).
@@ -320,14 +335,12 @@ class Trail extends MeshInstance3D:
 	func _init() -> void:
 		mesh = _ribbon
 		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.blend_mode = BaseMaterial3D.BLEND_MODE_ADD
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.depth_draw_mode = BaseMaterial3D.DEPTH_DRAW_DISABLED
-		mat.vertex_color_use_as_albedo = true
-		material_override = mat
+		if Vfx._trail_material == null:
+			var shader := Shader.new()
+			shader.code = Vfx.TRAIL_SHADER
+			Vfx._trail_material = ShaderMaterial.new()
+			Vfx._trail_material.shader = shader
+		material_override = Vfx._trail_material
 
 	func goes_on(cap: Array) -> bool:
 		return points.is_empty() or clock - float(points[-1][2]) < 0.12 and (points[-1][1] as Vector3).distance_to(cap[1]) < GAP
@@ -373,8 +386,8 @@ class Trail extends MeshInstance3D:
 		var life: float = clampf(1.0 - (clock - float(p[2])) / Vfx.trail_time, 0.0, 1.0)
 		var tip: Vector3 = p[1]
 		var root: Vector3 = (p[0] as Vector3).lerp(tip, (1.0 - life) * 0.75)
-		var glow: float = life * life
-		return [[root, Color(tint, 0.0)], [root.lerp(tip, 0.72), Color(tint, 0.30 * glow)], [tip, Color(tint, 0.85 * glow)]]
+		var glow: float = pow(life, 1.5)
+		return [[root, Color(tint, 0.0)], [root.lerp(tip, 0.72), Color(tint, 0.34 * glow)], [tip, Color(tint, 0.95 * glow)]]
 
 ## Makes the torch and campfire lights tremble. One per floor; only lights
 ## near the camera are updated, a few times per second.
