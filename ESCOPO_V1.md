@@ -2,6 +2,12 @@
 
 Etapa 3. Decisões construídas com o usuário.
 
+## Mudou na reforma de 23/12/2026
+
+- **Duração:** a descida principal passou a ter 9 andares e um final. Os andares de centenas de salas continuam no jogo, depois do final ("sem fundo"). Isso substitui a meta de 100 a 200 horas por run descrita abaixo; para voltar atrás, mude `salas` e `ultimo_andar` em `jogo/data/regioes.json`.
+- **Nome:** o jogo se chama provisoriamente **Fundo**.
+- **Condição de final:** derrotar o Forneiro e escolher entre abrir as comportas ou continuar descendo.
+
 ## Confirmado
 
 - **Sempre single player.** Decisão explícita do usuário em 13/10/2026. Vale para a versão 1.0 e para a direção permanente do projeto.
