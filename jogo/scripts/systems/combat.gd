@@ -18,32 +18,31 @@ static func resolve_player_attack(game: DungeonGame) -> void:
 	if style == "shoot":
 		_shoot(game, weapon)
 		return
-	var samples: Array = Hitbox.player_samples(game, weapon)
-	var touched: Array = Hitbox.touched(game, samples)
-	Vfx.swing_trail(game, samples)
-	var head: Vector3 = _head(game, samples)
-	if style == "smash":
-		_smash_fx(game, head, not touched.is_empty())
-	Breakables.swing(game, samples)
-	var limit: int = mini(touched.size(), int(weapon.get("targets", 6 if style == "smash" else 1)))
+	if player.swing:
+		player.swing.finish()
+		player.swing = null
+
+## Starts the hitbox of the blow the adventurer just committed to.
+static func begin(game: DungeonGame, anim: String, seconds: float) -> Swing:
+	var weapon: Dictionary = game.player.attack_weapon
+	var swing := Swing.of_player(game, weapon, game.player.attack_item, anim, seconds)
+	swing.on_touch = func(enemy, _point: Vector3, direction: Vector3): land(game, enemy, weapon, direction)
+	swing.on_sweep = func(capsules: Array):
+		Vfx.swing_trail(game, capsules)
+		Breakables.swing(game, capsules)
+	return swing
+
+## The blade reached `enemy`.
+static func land(game: DungeonGame, enemy, weapon: Dictionary, direction: Vector3) -> void:
 	var notes: Array = []
-	# Techniques may strike more than once (Golpe duplo, Sequência de socos).
 	for strike in maxi(1, int(weapon.get("hits", 1))):
-		for i in limit:
-			var direction: Vector3 = player.attack_facing
-			if style == "smash":
-				var away: Vector3 = touched[i].position - head
-				away.y = 0
-				if away.length() > 0.05:
-					direction = away.normalized()
-			var note: String = apply_hit(game, touched[i], weapon, direction)
-			if note != "" and not notes.has(note):
-				notes.append(note)
-	if limit > 0:
-		if style != "smash":
-			game.sound.play_at("hit", touched[0].global_position, 0.8)
-			game.camera_impact(0.045 if float(weapon.get("knockback", 3.0)) <= 3.0 else 0.08)
-		game.message(" ".join(notes) if not notes.is_empty() else ("Pancada certeira." if style == "smash" else "Acerto. Preserve o fôlego para recuar."), 1.3)
+		var note: String = apply_hit(game, enemy, weapon, direction)
+		if note != "" and not notes.has(note):
+			notes.append(note)
+	game.sound.play_at("hit", enemy.global_position, 0.8)
+	game.camera_impact(0.045 if float(weapon.get("knockback", 3.0)) <= 3.0 else 0.08)
+	if not notes.is_empty():
+		game.message(" ".join(notes), 1.3)
 
 ## Where the head of the weapon was when the blow landed (the sample nearest
 ## the middle of the swept window), on the ground.
@@ -89,6 +88,9 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 		hit["knockback"] = float(weapon["knockback"])
 	if weapon.has("crush") or str(weapon.get("style", "")) == "smash":
 		hit["crush"] = true
+	if weapon.get("unico", {}).has("sela"):
+		hit["sela"] = true
+	amount = Uniques.before_hit(enemy, weapon, amount)
 	amount = game.relics.before_hit(game, enemy, amount)
 	var before: float = enemy.health
 	var path: Array = weapon.get("proficiencias", [])
@@ -102,6 +104,7 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 	var dealt: float = clampf(minf(amount, before), 0.0, before)
 	game.sheet.award_damage(enemy, dealt, path)
 	game.relics.after_hit(game, enemy, dealt)
+	Uniques.after_hit(game, enemy, weapon, dealt)
 	# Bálsamo (Tratamento): each blow that lands heals the adventurer.
 	if weapon.has("cura") and dealt > 0.0 and game.player.health > 0.0:
 		game.player.health = minf(game.player.max_health, game.player.health + float(weapon["cura"]))
