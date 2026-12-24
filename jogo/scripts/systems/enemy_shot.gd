@@ -1,14 +1,15 @@
 extends Node3D
 class_name EnemyShot
 ## What monsters throw: arrows, bones, webs, fire and the Carpideira's lament, which
-## turns after the adventurer. The guard holds them, the dodge goes through.
+## turns after the adventurer. It hurts when its body ("raio" thick) touches the
+## adventurer's on the way. The guard holds it; it flies past a roll.
 
 const LOOK := {
-	"flecha": {"giro": 0.0, "luz": "", "raio": 0.42},
-	"osso": {"giro": 16.0, "luz": "", "raio": 0.45},
-	"teia": {"giro": 9.0, "luz": "", "raio": 0.55},
-	"fogo": {"giro": 5.0, "luz": "ff7a2e", "raio": 0.5},
-	"lamento": {"giro": 0.0, "luz": "7fe8d6", "raio": 0.5, "persegue": 1.5},
+	"flecha": {"giro": 0.0, "luz": "", "raio": 0.07},
+	"osso": {"giro": 16.0, "luz": "", "raio": 0.16},
+	"teia": {"giro": 9.0, "luz": "", "raio": 0.24},
+	"fogo": {"giro": 5.0, "luz": "ff7a2e", "raio": 0.22},
+	"lamento": {"giro": 0.0, "luz": "7fe8d6", "raio": 0.24, "persegue": 1.5},
 }
 
 var game: DungeonGame
@@ -18,6 +19,8 @@ var speed: float = 10.0
 var damage: float = 12.0
 var life: float = 5.0
 var _model: Node3D
+## It already went past a roll: the same shot does not turn back.
+var _spent: bool = false
 
 static func fire(owner_game: DungeonGame, from: Vector3, toward: Vector3, what: String, pace: float, amount: float) -> EnemyShot:
 	var shot := EnemyShot.new()
@@ -80,10 +83,13 @@ func _physics_process(delta: float) -> void:
 		_end()
 		return
 	global_position = to
-	var gap: Vector3 = player.global_position - to
-	gap.y = 0
-	if gap.length() < float(look["raio"]) and player.health > 0 and player.dodge_timer <= 0:
-		player.receive_damage(damage, direction)
+	if not _spent and player.health > 0 and not game.is_safe() and Hitbox.touches([from, to, float(look["raio"])], Hitbox.player_body(player)):
+		var rolling: bool = player.dodge_timer > 0
+		if not rolling or player.invulnerable > 0:
+			player.receive_damage(damage, direction)
+		if rolling:
+			_spent = true
+			return
 		if kind == "fogo":
 			player.catch_fire(1.5)
 		elif kind == "teia":
@@ -96,36 +102,98 @@ func _end() -> void:
 	queue_free()
 
 
-## A ring that runs along the ground from a boss: dodge through it.
+## A ring that runs along the ground from a guard's blow. Only its front hurts,
+## when it reaches the feet: roll through it, or be where it already passed. It
+## dies where it meets a wall.
 class Wave extends Node3D:
+	const SEGMENTS := 48
+	## Height of the crest and how far it trails behind the front.
+	const CREST := 0.34
+	const TAIL := 0.42
 	var game: DungeonGame
 	var damage: float = 24.0
 	var reach: float = 11.0
 	var speed: float = 7.5
-	var radius: float = 0.8
+	var radius: float = 0.35
+	var tint: Color = Color.WHITE
 	var _hit: bool = false
-	var _ring: MeshInstance3D
+	var _mesh := ImmediateMesh.new()
+	## Stretches of the ring that still run (the others met a wall).
+	var _alive: Array = []
 
-	static func send(owner_game: DungeonGame, pos: Vector3, amount: float, tint: Color) -> void:
+	static func send(owner_game: DungeonGame, pos: Vector3, amount: float, color: Color, farthest: float = 11.0, pace: float = 7.5, spent: bool = false) -> Wave:
 		var wave := Wave.new()
 		wave.game = owner_game
 		wave.damage = amount
-		wave._ring = Visuals.ring(1.0, tint, 0.09)
-		wave.add_child(wave._ring)
+		wave.tint = color
+		wave.reach = farthest
+		wave.speed = pace
+		wave._hit = spent
 		owner_game.add_child(wave)
-		wave.global_position = Vector3(pos.x, 0.12, pos.z)
+		wave.global_position = Vector3(pos.x, 0.03, pos.z)
+		return wave
 
 	func _ready() -> void:
 		add_to_group("perigos")
+		_alive.resize(SEGMENTS)
+		_alive.fill(true)
+		var ring := MeshInstance3D.new()
+		ring.mesh = _mesh
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.vertex_color_use_as_albedo = true
+		ring.material_override = mat
+		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		add_child(ring)
 
 	func _physics_process(delta: float) -> void:
+		var before: float = radius
 		radius += speed * delta
-		_ring.scale = Vector3(radius, 1, radius)
 		if radius > reach or game.ended:
 			queue_free()
 			return
+		for i in SEGMENTS:
+			if _alive[i] and not game.layout.is_floor(game.layout.to_cell(global_position + _way(i + 0.5) * radius)):
+				_alive[i] = false
+		_draw()
+		if _hit:
+			return
 		var gap: Vector3 = game.player.global_position - global_position
 		gap.y = 0
-		if not _hit and absf(gap.length() - radius) < 0.45 and game.clear_line(global_position, game.player.global_position):
+		var d: float = gap.length()
+		if radius < d - Hitbox.PLAYER_RADIUS or before > d + Hitbox.PLAYER_RADIUS:
+			return
+		var way: int = int(fposmod(atan2(gap.x, gap.z), TAU) / TAU * SEGMENTS) % SEGMENTS
+		if _alive[way] and not game.is_safe():
+			# A roll at this moment spends it: the wave went under.
 			_hit = true
-			game.player.receive_damage(damage, gap.normalized(), false)
+			game.player.receive_damage(damage, gap.normalized() if d > 0.05 else Vector3.FORWARD, false)
+
+	static func _way(i: float) -> Vector3:
+		var a: float = TAU * i / SEGMENTS
+		return Vector3(sin(a), 0, cos(a))
+
+	func _draw() -> void:
+		_mesh.clear_surfaces()
+		if not _alive.has(true):
+			queue_free()
+			return
+		var left: float = clampf((reach - radius) / (reach * 0.3), 0.0, 1.0)
+		var top := Color(tint.r, tint.g, tint.b, tint.a * left)
+		var back := Color(tint.r, tint.g, tint.b, 0.0)
+		var up := Vector3(0, CREST * (0.4 + 0.6 * left), 0)
+		_mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in SEGMENTS:
+			if not _alive[i]:
+				continue
+			var a: Vector3 = _way(i)
+			var b: Vector3 = _way(i + 1)
+			var crest: float = maxf(0.0, radius - 0.08)
+			var tail: float = maxf(0.0, radius - TAIL)
+			for quad in [[a * tail, b * tail, a * crest + up, b * crest + up, back, top], [a * crest + up, b * crest + up, a * radius, b * radius, top, top]]:
+				for v in [[0, 4], [1, 4], [2, 5], [1, 4], [3, 5], [2, 5]]:
+					_mesh.surface_set_color(quad[v[1]])
+					_mesh.surface_add_vertex(quad[v[0]])
+		_mesh.surface_end()
