@@ -1,10 +1,10 @@
 extends RefCounted
 class_name SaveSystem
-## Expedition save (JSON, format version 3): the current floor in full, the
+## Expedition save (JSON, format version 4): the current floor in full, the
 ## state of other visited floors, the labyrinth seed and the explored map.
 ## Knowledge that survives death is also written apart by main.write_knowledge().
 
-const VERSION := 3
+const VERSION := 4
 
 static func write(game: DungeonGame, notify_user: bool = true) -> bool:
 	if game.ended and not game.won:
