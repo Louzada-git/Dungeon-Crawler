@@ -211,7 +211,7 @@ Nove armas novas, ainda com modelo provisório de blocos:
 - **Alabarda:** estocada longa que atravessa o primeiro inimigo.
 - **Arco curto e besta:** ataque à distância com flechas e virotes. O que fica preso num monstro volta com os pertences dele; metade do que erra fica no chão para recolher.
 
-As armas aparecem nos baús, mais nos de tesouro, nos covis e no relicário do chefe. Para testar todas de uma vez: **Esc → Arsenal de teste** coloca um baú com todas as armas e munição ao seu lado. É uma ferramenta de desenvolvimento e sai antes do lançamento.
+As armas aparecem nos baús, mais nos de tesouro, nos covis e no relicário do chefe.
 
 ## Novo: o labirinto (13/10/2026)
 
@@ -256,7 +256,7 @@ Explore o andar, gerencie comida e bandagens, compre e venda com o mercador e de
 | Pausar | Esc |
 | Salvar no abrigo | F5 |
 
-O jogo salva também ao fechar a janela enquanto o personagem está vivo. Inventário, mapa e pausa interrompem a simulação nesta versão solo. Uma nova expedição pode ser iniciada pelo menu de pausa, com confirmação para substituir o progresso salvo.
+F5 e **Esc → Salvar expedição** só funcionam no abrigo, e de dentro dele não dá para atacar. O jogo salva também ao sair ou fechar a janela, em qualquer andar, enquanto o personagem está vivo. Se um save não puder ser lido, ele fica guardado à parte (`.recusado-…`) e começa uma expedição nova no 1º andar. Inventário, mapa e pausa interrompem a simulação nesta versão solo. Uma nova expedição pode ser iniciada pelo menu de pausa, com confirmação para substituir o progresso salvo.
 
 ## Esta entrega
 

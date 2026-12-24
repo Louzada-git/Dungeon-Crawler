@@ -939,14 +939,6 @@ func test_weapons() -> void:
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
 	check(joined.contains("Pesado") and joined.contains("Delay depois do golpe") and joined.contains("1,33 s") and joined.contains("esquiva em 0,34 s") and joined.contains("inclui 0,65 s do peso") and joined.contains("16"),"Dica do martelo mostra o peso, o delay (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
-	# Test arsenal
-	var chest: Dictionary = game.spawn_test_arsenal()
-	var all_there: bool = true
-	for id in weapons:
-		all_there = all_there and int(chest["items"].get(id,0)) == 1
-	check(all_there and int(chest["items"].get("flecha",0)) == 40,"Arsenal de teste traz todas as armas e munição")
-	game.containers.erase(chest)
-	chest["node"].queue_free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
 		fresh(e,game.layout.to_world(Vector2i(28,7)))

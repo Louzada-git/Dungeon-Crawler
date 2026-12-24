@@ -29,6 +29,8 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 - **Monstros** (id → nome no jogo): corrompido → Afogado, espreitador → Carniçal (rápido), brutamontes → Inchado (resistente), guardiao → Carcereiro (elite) e chefe → Capataz. Vida +30% e dano +15% por andar. Monstros a mais de 26 m que não estão caçando dormem (`DungeonEnemy.asleep`): somem e param a animação; acordam ao chegar perto, ao levar dano ou ao atacar.
 - **Estado por andar:** baús e monstros de cada andar visitado ficam guardados; o mapa explorado é conhecimento e sobrevive à morte (`user://conhecimento.json`).
 - **Save versão 2:** semente, andar atual, andares visitados, conhecimento, munição escolhida (`municao`) e o estoque do mercador de cada andar (`loja`). Os selos saíram em 16/10/2026: `Items.REMOVED` e `SaveSystem._drop_removed_items` tiram de saves antigos o que não existe mais.
+- **Quando salva:** por escolha só no abrigo (`main.save_in_shelter`); ao sair, em qualquer andar (`main.save_game`), menos durante a criação do aventureiro. Monstros voltam pelo `id`, então um andar que mudou de quantidade numa atualização não invalida o save. Um save ilegível é renomeado (`main.set_save_aside`) e a cena recomeça no 1º andar com o conhecimento guardado. Testes: `tests/inicio_test.gd`.
+- **Abrigo:** `DungeonPlayer.attack` recusa golpes e disparos de dentro dele, porque os monstros não reagem a quem está lá.
 - **Objetivo do mundo fixo:** o relicário da `camara_guardiao` (`layout.world["guardian"]`, `main.fixed_goal_done`).
 
 ## Código (`scripts/`)

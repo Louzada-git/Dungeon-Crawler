@@ -66,6 +66,9 @@ var chosen_ammo: String = ""
 var merchant: Node3D
 var shop_stock: Dictionary = {}
 var _skip_load: bool = false
+## The save on disk could not be read and was set aside: the scene starts over
+## as a new expedition. Static to outlive the reload; cleared by start_character.
+static var save_refused: bool = false
 ## PlayStation-style filter (pause menu); preference kept in settings_path.
 var psx: PsxFilter
 var settings_path: String = "user://configuracoes.cfg"
@@ -80,9 +83,13 @@ func _ready() -> void:
 	if "--test-labirinto" in args:
 		save_path = "user://teste_labirinto.json"
 		knowledge_path = "user://teste_conhecimento.json"
+	# tests/inicio_test.gd: the normal start-up, away from the player's files.
+	if "--test-inicio" in args:
+		save_path = "user://teste_inicio.json"
+		knowledge_path = "user://teste_inicio_conhecimento.json"
 	get_tree().auto_accept_quit = false
 	InputSetup.configure()
-	if test_mode or "--test-labirinto" in args:
+	if test_mode or "--test-labirinto" in args or "--test-inicio" in args:
 		settings_path = "user://teste_configuracoes.cfg"
 	psx = PsxFilter.new()
 	psx.name = "FiltroPSX"
@@ -137,8 +144,15 @@ func _ready() -> void:
 	sheet.level_up.connect(ui.on_level_up)
 	sheet.perk_unlocked.connect(ui.on_perk_unlocked)
 	var loaded: bool = false
-	if not test_mode and not _skip_load and FileAccess.file_exists(save_path):
+	if not test_mode and not _skip_load and not save_refused and FileAccess.file_exists(save_path):
 		loaded = load_game()
+		if not loaded:
+			# This floor came from the refused save: start over from the 1st one.
+			set_save_aside()
+			save_refused = true
+			choosing_character = true
+			get_tree().reload_current_scene.call_deferred()
+			return
 	if generated and not loaded and not _skip_load and not "--test-labirinto" in args:
 		choosing_character = true
 		ui.show_creation()
@@ -208,7 +222,7 @@ func _choose_seed(args: PackedStringArray) -> void:
 			labyrinth_seed = int(arg.substr(7))
 			_skip_load = true
 			return
-	if FileAccess.file_exists(save_path):
+	if not save_refused and FileAccess.file_exists(save_path):
 		var raw = JSON.parse_string(FileAccess.get_file_as_string(save_path))
 		if raw is Dictionary and raw.get("version") == SaveSystem.VERSION and raw.get("mode") == "labirinto":
 			labyrinth_seed = int(raw.get("seed", 0))
@@ -252,7 +266,11 @@ func start_character(values: Dictionary) -> void:
 		choose_weapon(str(values["arma"]))
 	apply_attributes(true)
 	choosing_character = false
-	message("Atributos definem o seu potencial. As proficiências crescem com o uso: P mostra o progresso.", 7)
+	if save_refused:
+		save_refused = false
+		message("O save não pôde ser lido e foi guardado à parte. Esta é uma expedição nova.", 10)
+	else:
+		message("Atributos definem o seu potencial. As proficiências crescem com o uso: P mostra o progresso.", 7)
 
 ## Swaps the starting sword for the chosen weapon (bows and crossbows come with
 ## ammunition); the weapon takes the sword's place in the quick bar.
@@ -453,7 +471,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("escape"):
 		ui.toggle_pause()
 	elif event.is_action_pressed("save"):
-		save_game()
+		save_in_shelter()
 	elif event.is_action_pressed("interact"):
 		interact()
 	elif event.is_action_pressed("sneak"):
@@ -737,25 +755,6 @@ func interact() -> void:
 			ui.open_inventory(loot)
 			Visuals.play(Visuals.animation(loot["node"]), "open")
 
-## Development tool (pause menu): a chest with every weapon and ammunition.
-## Remove before release.
-func spawn_test_arsenal() -> Dictionary:
-	var items: Dictionary = {}
-	for id in Items.DATA:
-		var tag: String = str(Items.DATA[id].get("tag", ""))
-		if tag == "ARMA":
-			items[id] = 1
-		elif tag == "MUNICAO":
-			items[id] = 40
-	var cell: Vector2i = layout.to_cell(player.position)
-	for d in [Vector2i.RIGHT, Vector2i.LEFT, Vector2i.UP, Vector2i.DOWN]:
-		if layout.is_floor(cell + d) and not layout.pathfinder.is_point_solid(cell + d):
-			cell = cell + d
-			break
-	var chest: Dictionary = add_loot(str(tr("RECIPIENTE_ARSENAL")), cell, items, true)
-	message("Arsenal de teste ao seu lado. E para abrir.", 4)
-	return chest
-
 func on_inventory_changed() -> void:
 	if player:
 		player.refresh_weapon()
@@ -806,11 +805,29 @@ func end_run(success: bool) -> void:
 		write_knowledge()
 	ui.show_ending(success)
 
+## Saving by choice (F5, pause menu): only in the shelter. Leaving the game
+## saves anywhere (save_game), so nobody loses the expedition by closing it.
+func save_in_shelter() -> bool:
+	if not is_safe():
+		message("Só dá para salvar no abrigo do 1º andar. Ao sair, o jogo guarda a expedição sozinho.", 4)
+		return false
+	return save_game()
+
 func save_game(notify_user: bool = true) -> bool:
+	# No adventurer yet: a save now would skip the creation panel next time.
+	if choosing_character:
+		return false
 	var ok: bool = SaveSystem.write(self, notify_user)
 	if ok:
 		write_knowledge()
 	return ok
+
+## Keeps a save that could not be read under another name, so the new
+## expedition does not write over it.
+func set_save_aside() -> void:
+	var kept: String = "%s.recusado-%d" % [save_path, int(Time.get_unix_time_from_system())]
+	if DirAccess.rename_absolute(save_path, kept) != OK:
+		push_warning("Não foi possível guardar à parte o save recusado: " + save_path)
 
 func load_game() -> bool:
 	return SaveSystem.read(self)
