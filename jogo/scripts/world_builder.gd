@@ -324,7 +324,7 @@ static func _arch(world: Node3D, layout, cell: Vector2i, dir: Vector2i) -> void:
 	var at: Vector3 = layout.to_world(cell) + along + Vector3(dir.x, 0, dir.y)
 	prop(world, "arco", at, PI / 2 if dir.x != 0 else 0.0)
 	for side in [-1.0, 1.0]:
-		Visuals.collider(world, Vector3(0.4, 2.2, 0.4), at + along * 1.86 * side + Vector3(0, 1.1, 0))
+		Visuals.post(world, 0.2, 2.2, at + along * 1.86 * side + Vector3(0, 1.1, 0))
 
 ## A steady light that trembles like fire.
 static func glow(world: Node3D, pos: Vector3, color: Color, energy: float, reach: float) -> OmniLight3D:

@@ -108,6 +108,19 @@ static func collider(parent: Node3D, size: Vector3, pos: Vector3 = Vector3.ZERO)
 	body.position = pos
 	return body
 
+## A round post: whoever brushes it slides along instead of catching on a corner.
+static func post(parent: Node3D, radius: float, height: float, pos: Vector3) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var shape := CollisionShape3D.new()
+	var round_shape := CylinderShape3D.new()
+	round_shape.radius = radius
+	round_shape.height = height
+	shape.shape = round_shape
+	body.add_child(shape)
+	parent.add_child(body)
+	body.position = pos
+	return body
+
 static func tint(root: Node, color: Color) -> void:
 	if root is MeshInstance3D:
 		for index in root.mesh.get_surface_count():
