@@ -80,6 +80,16 @@ func _draw() -> void:
 		if icon:
 			draw_texture_rect(icon, Rect2(p - Vector2(s, s) * 0.5 - Vector2(0, s * 0.25), Vector2(s, s)), false, Color(1, 1, 1, 1.0 if full else 0.4))
 	var t: float = 9.0 if large else 5.0
+	# Altars, fountains, stones and the reliquary: a lozenge in their colour, faded once used.
+	for f in game.features:
+		if not game.discovered.has(f["cell"]) or f["node"] == null:
+			continue
+		var c: Vector2 = project(Vector2(f["cell"]) - ORIGIN, factor) + center
+		var paint: Color = {"altar": Color("e0584a"), "fonte": Color("7fd8f0"), "lapide": Color("a9c9b8"), "relicario": Color("ffd98a")}.get(f["type"], Color.WHITE)
+		if game.marks.has(f["id"]):
+			paint.a = 0.35
+		var s: float = t * 0.75
+		draw_colored_polygon(PackedVector2Array([c + Vector2(0, -s), c + Vector2(s, 0), c + Vector2(0, s), c + Vector2(-s, 0)]), paint)
 	if game.has_shelter():
 		var camp: Vector2 = project(Vector2(game.layout.to_cell(game.camp_position)) - ORIGIN, factor) + center
 		draw_colored_polygon(PackedVector2Array([camp + Vector2(0, -t * 1.3), camp + Vector2(t, t * 0.6), camp + Vector2(-t, t * 0.6)]), Color("79c9a4"))
