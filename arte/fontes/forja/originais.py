@@ -39,6 +39,16 @@ class Monstro(Corpo):
         self.nome = nome
         self.saiotes = {}     # material -> até onde (y) o pano ainda é só do quadril
 
+    def solta(self):
+        """Peça que também segue vários ossos, mas não gruda no corpo (mãos perto da roupa)."""
+        p = self.peca("Hips"); p.P = self.P
+        def em(osso):
+            p.osso = self.ossos[osso]
+            return self.P[osso]
+        p.em = em
+        p.disco = lambda *a, **o: Monstro.disco(p, *a, **o)
+        return p
+
     def disco(self, m, a, b, ra, rb=None, k=0.002, tira=False):
         """Peça torneada de pontas retas: aro, tampa, cano curto."""
         antes, self.chato = self.chato, 9.0
@@ -838,6 +848,19 @@ def _():
         e.bola("preto", j + [0, 0.012, 0.040], (0.076, 0.082, 0.062), None, 0.004); e.bola("latao", j + [0, 0.012, 0.100], (0.020, 0.020, 0.010), None, 0.001)
         for y in (0.30, 0.50, 0.70): e.bola("latao", j + (f - j) * y + [s * 0.02, 0, 0.084 - 0.010 * y], 0.0095, None, 0.001)
         e.em(lado + "ToeBase"); e.bola("ferro", P[lado + "ToeBase"] + [0, 0.048, 0.064], (0.063, 0.045, 0.060), None, 0.003)
+    # Ombreiras primeiro: o vão por dentro delas não pode comer o tronco.
+    for lado, s in LADOS:
+        A, B, H = P[lado + "Arm"], P[lado + "ForeArm"], P[lado + "Hand"]
+        # Ombreira: um pedaço de caldeira, com tampa abaulada e rebites.
+        e.em(lado + "Arm"); u = V([s * 0.94, 0.34, 0.0]); u /= np.linalg.norm(u); o = A + [s * 0.012, 0.050, 0.0]
+        e.disco("preto", o - u * 0.055, o + u * 0.085, 0.150, 0.150, 0.004); e.bola("preto", o + u * 0.080, (0.060, 0.146, 0.146), eixo((0, 0, 0), u)[0] @ rot(z=90), 0.004)
+        e.bola("avesso", o - V([s * 0.02, 0.17, 0.0]), (0.24, 0.115, 0.24), None, 0.004, True)
+        for y in (-0.050, 0.074): e.disco("ferro", o + u * (y - 0.011), o + u * (y + 0.011), 0.157, 0.157, 0.002)
+        e.bola("avesso", o - V([s * 0.02, 0.19, 0.0]), (0.26, 0.125, 0.26), None, 0.002, True)
+        gx = eixo((0, 0, 0), u)[0]
+        for i in range(10):
+            t = math.tau * i / 10; w = gx @ V([math.sin(t), 0, math.cos(t)])
+            if w[1] > -0.25: e.bola("latao", o + u * 0.074 + w * 0.158, 0.0115, None, 0.001); e.bola("latao", o - u * 0.050 + w * 0.158, 0.0115, None, 0.001)
     # Tronco largo: casaco, avental de chapas e cinto de carga.
     e.em("Spine"); e.bola("casaco", a + [0, 0.0, 0.026], (0.205, 0.170, 0.172), None, 0.06)
     e.em("Spine1"); e.bola("casaco", b + [0, 0.03, 0.018], (0.222, 0.165, 0.176), None, 0.06)
@@ -855,8 +878,8 @@ def _():
     e.em("Hips"); cinta(e, "tira", [q + V([math.sin(t) * 0.26, 0.040, math.cos(t) * 0.23]) for t in np.linspace(0, math.tau, 14, endpoint=False)], 0.036, 23, 0.004, 0.42, volta=True)
     (o,), _g = sobre(e, [q + [0, 0.04, 0.32]], 0.008); e.caixa("latao", o, (0.112, 0.094, 0.024), None, 0.014, 0.001); e.caixa("preto", o + [0, 0, 0.011], (0.070, 0.054, 0.014), None, 0.008, 0.001)
     for s in (-1, 1):      # chapas do quadril
-        for i in range(2):
-            t = s * (0.62 + 0.52 * i); (v,), (g,) = sobre(e, [q + V([math.sin(t) * 0.30, -0.10, math.cos(t) * 0.27])], 0.008)
+        for i in range(1):
+            t = s * 0.60; (v,), (g,) = sobre(e, [q + V([math.sin(t) * 0.30, -0.10, math.cos(t) * 0.27])], 0.008)
             e.caixa("preto", v + [0, -0.01, 0], (0.112, 0.180, 0.020), rot(y=math.degrees(math.atan2(g[0], g[2])), x=-6), 0.012, 0.001, 1.10); e.bola("latao", v + g * 0.012 + [0, 0.055, 0], 0.011, None, 0.001)
     # Tirante cruzado e apito de latão numa corrente curta.
     e.em("Spine2"); cinta(e, "tira", [q + [0.17, 0.09, 0.17], c + [0.06, -0.03, 0.26], c + [-0.10, 0.10, 0.19], n + [-0.15, 0.04, 0.0], c + [-0.08, 0.02, -0.20], a + [0.10, 0.05, -0.19]], 0.021, 17, 0.004, 0.42)
@@ -865,23 +888,17 @@ def _():
         e.em(lado + "Shoulder"); e.cone("casaco", n + [s * 0.03, 0.01, 0.0], A + [s * 0.02, 0.015, 0], 0.090, 0.098, 0.06)
         e.em(lado + "Arm"); e.cone("casaco", A, B, 0.094, 0.076, 0.04)
         for y in (0.60, 0.78): m0 = A + (B - A) * y; e.tubo("casaco", [m0 + eixo(A, B)[0] @ V([math.sin(t) * 0.076, 0.02 * math.sin(t * 2), math.cos(t) * 0.076]) for t in np.linspace(0, math.tau, 9)], [0.012] * 9, 0.022)
-        e.em(lado + "ForeArm"); e.cone("couro", B + (H - B) * 0.02, H, 0.078, 0.058, 0.012)
-        e.cone("preto", B + (H - B) * 0.24, B + (H - B) * 0.88, 0.084, 0.068, 0.003); e.disco("ferro", B + (H - B) * 0.80, B + (H - B) * 0.90, 0.073, 0.079, 0.003); e.disco("ferro", B + (H - B) * 0.20, B + (H - B) * 0.29, 0.092, 0.090, 0.003)
+    # Antebraços e mãos à parte: na pose parada encostam na saia do casaco.
+    m = e.solta()
+    for lado, s in LADOS:
+        A, B, H = P[lado + "Arm"], P[lado + "ForeArm"], P[lado + "Hand"]
+        m.em(lado + "ForeArm"); m.cone("couro", B + (H - B) * 0.02, H, 0.078, 0.058, 0.012)
+        m.cone("preto", B + (H - B) * 0.24, B + (H - B) * 0.88, 0.084, 0.068, 0.003); m.disco("ferro", B + (H - B) * 0.80, B + (H - B) * 0.90, 0.073, 0.079, 0.003); m.disco("ferro", B + (H - B) * 0.20, B + (H - B) * 0.29, 0.092, 0.090, 0.003)
         for y in (0.42, 0.62):
-            for t in (0.2, 1.4): e.bola("latao", B + (H - B) * y + V([s * math.sin(t), 0, math.cos(t)]) * (0.086 - 0.012 * y), 0.009, None, 0.001)
-        mao_fechada(e, "couro", lado, 0.0170, 0.043, None, fecha=1.0 if s < 0 else 0.35, dorso="preto")
-        # Ombreira: um pedaço de caldeira, com tampa abaulada e rebites.
-        e.em(lado + "Arm"); u = V([s * 0.94, 0.34, 0.0]); u /= np.linalg.norm(u); o = A + [s * 0.012, 0.050, 0.0]
-        e.disco("preto", o - u * 0.055, o + u * 0.085, 0.150, 0.150, 0.004); e.bola("preto", o + u * 0.080, (0.060, 0.146, 0.146), eixo((0, 0, 0), u)[0] @ rot(z=90), 0.004)
-        e.bola("avesso", o - V([s * 0.02, 0.17, 0.0]), (0.24, 0.115, 0.24), None, 0.004, True); e.cone("casaco", A, B, 0.092, 0.076, 0.004)
-        for y in (-0.050, 0.074): e.disco("ferro", o + u * (y - 0.011), o + u * (y + 0.011), 0.157, 0.157, 0.002)
-        e.bola("avesso", o - V([s * 0.02, 0.19, 0.0]), (0.26, 0.125, 0.26), None, 0.002, True); e.cone("casaco", A + (B - A) * 0.2, B, 0.088, 0.076, 0.004)
-        gx = eixo((0, 0, 0), u)[0]
-        for i in range(10):
-            t = math.tau * i / 10; w = gx @ V([math.sin(t), 0, math.cos(t)])
-            if w[1] > -0.25: e.bola("latao", o + u * 0.074 + w * 0.158, 0.0115, None, 0.001); e.bola("latao", o - u * 0.050 + w * 0.158, 0.0115, None, 0.001)
+            for t in (0.2, 1.4): m.bola("latao", B + (H - B) * y + V([s * math.sin(t), 0, math.cos(t)]) * (0.086 - 0.012 * y), 0.009, None, 0.001)
+        mao_fechada(m, "couro", lado, 0.0170, 0.043, None, fecha=1.0 if s < 0 else 0.35, dorso="preto")
     # Manômetro na ombreira esquerda, cano com registro na direita.
-    e.em("LeftArm"); o = P["LeftArm"] + [0.05, 0.085, 0.140]; e.disco("latao", o - [0, 0, 0.03], o + [0, 0, 0.024], 0.050, 0.050, 0.003); e.disco("vidro", o + [0, 0, 0.018], o + [0, 0, 0.027], 0.039, 0.039, 0.001); e.cone("fundo", o + [0, 0, 0.028], o + [0.020, 0.020, 0.028], 0.0055, 0.003, 0.0)
+    e.em("LeftArm"); o = P["LeftArm"] + [0.05, 0.085, 0.140]; e.disco("latao", o - [0, 0, 0.03], o + [0, 0, 0.024], 0.050, 0.050, 0.003); e.disco("mostra", o + [0, 0, 0.018], o + [0, 0, 0.027], 0.039, 0.039, 0.001); e.cone("fundo", o + [0, 0, 0.028], o + [0.020, 0.020, 0.028], 0.0055, 0.003, 0.0)
     e.em("RightArm"); o = P["RightArm"] + [-0.055, 0.17, -0.02]; e.tubo("latao", [o + [0, -0.05, 0], o + [0, 0.045, 0], o + [0.03, 0.085, -0.02], o + [0.10, 0.09, -0.10]], [0.026, 0.026, 0.025, 0.024], 0.006); e.disco("ferro", o + [0, 0.0, 0], o + [0, 0.022, 0], 0.036, 0.036, 0.002)
     e.tubo("ferida", [o + [0, 0.020, 0.062] + V([math.sin(t) * 0.044, math.cos(t) * 0.044, 0]) for t in np.linspace(0, math.tau, 11)], [0.0095] * 11, 0.001); e.cone("ferro", o + [0, 0.020, 0.0], o + [0, 0.020, 0.068], 0.011, 0.011, 0.002)
     for t in (0, math.pi / 2): d = V([math.sin(t), math.cos(t), 0]) * 0.042; e.cone("ferida", o + [0, 0.020, 0.062] - d, o + [0, 0.020, 0.062] + d, 0.006, 0.006, 0.001)
@@ -892,7 +909,7 @@ def _():
     e.cone("ferro", o + [-0.05, 0.10, -0.01], o + [-0.062, 0.315, -0.045], 0.036, 0.033, 0.006); e.disco("ferro", o + [-0.061, 0.29, -0.041], o + [-0.063, 0.325, -0.047], 0.043, 0.045, 0.003); e.cone("fundo", o + [-0.062, 0.30, -0.043], o + [-0.066, 0.40, -0.06], 0.026, 0.028, 0.0, tira=True)
     for s in (-1, 1): e.tubo("couro", [o + [s * 0.10, 0.08, 0.03], n + [s * 0.12, 0.045, -0.04], c + [s * 0.14, 0.09, 0.14]], [0.022] * 3, 0.004, achata=0.5, eixo_achata=(0, 1, 0.3))
     # Cabeça: capuz de couro e máscara de solda com janela de vidro.
-    x, _h = e.cabeca(0.0008); x.chato = 1.6; f = lambda u, v, w: h + V([u, v - 0.012, w + 0.020], float) * 1.12
+    x, _h = e.cabeca(0.0008); x.disco = lambda *a, **o: Monstro.disco(x, *a, **o); x.chato = 1.6; f = lambda u, v, w: h + V([u, v - 0.012, w + 0.020], float) * 1.12
     G = lambda u, v, w: V([u, v, w]) * 1.12
     x.bola("couro", f(0, 0.105, -0.015), G(0.108, 0.138, 0.128), None, 0.0); x.chato = 0.0; x.cone("couro", f(0, 0.05, -0.02), f(0, -0.09, -0.030), 0.108 * 1.12, 0.128 * 1.12, 0.03)
     x.cone("couro", f(0, -0.09, -0.02), f(0, -0.150, 0.0), 0.140, 0.195, 0.012, 0.80); x.chato = 1.6
@@ -905,8 +922,8 @@ def _():
     x.caixa("vidro", f(0, 0.118, 0.137), G(0.130, 0.058, 0.012), rot(x=-3), 0.002, 0.0); x.cone("ferro", f(0, 0.090, 0.150), f(0, 0.146, 0.147), 0.0052, 0.0052, 0.001)
     for s in (-1, 1):
         x.cone("latao", f(s * 0.094, 0.100, 0.052), f(s * 0.124, 0.100, 0.052), 0.034, 0.030, 0.002); x.cone("ferro", f(s * 0.122, 0.100, 0.052), f(s * 0.133, 0.100, 0.052), 0.015, 0.013, 0.001)      # dobradiças da máscara
-        x.cone("latao", f(s * 0.050, -0.052, 0.120), f(s * 0.068, -0.062, 0.170), 0.034, 0.036, 0.003)      # filtros
-        x.cone("fundo", f(s * 0.0665, -0.061, 0.164), f(s * 0.072, -0.064, 0.182), 0.026, 0.026, 0.0, tira=True)
+        x.disco("latao", f(s * 0.050, -0.052, 0.120), f(s * 0.068, -0.062, 0.170), 0.034, 0.036, 0.003)      # filtros
+        x.disco("fundo", f(s * 0.0665, -0.061, 0.164), f(s * 0.072, -0.064, 0.182), 0.026, 0.026, 0.001, tira=True)
         for i in (-1, 0, 1): x.cone("preto", f(s * 0.066 + i * 0.012, -0.090, 0.163), f(s * 0.066 + i * 0.012, -0.036, 0.166), 0.0034, 0.0034, 0.001)
         for y in (0.19, 0.035, -0.02): x.bola("latao", f(s * 0.082, y, 0.132 if y > 0 else 0.136), 0.0088, None, 0.001)
     for i in range(4): x.caixa("fundo", f(0, 0.044 - 0.016 * i, 0.150), G(0.052, 0.0062, 0.040), None, 0.001, 0.0, tira=True)
@@ -923,11 +940,13 @@ def _():
     couro = tinta("4b3424", "1a100a", "7d5a3d", ("150d09", 6, 0.04, 0.75), 7, 0.75, 0.13, None, 51, gasto=0.6, sujo=1.0, pinga=("120b08", 9, 0.10, 0.7))
     t = {**COMUM, "casaco": couro, "abas": couro, "couro": tinta("3d2a1d", "150d08", "6d4e35", None, 9, 0.7, 0.13, None, 52, gasto=0.7, sujo=1.0), "avesso": tinta("17100b", "080504", "2c2018", sujo=0.8), "calca": lona("34373a", "131517", "575c60", 53), "bota": tinta("2b231d", "0f0b09", "57483b", None, 12, 0.7, 0.12, None, 9, gasto=0.7, sujo=1.0),
          "ferida": tinta("7d2a1e", "33100b", "b8523c", ("2a120c", 16, 0.12, 0.6), 14, 0.6, 0.1, None, 54, gasto=0.9), "fogo": lambda t: mistura(np.broadcast_to(rgb("ff8a24"), (len(t.p), 3)), rgb("fff0b0"), 0.45 + t.ruido(30, 2, 3) * 1.4),
+         "mostra": tinta("b9ad84", "6a5a34", "e0d6ae"),
          "vidro": lambda t: mistura(np.broadcast_to(rgb("c8621a"), (len(t.p), 3)), rgb("ffcf6a"), 0.35 + t.ruido(22, 3, 6) * 1.6)}
     e.saiotes = {"abas": (q[1] - 0.02, q[1] - 0.42, 0.85)}
     y.esculpir(450, 0.0044); y.pintar(t, 128, ("fogo",)); z.esculpir(320, 0.0036); z.pintar(t, 64)
-    x.esculpir(1100, 0.0042); x.pintar(t, 256, ("vidro",))
-    e.esculpir(4600, 0.0062); e.pintar(t, 512, ("vidro",), LODO); e.salvar(0.016)
+    m.esculpir(1300, 0.0050); m.pintar(t, 256)
+    x.esculpir(1000, 0.0042); x.pintar(t, 256, ("vidro",))
+    e.esculpir(3700, 0.0062); e.pintar(t, 512, (), LODO); e.salvar(0.016)
 
 
 if __name__ == "__main__":
