@@ -37,7 +37,7 @@ static func start_at(enemy, blow: Dictionary) -> float:
 	var first: Dictionary = blow["passos"][0]
 	if str(first.get("acao", "golpe")) != "golpe":
 		return enemy.reach
-	return reach(enemy, str(first.get("animacao", "attack"))) + float(first.get("passo", 0.0)) * 0.9 - MARGIN
+	return reach(enemy, MonsterAnims.own(enemy.animator, str(first.get("animacao", "attack")), float(enemy.stats.get("scale", 1.0)))) + float(first.get("passo", 0.0)) * 0.9 - MARGIN
 
 ## Longest distance at which any of the blows for close fighting may start.
 static func closest(enemy) -> float:
