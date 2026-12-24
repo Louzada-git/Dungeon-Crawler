@@ -1,24 +1,26 @@
 extends CanvasLayer
 class_name DungeonUI
-## HUD root. Layout and reading follow Project Zomboid: tool bar on the left,
-## collapsible inventory windows at the top, condition and status indicators
-## on the right, quick slots at the bottom. Pieces live in scripts/ui/.
+## HUD root. The picture stays clear: weapon in hand and life at the bottom left,
+## what the keys hold at the bottom right, the floor's guard at the top. The
+## windows open by key. Pieces live in scripts/ui/.
 
 const HELP_ROWS := [
-	[["W", "A", "S", "D"], "Mover (setas também)"],
-	[["Shift"], "Correr — gasta fôlego"],
+	[["W", "A", "S", "D"], "Andar"],
+	[["Shift"], "Correr"],
 	[["Espaço"], "@esquiva"],
-	[["Botão dir."], "Mirar e erguer a guarda  ·  na hora do golpe, apara"],
-	[["Mouse"], "Terceira pessoa: virar a câmera  ·  Alt solta o cursor"],
-	[["C"], "Andar furtivo (agachado)"],
-	[["Botão esq."], "Atacar na direção do cursor  ·  segure para a sequência"],
-	[["E"], "Vasculhar, abrir, ler, beber, descansar"],
-	[["I", "Tab"], "Mochila (pausa o jogo)"],
-	[["M"], "Mapa explorado (pausa o jogo)"],
-	[["H"], "Condição física"],
-	[["1", "…", "9"], "Barra rápida: qualquer item (arraste da mochila)"],
-	[["@habilidades"], "Habilidades da barra  ·  T: montar e trocar teclas"],
-	[["F5"], "Salvar  ·  Esc: pausa"],
+	[["Botão dir."], "Guarda. Na hora certa, apara o golpe"],
+	[["Mouse"], "Virar a câmera em 3ª pessoa (Alt solta o cursor)"],
+	[["C"], "Agachar"],
+	[["Botão esq."], "Bater. Segure para emendar os golpes"],
+	[["E"], "Usar o que estiver perto"],
+	[["I", "Tab"], "Mochila"],
+	[["M"], "Mapa"],
+	[["H"], "Saúde e personagem"],
+	[["1", "…", "9"], "Itens da barra (arraste da mochila)"],
+	[["@habilidades"], "Habilidades"],
+	[["T"], "Montar habilidades"],
+	[["P"], "Proficiências"],
+	[["F5"], "Salvar"],
 ]
 
 var game: DungeonGame
@@ -36,9 +38,7 @@ var numbers_button: Button
 ## The merchant's window (E next to him).
 var shop_window: UiShopWindow
 var dim: ColorRect
-var flash: ColorRect
 var vignette: TextureRect
-var sidebar: UiSidebar
 var inventory: UiInventory
 var inventory_panel: UiWindow
 var status_panel: UiStatusPanel
@@ -46,9 +46,11 @@ var moodles: UiMoodles
 var hotbar: UiHotbar
 var hands: PanelContainer
 var hands_icon: TextureRect
-var hands_fallback: UiIcon
-var hands_name: Label
-var hands_stats: Label
+var hands_ammo: Label
+var hands_fists: UiIcon
+var tracker: VBoxContainer
+var _tracker_text: String = ""
+var _tracker_time: float = 0.0
 var area_label: Label
 var objective: Label
 var prompt_row: HBoxContainer
@@ -65,7 +67,6 @@ var prof_window: UiProficiencyWindow
 var tech_window: UiTechniqueWindow
 var creation_panel: UiCreationPanel
 var level_banner: UiLevelBanner
-var hands_caption: Label
 var end_buttons: HBoxContainer
 var health_panel: UiHealthWindow
 var map_panel: UiWindow
@@ -90,6 +91,11 @@ var end_title: Label
 var end_note: Label
 var end_stats: GridContainer
 var _time: float = 0.0
+## The interface is laid out for this size; a wider or taller screen has `spare`
+## pixels, and each piece in `_places` keeps its side of it (see _fit).
+const BASE := Vector2(1440, 900)
+var spare: Vector2 = Vector2.ZERO
+var _places: Array = []
 var _last_hands: String = ""
 var _last_prompt: String = ""
 ## When the HUD last refreshed in full (see update_hud).
@@ -108,12 +114,31 @@ func _ready() -> void:
 	_build_hud()
 	_build_modals()
 	_build_extras()
-	flash = ColorRect.new()
-	flash.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	flash.color = Color(0.7, 0.12, 0.06, 0)
-	flash.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	root.add_child(flash)
+	_place(hands, Vector2(0, 1))
+	_place(status_panel, Vector2(0, 1))
+	_place(moodles, Vector2(0, 1))
+	_place(hotbar, Vector2(0, 1))
+	_place(tracker, Vector2(1, 0))
+	_place(boss_bar, Vector2(0.5, 0))
+	_place(level_banner, Vector2(0.5, 0))
+	_place(crosshair, Vector2(0.5, 0.5))
+	for row in [prompt_row, badge_row, toast_row]:
+		_place(row, Vector2(0.5, 1))
+	_place(health_panel, Vector2(1, 0))
+	_place(prof_window, Vector2(0.5, 0))
+	_place(tech_window, Vector2(0.5, 0))
+	root.resized.connect(_fit)
+	_fit()
 	update_hud()
+
+## `side`: 0 keeps to the left or top, 1 to the right or bottom, 0.5 to the middle.
+func _place(node: Control, side: Vector2) -> void:
+	_places.append([node, node.position, side])
+
+func _fit() -> void:
+	spare = (root.size - BASE).max(Vector2.ZERO)
+	for place in _places:
+		place[0].position = (place[1] + spare * place[2]).round()
 
 # --- construction ------------------------------------------------------------
 
@@ -144,44 +169,30 @@ func _build_hud() -> void:
 	hud.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	hud.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(hud)
-	sidebar = UiSidebar.new()
-	hud.add_child(sidebar)
-	sidebar.add_tool("inventory", "bag", "Mochila", "I", toggle_inventory)
-	sidebar.add_tool("health", "pulse", "Condição física", "H", toggle_health)
-	sidebar.add_tool("skills", "book", "Proficiências", "P", toggle_proficiencies)
-	sidebar.add_tool("techniques", "golpe", "Habilidades", "T", toggle_techniques)
-	sidebar.add_tool("map", "map", "Mapa explorado", "M", toggle_map)
-	sidebar.add_gap(10)
-	sidebar.add_tool("pause", "gear", "Pausa e controles", "Esc", toggle_pause)
-	# Objective tracker, top right
-	var tracker := VBoxContainer.new()
-	tracker.add_theme_constant_override("separation", 1)
+	# Where you are and what to do, top right: shows when it changes, then goes.
+	tracker = VBoxContainer.new()
+	tracker.add_theme_constant_override("separation", -4)
 	tracker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tracker.position = Vector2(1100, 6)
-	tracker.custom_minimum_size = Vector2(330, 0)
+	tracker.position = Vector2(924, 12)
+	tracker.custom_minimum_size = Vector2(500, 0)
 	hud.add_child(tracker)
-	area_label = UiStyle.shadowed(UiStyle.label("", 16, UiStyle.TEXT, "semibold"))
+	area_label = UiStyle.shadowed(UiStyle.label("", 18, UiStyle.TEXT, "bold"))
 	area_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	tracker.add_child(area_label)
-	var objective_row := HBoxContainer.new()
-	objective_row.alignment = BoxContainer.ALIGNMENT_END
-	objective_row.add_theme_constant_override("separation", 5)
-	objective_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	tracker.add_child(objective_row)
-	objective_row.add_child(UiIcon.new("flag", UiStyle.ACCENT, 14))
-	objective = UiStyle.shadowed(UiStyle.label("", 13, UiStyle.ACCENT, "medium"))
-	objective_row.add_child(objective)
+	objective = UiStyle.shadowed(UiStyle.label("", 14, UiStyle.MUTED))
+	objective.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	tracker.add_child(objective)
 	status_panel = UiStatusPanel.new(game)
-	status_panel.position = Vector2(1110, 58)
+	status_panel.position = Vector2(104, 900 - 90)
 	status_panel.open_requested.connect(toggle_health)
 	hud.add_child(status_panel)
 	moodles = UiMoodles.new(game)
-	moodles.position = Vector2(1386, 160)
+	moodles.position = Vector2(20, 900 - 102 - 220)
+	moodles.size = Vector2(300, 220)
 	hud.add_child(moodles)
 	_build_crosshair()
 	hotbar = UiHotbar.new(game, self)
-	# Centered, clear of the "em mãos" card on the left (it ends at x 342).
-	hotbar.position = Vector2(maxf(352.0, roundf(720.0 - hotbar.bar_width() * 0.5)), 900 - 72)
+	hotbar.position = Vector2(1424, 900 - 76)
 	hud.add_child(hotbar)
 	_build_hands()
 	_build_prompts()
@@ -209,44 +220,24 @@ func _build_hud() -> void:
 func _build_hands() -> void:
 	hands = HandsCard.new()
 	hands.ui = self
-	hands.position = Vector2(12, 900 - 86)
-	hands.custom_minimum_size = Vector2(330, 74)
-	hands.add_theme_stylebox_override("panel", UiStyle.box(UiStyle.PANEL, UiStyle.BORDER_SOFT, 1, Vector4(8, 6, 12, 6)))
+	hands.position = Vector2(16, 900 - 92)
+	hands.custom_minimum_size = Vector2(80, 80)
+	hands.add_theme_stylebox_override("panel", UiStyle.recess("vao", Vector4(11, 11, 11, 11)))
 	hands.mouse_filter = Control.MOUSE_FILTER_STOP
 	hands.tooltip_text = "Em mãos"
 	hud.add_child(hands)
-	var row := HBoxContainer.new()
-	row.add_theme_constant_override("separation", 10)
-	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hands.add_child(row)
-	var frame := Control.new()
-	frame.custom_minimum_size = Vector2(60, 60)
-	frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(frame)
 	hands_icon = TextureRect.new()
 	hands_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	hands_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	hands_icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	hands_icon.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	frame.add_child(hands_icon)
-	hands_fallback = UiIcon.new("hand", UiStyle.MUTED)
-	hands_fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	hands_fallback.offset_left = 12
-	hands_fallback.offset_top = 12
-	hands_fallback.offset_right = -12
-	hands_fallback.offset_bottom = -12
-	frame.add_child(hands_fallback)
-	var col := VBoxContainer.new()
-	col.add_theme_constant_override("separation", 1)
-	col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	col.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	row.add_child(col)
-	hands_caption = UiStyle.caps("Em mãos", 10, UiStyle.DIM)
-	col.add_child(hands_caption)
-	hands_name = UiStyle.label("", 16, UiStyle.TEXT, "semibold")
-	col.add_child(hands_name)
-	hands_stats = UiStyle.label("", 12, UiStyle.MUTED)
-	col.add_child(hands_stats)
+	hands.add_child(hands_icon)
+	hands_fists = UiIcon.new("soco", UiStyle.MUTED)
+	hands.add_child(hands_fists)
+	hands_ammo = UiStyle.shadowed(UiStyle.label("", 15, UiStyle.TEXT, "bold"))
+	hands_ammo.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	hands_ammo.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
+	hands_ammo.size_flags_vertical = Control.SIZE_FILL
+	hands.add_child(hands_ammo)
 
 ## Full-width row that keeps its child centered as the text changes size.
 func _center_row(y: float) -> HBoxContainer:
@@ -259,12 +250,11 @@ func _center_row(y: float) -> HBoxContainer:
 	return row
 
 func _build_prompts() -> void:
-	prompt_row = _center_row(900 - 128)
-	toast_row = _center_row(900 - 172)
-	badge_row = _center_row(900 - 116)
+	prompt_row = _center_row(900 - 170)
+	toast_row = _center_row(900 - 210)
+	badge_row = _center_row(900 - 130)
 	prompt_box = PanelContainer.new()
-	var pill := UiStyle.box(Color(0.03, 0.03, 0.028, 0.78), UiStyle.BORDER_SOFT, 1, Vector4(8, 5, 14, 5))
-	prompt_box.add_theme_stylebox_override("panel", pill)
+	prompt_box.add_theme_stylebox_override("panel", UiStyle.empty_box())
 	prompt_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	prompt_row.add_child(prompt_box)
 	prompt_box.hide()
@@ -275,24 +265,20 @@ func _build_prompts() -> void:
 	var cap := UiStyle.keycap("E", 13)
 	row.add_child(cap)
 	prompt_key = cap.get_child(0)
-	prompt_text = UiStyle.label("", 15, UiStyle.TEXT, "medium")
+	prompt_text = UiStyle.shadowed(UiStyle.label("", 16, UiStyle.TEXT, "medium"))
 	prompt_text.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	row.add_child(prompt_text)
 	toast = PanelContainer.new()
-	toast.add_theme_stylebox_override("panel", UiStyle.box(Color(0.03, 0.03, 0.028, 0.72), Color(0, 0, 0, 0), 0, Vector4(16, 6, 16, 7)))
+	toast.add_theme_stylebox_override("panel", UiStyle.empty_box())
 	toast.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	toast_row.add_child(toast)
-	toast_label = UiStyle.shadowed(UiStyle.label("", 14, UiStyle.TEXT))
+	toast_label = UiStyle.shadowed(UiStyle.label("", 16, UiStyle.TEXT))
 	toast.add_child(toast_label)
 	paused_badge = PanelContainer.new()
-	paused_badge.add_theme_stylebox_override("panel", UiStyle.box(Color(0.03, 0.03, 0.028, 0.86), UiStyle.ACCENT_DARK, 1, Vector4(14, 5, 14, 6)))
+	paused_badge.add_theme_stylebox_override("panel", UiStyle.empty_box())
 	paused_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	badge_row.add_child(paused_badge)
-	var badge_line := HBoxContainer.new()
-	badge_line.add_theme_constant_override("separation", 8)
-	paused_badge.add_child(badge_line)
-	badge_line.add_child(UiStyle.caps("Pausado", 12, UiStyle.ACCENT))
-	badge_line.add_child(UiStyle.label("o tempo para enquanto a mochila ou o mapa estão abertos", 13, UiStyle.MUTED))
+	paused_badge.add_child(UiStyle.shadowed(UiStyle.label("Jogo parado", 14, UiStyle.MUTED)))
 	paused_badge.hide()
 
 func _build_modals() -> void:
@@ -302,7 +288,7 @@ func _build_modals() -> void:
 	root.add_child(modal)
 	dim = ColorRect.new()
 	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.color = Color(0.0, 0.0, 0.0, 0.62)
+	dim.color = Color(0.0, 0.0, 0.0, 0.55)
 	dim.mouse_filter = Control.MOUSE_FILTER_STOP
 	modal.add_child(dim)
 	modal.hide()
@@ -318,12 +304,13 @@ func _build_modals() -> void:
 	refresh_technique_keys()
 
 func _centered(window: UiWindow) -> void:
-	window.position = (Vector2(1440, 900) - window.custom_minimum_size) * 0.5
+	window.position = (BASE - window.custom_minimum_size) * 0.5
+	_place(window, Vector2(0.5, 0.5))
 	modal.add_child(window)
 	window.hide()
 
 func _build_map() -> void:
-	map_panel = UiWindow.new("Mapa explorado", UiIcon.new("map", UiStyle.TEXT), 1060, 740)
+	map_panel = UiWindow.new("Mapa", 1060, 740)
 	map_panel.close_requested.connect(close_all)
 	_centered(map_panel)
 	full_map = DungeonMapView.new()
@@ -339,7 +326,7 @@ func _build_map() -> void:
 	var legend := HBoxContainer.new()
 	legend.add_theme_constant_override("separation", 18)
 	map_panel.body.add_child(legend)
-	for entry in [["arrow", Color("faf0d6"), "Você"], ["tent", Color("79c9a4"), "Abrigo"], ["chest", Color("c99a5b"), "Recipiente com itens"], ["play", Color("9fdc8f"), "Descida (vermelha: selada)"], ["diamond", Color("4f665f"), "Área explorada"]]:
+	for entry in [["arrow", Color("faf0d6"), "Você"], ["tent", Color("79c9a4"), "Abrigo"], ["chest", Color("c99a5b"), "Baú"], ["play", Color("9fdc8f"), "Descida (vermelha: trancada)"], ["diamond", Color("4f665f"), "Já visto"]]:
 		var item := HBoxContainer.new()
 		item.add_theme_constant_override("separation", 6)
 		item.add_child(UiIcon.new(entry[0], entry[1], 16))
@@ -348,12 +335,12 @@ func _build_map() -> void:
 	var spacer := Control.new()
 	spacer.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	legend.add_child(spacer)
-	legend.add_child(UiStyle.label("Roda: zoom  ·  arraste: mover  ·  duplo clique: centralizar", 13, UiStyle.DIM))
+	legend.add_child(UiStyle.label("A roda aproxima, arrastar move, duplo clique centraliza", 13, UiStyle.DIM))
 	legend.add_child(UiStyle.keycap("M"))
 	legend.add_child(UiStyle.label("fecha", 13, UiStyle.DIM))
 
 func _build_pause() -> void:
-	pause_panel = UiWindow.new("Pausa", UiIcon.new("gear", UiStyle.TEXT), 780, 430)
+	pause_panel = UiWindow.new("Pausa", 780, 430)
 	pause_panel.close_requested.connect(close_all)
 	_centered(pause_panel)
 	var row := HBoxContainer.new()
@@ -364,14 +351,13 @@ func _build_pause() -> void:
 	left.add_theme_constant_override("separation", 8)
 	left.custom_minimum_size.x = 230
 	row.add_child(left)
-	pause_title = UiStyle.label("Um momento de respiro", 20, UiStyle.TEXT, "semibold")
+	pause_title = UiStyle.label("Jogo pausado", 20, UiStyle.TEXT, "semibold")
 	pause_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	left.add_child(pause_title)
-	left.add_child(UiStyle.label("O tempo está parado.", 13, UiStyle.MUTED))
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 6
 	left.add_child(gap)
-	for entry in [["Continuar", close_all], ["Salvar expedição", func(): game.save_game(); close_all()]]:
+	for entry in [["Continuar", close_all], ["Salvar", func(): game.save_game(); close_all()]]:
 		var b := UiStyle.button(entry[0], entry[1])
 		b.custom_minimum_size.y = 34
 		left.add_child(b)
@@ -386,13 +372,13 @@ func _build_pause() -> void:
 		psx_button.text = psx_label()
 	)
 	psx_button.custom_minimum_size.y = 34
-	psx_button.tooltip_text = "Visual de PlayStation: pixels grandes, cores com pontilhado e vértices que\ntremem. Leve deixa ver as texturas; forte é o de 1997. O HUD continua nítido."
+	psx_button.tooltip_text = "Pixels grandes, menos cores e vértices que tremem, como no PlayStation 1."
 	left.add_child(psx_button)
 	camera_button = UiStyle.button(camera_label(), func():
 		game.set_camera_mode(GameCamera.ISO if game.third_person() else GameCamera.THIRD)
 	)
 	camera_button.custom_minimum_size.y = 34
-	camera_button.tooltip_text = "Isométrica: vista de cima, mira pelo cursor.\nTerceira pessoa: câmera atrás do personagem, o mouse vira a câmera e\nos golpes vão para onde ela olha. Alt solta o cursor; janelas também."
+	camera_button.tooltip_text = "Isométrica: vista de cima, mira com o cursor.\nTerceira pessoa: câmera atrás do personagem, mira com o meio da tela."
 	left.add_child(camera_button)
 	numbers_button = UiStyle.button("", func():
 		game.show_numbers = not game.show_numbers
@@ -401,7 +387,7 @@ func _build_pause() -> void:
 	numbers_button.text = "Números de dano: %s" % ("ligados" if game.show_numbers else "desligados")
 	numbers_button.custom_minimum_size.y = 34
 	left.add_child(numbers_button)
-	var restart := UiStyle.button("Nova expedição", confirm_restart)
+	var restart := UiStyle.button("Começar de novo", confirm_restart)
 	restart.custom_minimum_size.y = 34
 	left.add_child(restart)
 	var quit := UiStyle.button("Salvar e sair", func():
@@ -444,7 +430,7 @@ func _build_pause() -> void:
 		grid.add_child(line)
 
 func _build_ending() -> void:
-	ending_panel = UiWindow.new("Fim da incursão", UiIcon.new("flag", UiStyle.TEXT), 640, 330, false)
+	ending_panel = UiWindow.new("Fim", 640, 330, false)
 	_centered(ending_panel)
 	ending_panel.draggable = false
 	end_title = UiStyle.label("", 28, UiStyle.TEXT, "bold")
@@ -472,18 +458,18 @@ func _build_ending() -> void:
 ## Relic strip, region name across the screen, relic choice and the last choice.
 func _build_extras() -> void:
 	relic_strip = GridContainer.new()
-	relic_strip.columns = 2
-	relic_strip.position = Vector2(9, 322)
+	relic_strip.columns = 11
+	relic_strip.position = Vector2(18, 18)
 	relic_strip.add_theme_constant_override("h_separation", 3)
 	relic_strip.add_theme_constant_override("v_separation", 3)
 	hud.add_child(relic_strip)
 	title_card = VBoxContainer.new()
 	title_card.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	title_card.offset_top = 235
+	title_card.offset_top = 180
 	title_card.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	title_card.modulate.a = 0.0
-	for entry in [["Titulo", 54, Color("efe6d2"), "bold"], ["Frase", 19, Color("c9c0a8"), "regular"]]:
-		var line := UiStyle.shadowed(UiStyle.label("", entry[1], entry[2], entry[3]))
+	for entry in [["Titulo", 104, Color("ddd3bd")], ["Frase", 19, Color("b9ad93")]]:
+		var line := UiStyle.shadowed(UiStyle.heading("", entry[1], entry[2]) if entry[0] == "Titulo" else UiStyle.label("", entry[1], entry[2]))
 		line.name = entry[0]
 		line.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		line.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -494,7 +480,7 @@ func _build_extras() -> void:
 	_centered(relic_window)
 	relic_window.hide()
 	var ending: Dictionary = Features.STONES.get("final", {})
-	choice_panel = UiWindow.new(str(ending.get("titulo", "")), UiIcon.new("flag", UiStyle.TEXT), 640, 330)
+	choice_panel = UiWindow.new(str(ending.get("titulo", "")), 640, 330)
 	choice_panel.close_requested.connect(close_all)
 	_centered(choice_panel)
 	choice_panel.hide()
@@ -506,7 +492,7 @@ func _build_extras() -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	choice_panel.body.add_child(row)
-	for entry in [["Abrir as comportas e subir", func(): game.finish_descent()], ["Ver o que há atrás do forno", func(): game.go_past_the_furnace()]]:
+	for entry in [["Inundar e ir embora", func(): game.finish_descent()], ["Continuar descendo", func(): game.go_past_the_furnace()]]:
 		var b := UiStyle.button(entry[0], entry[1])
 		b.custom_minimum_size = Vector2(280, 38)
 		row.add_child(b)
@@ -565,7 +551,7 @@ func _refresh_relics() -> void:
 	for child in relic_strip.get_children():
 		child.queue_free()
 	for id in game.relics.owned:
-		relic_strip.add_child(UiRelicIcon.new(id, 21))
+		relic_strip.add_child(UiRelicIcon.new(id, 28))
 
 # --- per frame -----------------------------------------------------------------
 
@@ -578,6 +564,8 @@ func _process(delta: float) -> void:
 	if game.player.health > 0 and low > 0:
 		target = low * (0.55 + 0.25 * sin(_time * (2.2 + low * 2.5)))
 	vignette.modulate.a = lerpf(vignette.modulate.a, target, minf(1.0, delta * 6.0))
+	_tracker_time = maxf(0.0, _tracker_time - delta)
+	tracker.modulate.a = move_toward(tracker.modulate.a, 1.0 if _tracker_time > 0.0 or modal.visible else 0.0, delta * 2.5)
 	# The game node stops while paused (inventory, map, pause menu), so the cursor
 	# and the HUD are kept current from here, which always runs.
 	game.update_cursor()
@@ -604,23 +592,21 @@ func update_hud(every_frame: bool = false) -> void:
 	hotbar.refresh()
 	if full and health_panel.visible:
 		health_panel.refresh()
-	sidebar.set_active("inventory", inventory.is_open)
-	sidebar.set_active("health", health_panel.visible)
-	sidebar.set_active("skills", prof_window.visible)
 	if full and prof_window.visible:
 		prof_window.refresh()
-	sidebar.set_active("techniques", tech_window.visible)
 	if full and tech_window.visible:
 		tech_window.refresh()
-	sidebar.set_active("map", map_panel.visible)
-	sidebar.set_active("pause", pause_panel.visible)
 	_update_hands()
 	var area: String = game.layout.room_name(game.player.position)
 	if game.generated:
-		area = "%dº andar  ·  %s" % [game.current_floor, area]
+		area = "%s, andar %d" % [area, game.current_floor]
 	if area_label.text != area:
 		area_label.text = area
 	objective.text = game.objective_text()
+	var both: String = area + objective.text
+	if both != _tracker_text:
+		_tracker_text = both
+		_tracker_time = 5.0
 	boss_bar.refresh()
 	_refresh_relics()
 	if full:
@@ -629,29 +615,17 @@ func update_hud(every_frame: bool = false) -> void:
 
 func _update_hands() -> void:
 	var id: String = game.inventory.equipped
-	var ammo_key: String = game.ammo_for(Items.info(id))
-	var path: Array = CharacterSheet.path_of(id)
-	var mastery: int = game.sheet.mastery(path) if game.sheet.enabled and not path.is_empty() else 0
-	hands_caption.text = ("EM MÃOS  ·  DOMÍNIO %d" % mastery) if mastery > 0 else "EM MÃOS"
-	var key: String = id + ("|%s%d" % [ammo_key, game.inventory.count(ammo_key)] if ammo_key != "" else "") + "|m%d" % mastery
+	var ammo: String = game.ammo_for(Items.info(id))
+	var left: int = game.inventory.count(ammo) if ammo != "" else -1
+	var key := "%s|%d" % [id, left]
 	if key == _last_hands:
 		return
 	_last_hands = key
-	var data: Dictionary = game.sheet.weapon_stats(id)
 	hands.item_id = id
-	if id == "":
-		hands_icon.texture = null
-		hands_fallback.visible = true
-		hands_name.text = "Mãos vazias"
-		hands_stats.text = "Punhos  ·  Dano %d  ·  Fôlego %s" % [roundi(float(data.get("damage", 8))), UiStyle.num(float(data.get("cost", 4)))]
-		return
-	hands_fallback.visible = false
 	hands_icon.texture = UiStyle.item_icon(id)
-	hands_name.text = str(data.get("name", id))
-	hands_stats.text = "Dano %d  ·  Alcance %s m  ·  Fôlego %s" % [roundi(float(data.get("damage", 0))), UiStyle.fmt(float(data.get("range", 1.5))), UiStyle.num(float(data.get("cost", 10)))]
-	var ammo: String = game.ammo_for(data)
-	if ammo != "":
-		hands_stats.text = "Dano %d  ·  Alcance %s m  ·  %ss: %d" % [roundi(float(data.get("damage", 0))), UiStyle.fmt(float(data.get("range", 1.5)), 0), str(Items.info(ammo).get("name", ammo)), game.inventory.count(ammo)]
+	hands_fists.visible = id == ""
+	hands_ammo.text = str(left) if left >= 0 else ""
+	UiStyle.set_color(hands_ammo, UiStyle.TEXT if left > 0 else UiStyle.BAD)
 
 func _update_prompt() -> void:
 	var raw: String = "" if any_panel() or game.ended else game.interaction_text()
@@ -664,11 +638,8 @@ func _update_prompt() -> void:
 			var text: String = raw
 			if raw.begins_with("E "):
 				text = raw.substr(1).strip_edges()
-			var parts: PackedStringArray = text.split("  ·  ")
-			var action: String = parts[0].strip_edges().to_lower()
-			action = action.substr(0, 1).to_upper() + action.substr(1)
 			prompt_key.text = key
-			prompt_text.text = action + ("  ·  " + "  ·  ".join(parts.slice(1)) if parts.size() > 1 else "")
+			prompt_text.text = text
 			prompt_box.show()
 	paused_badge.visible = inventory.is_open and not game.ended
 
@@ -680,7 +651,7 @@ func _update_toast() -> void:
 	if toast_label.text != game.message_text:
 		toast_label.text = game.message_text
 	toast.modulate.a = clampf(game.message_time / 0.6, 0.0, 1.0)
-	toast_row.position.y = 900 - 172 if (prompt_box.visible or paused_badge.visible) else 900 - 128
+	toast_row.position.y = spare.y + 900 - 210 if (prompt_box.visible or paused_badge.visible) else spare.y + 900 - 170
 
 # --- panels --------------------------------------------------------------------
 
@@ -720,7 +691,7 @@ func _input(event: InputEvent) -> void:
 				picked = inventory.loot_list.selected_id
 			if picked != "":
 				game.quick_bar.assign(quick, picked)
-				game.message("%s no espaço %d da barra rápida." % [Items.info(picked).get("name", picked), quick + 1], 2)
+				game.message("%s na tecla %d." % [Items.info(picked).get("name", picked), quick + 1], 2)
 				get_viewport().set_input_as_handled()
 				return
 			if not any_panel():
@@ -865,21 +836,21 @@ func _on_creation_confirmed(values: Dictionary) -> void:
 	update_hud()
 
 func on_level_up(branch: String, level: int) -> void:
-	level_banner.push("%s  ·  nível %d" % [ProficiencyTree.display_name(branch), level])
+	level_banner.push("%s nível %d" % [ProficiencyTree.display_name(branch), level])
 	# Habilidades and objetos that this level gives.
 	for form_id in Techniques.FORMS:
 		var req: Dictionary = Techniques.FORMS[form_id].get("requer", {})
 		if int(req.get(branch, -1)) == level:
-			level_banner.push("Nova habilidade: %s" % Techniques.form_name(form_id), "T para montar  ·  " + str(Techniques.FORMS[form_id].get("texto", "")))
+			level_banner.push("Nova habilidade: %s" % Techniques.form_name(form_id), "Aperte T para montar. " + str(Techniques.FORMS[form_id].get("texto", "")))
 	for id in Techniques.OBJECTS:
 		if Techniques.object_branch(id) == branch and level in Techniques.OBJECTS[id].get("copias", []).map(func(v): return int(v)):
 			var n: int = Techniques.copies(game.sheet, id)
-			level_banner.push("Objeto: %s" % Techniques.object_name(id), "%s  ·  agora %d %s" % [str(Techniques.OBJECTS[id].get("texto", "")), n, "cópia" if n == 1 else "cópias"])
+			level_banner.push("Objeto: %s" % Techniques.object_name(id), "%s Você tem %d." % [str(Techniques.OBJECTS[id].get("texto", "")), n])
 	if game.sound:
 		game.sound.play_at("loot", game.player.global_position, 0.4)
 
 func on_perk_unlocked(branch: String, perk: Dictionary) -> void:
-	level_banner.push("Talento: %s" % perk.get("name", ""), "%s  ·  %s" % [ProficiencyTree.display_name(branch), perk.get("text", "")])
+	level_banner.push("Talento: %s" % perk.get("name", ""), "%s: %s" % [ProficiencyTree.display_name(branch), perk.get("text", "")])
 
 ## Opens the merchant's window; the game pauses meanwhile.
 func open_shop() -> void:
@@ -902,7 +873,7 @@ func toggle_map() -> void:
 	modal.show()
 	dim.show()
 	map_panel.show()
-	map_panel.set_title("Mapa explorado  ·  %dº andar" % game.current_floor if game.generated else "Mapa explorado  ·  As Cisternas")
+	map_panel.set_title("Mapa do andar %d" % game.current_floor if game.generated else "Mapa")
 	full_map.recenter()
 	get_tree().paused = true
 	update_hud()
@@ -913,7 +884,7 @@ func toggle_pause() -> void:
 		return
 	hide_panels()
 	pause_confirm = false
-	pause_title.text = "Um momento de respiro"
+	pause_title.text = "Jogo pausado"
 	pause_note.text = ""
 	controls_box.modulate.a = 1.0
 	dodge_help.text = dodge_text()
@@ -923,17 +894,17 @@ func toggle_pause() -> void:
 	get_tree().paused = true
 	update_hud()
 
-## "Esquivar — 11,5 de fôlego", with what the dodge costs this adventurer now.
+## "Esquivar (11,5 de fôlego)", with what the dodge costs this adventurer now.
 func dodge_text() -> String:
-	return "Esquivar — %s de fôlego" % UiStyle.num(game.player.dodge_cost())
+	return "Esquivar (%s de fôlego)" % UiStyle.num(game.player.dodge_cost())
 
 func confirm_restart() -> void:
 	if pause_confirm:
 		game.restart()
 		return
 	pause_confirm = true
-	pause_title.text = "Recomeçar a expedição?"
-	pause_note.text = ("Isso descarta este labirinto, a expedição salva e o mapa conhecido. Clique de novo em “Nova expedição” para confirmar; “Continuar” mantém tudo." if game.generated else "Isso apaga o progresso salvo desta expedição. Clique de novo em “Nova expedição” para confirmar; “Continuar” mantém o progresso.")
+	pause_title.text = "Apagar tudo?"
+	pause_note.text = "Apaga o save, o mapa e este labirinto. Clique de novo em Começar de novo para confirmar."
 	controls_box.modulate.a = 0.35
 
 ## Presses quick bar slot `index` (key or click): equips, wears, eats, treats.
@@ -986,10 +957,9 @@ func take_selected() -> void:
 func take_all() -> void:
 	inventory.take_all()
 
+## A blow taken: the edges of the screen go red, never the middle.
 func damage_flash() -> void:
-	flash.color.a = 0.25
-	var tween := create_tween()
-	tween.tween_property(flash, "color:a", 0.0, 0.4)
+	vignette.modulate.a = maxf(vignette.modulate.a, 0.75)
 
 func show_ending(success: bool) -> void:
 	hide_panels()
@@ -997,29 +967,29 @@ func show_ending(success: bool) -> void:
 	modal.show()
 	dim.show()
 	ending_panel.show()
-	ending_panel.set_title("Incursão concluída" if success else "Fim da expedição")
+	ending_panel.set_title("Fim")
 	end_title.add_theme_color_override("font_color", UiStyle.ACCENT if success else Color("e08a72"))
 	for child in end_buttons.get_children():
 		child.queue_free()
 	var rows: Array = []
 	if game.generated and not success:
-		end_title.text = "Você morreu no %dº andar" % game.current_floor
-		end_note.text = "O labirinto continua o mesmo. Você recomeça do zero, mas o mapa que explorou fica com você."
-		rows = [["Andar mais fundo", "%dº" % game.deepest], ["Monstros derrotados", str(game.kills)], ["Moedas na mochila", str(game.inventory.count("coin"))], ["Golpes recebidos", str(game.hits_received)]]
+		end_title.text = "Você morreu no andar %d" % game.current_floor
+		end_note.text = "O labirinto e o mapa continuam os mesmos. Todo o resto se perdeu."
+		rows = [["Andar mais fundo", "%dº" % game.deepest], ["Monstros mortos", str(game.kills)], ["Vinténs", str(game.inventory.count("coin"))], ["Golpes levados", str(game.hits_received)]]
 		rows.append(["Relíquias", str(game.relics.owned.size())])
-		_end_button("Recomeçar no mesmo labirinto", func(): game.restart_same())
+		_end_button("Tentar de novo", func(): game.restart_same())
 		_end_button("Sair", func(): get_tree().quit(), 110)
 	elif game.generated:
-		end_title.text = "A água desceu"
+		end_title.text = "Você inundou tudo"
 		end_note.text = str(Features.STONES.get("final", {}).get("agua", ""))
-		rows = [["Monstros derrotados", str(game.kills)], ["Golpes recebidos", str(game.hits_received)], ["Relíquias", str(game.relics.owned.size())], ["Moedas na mochila", str(game.inventory.count("coin"))]]
-		_end_button("Outra descida, em outro labirinto", func(): game.restart())
+		rows = [["Monstros mortos", str(game.kills)], ["Golpes levados", str(game.hits_received)], ["Relíquias", str(game.relics.owned.size())], ["Vinténs", str(game.inventory.count("coin"))]]
+		_end_button("Jogar em outro labirinto", func(): game.restart())
 		_end_button("Sair", func(): get_tree().quit(), 110)
 	else:
-		end_title.text = "Você voltou vivo" if success else "A expedição terminou"
-		end_note.text = "O carcereiro caiu e você saiu das cisternas com o que conseguiu carregar." if success else "Os corredores cobram cada descuido."
-		rows = [["Monstros derrotados", str(game.kills)], ["Golpes recebidos", str(game.hits_received)], ["Carga trazida", "%s kg" % UiStyle.fmt(game.inventory.weight())], ["Moedas na mochila", str(game.inventory.count("coin"))]]
-		_end_button("Nova expedição — reiniciar progresso", func(): game.restart())
+		end_title.text = "Você saiu vivo" if success else "Você morreu"
+		end_note.text = "O carcereiro morreu." if success else ""
+		rows = [["Monstros mortos", str(game.kills)], ["Golpes levados", str(game.hits_received)], ["Carga", "%s kg" % UiStyle.fmt(game.inventory.weight())], ["Vinténs", str(game.inventory.count("coin"))]]
+		_end_button("Jogar de novo", func(): game.restart())
 		_end_button("Sair", func(): get_tree().quit(), 110)
 	for child in end_stats.get_children():
 		child.queue_free()
@@ -1038,5 +1008,5 @@ class HandsCard extends PanelContainer:
 	var item_id: String = ""
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		if item_id == "":
-			return UiStyle.tip("Mãos vazias", "Equipe uma arma pela mochila  [I].")
+			return UiStyle.tip("Mãos vazias", "Aperte I e equipe uma arma.")
 		return UiItemTooltip.build(item_id, 1, true)
