@@ -22,13 +22,13 @@ var low: int = 2
 var high: int = 9
 
 func _init() -> void:
-	super._init("Novo aventureiro", UiIcon.new("star", UiStyle.ACCENT), 700, 600, false)
+	super._init("Novo personagem", 700, 600, false)
 	draggable = false
 	var rules: Dictionary = ProficiencyTree.section("criacao")
 	total = int(rules.get("pontos", 20))
 	low = int(rules.get("minimo", 2))
 	high = int(rules.get("maximo", 9))
-	var intro := UiStyle.label("Atributos são o potencial do personagem: mudam vida, fôlego e carga, e definem a rapidez e o limite do aprendizado em cada proficiência. As proficiências em si só crescem com o uso.", 14, UiStyle.MUTED)
+	var intro := UiStyle.label("Distribua os pontos e escolha a arma. Quanto maior o atributo, mais rápido e mais longe sobem as proficiências dele.", 14, UiStyle.MUTED)
 	intro.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	intro.custom_minimum_size.x = 660
 	body.add_child(intro)
@@ -55,6 +55,7 @@ func _init() -> void:
 		var col := VBoxContainer.new()
 		col.add_theme_constant_override("separation", 1)
 		col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		col.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		row.add_child(col)
 		var effect := UiStyle.label(str(info.get("text", "")), 12, UiStyle.MUTED)
 		effect.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -64,10 +65,14 @@ func _init() -> void:
 		for b in ProficiencyTree.DATA:
 			if ProficiencyTree.DATA[b].get("atributo", "") == id:
 				governs.append(ProficiencyTree.display_name(b))
-		var potential := UiStyle.label("Potencial: " + ", ".join(governs), 11, UiStyle.DIM)
-		potential.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		potential.custom_minimum_size.x = 440
-		col.add_child(potential)
+		# What it helps with is in the tooltip: the list is long.
+		attr_label.mouse_filter = Control.MOUSE_FILTER_STOP
+		attr_label.tooltip_text = "Ajuda em: " + ", ".join(governs)
+		effect.mouse_filter = Control.MOUSE_FILTER_STOP
+		effect.tooltip_text = attr_label.tooltip_text
+		for b in [minus, plus]:
+			b.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+			UiStyle.dress(b, "placa", Vector4(6, 2, 6, 5))
 		value_labels[id] = value
 		minus_buttons[id] = minus
 		plus_buttons[id] = plus
@@ -83,7 +88,7 @@ func _init() -> void:
 	var even := UiStyle.button("Recomeçar", func(): reset(), 140)
 	even.custom_minimum_size.y = 36
 	buttons.add_child(even)
-	start_button = UiStyle.button("Começar expedição", func(): confirmed.emit(choice()), 220)
+	start_button = UiStyle.button("Começar", func(): confirmed.emit(choice()), 220)
 	start_button.custom_minimum_size.y = 36
 	buttons.add_child(start_button)
 	reset()
@@ -111,7 +116,7 @@ static func weapon_ids() -> Array:
 	return out
 
 func _build_weapons() -> void:
-	body.add_child(UiStyle.caps("Arma inicial  ·  qualquer uma", 11, UiStyle.MUTED))
+	body.add_child(UiStyle.caps("Arma", 11, UiStyle.MUTED))
 	var grid := GridContainer.new()
 	grid.columns = 11
 	grid.add_theme_constant_override("h_separation", 4)
@@ -122,7 +127,9 @@ func _build_weapons() -> void:
 		var b := UiStyle.button("" if id != "" else "Punhos", pick_weapon.bind(id))
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(56, 42)
+		b.custom_minimum_size = Vector2(56, 50)
+		for entry in [["normal", "vao"], ["hover", "vao_claro"], ["pressed", "vao_uso"], ["hover_pressed", "vao_uso"]]:
+			b.add_theme_stylebox_override(entry[0], UiStyle.recess(entry[1], Vector4(7, 6, 7, 6)))
 		if id != "":
 			b.icon = UiStyle.item_icon(id)
 			b.expand_icon = true
@@ -145,10 +152,10 @@ func pick_weapon(id: String) -> void:
 	for other in weapon_buttons:
 		weapon_buttons[other].set_pressed_no_signal(other == id)
 	var data: Dictionary = CharacterSheet.base_stats(id)
-	var line: String = "%s  ·  dano %s  ·  alcance %s m  ·  treina %s" % [_weapon_name(id), UiStyle.fmt(data.get("damage", 0.0), 0), UiStyle.fmt(data.get("range", 0.0)), ProficiencyTree.path_text(CharacterSheet.path_of(id))]
+	var line: String = "%s: dano %s, alcance %s m. Treina %s" % [_weapon_name(id), UiStyle.fmt(data.get("damage", 0.0), 0), UiStyle.fmt(data.get("range", 0.0)), ProficiencyTree.path_text(CharacterSheet.path_of(id))]
 	var ammo: String = str(data.get("ammo", ""))
 	if ammo != "":
-		line += "  ·  vem com %d %ss" % [starting_ammo(), str(Items.info(ammo).get("name", ammo)).to_lower()]
+		line += ". Vem com %d %ss" % [starting_ammo(), str(Items.info(ammo).get("name", ammo)).to_lower()]
 	weapon_label.text = line
 
 ## Ammunition that comes with a starting bow or crossbow.
@@ -176,6 +183,6 @@ func refresh() -> void:
 		value_labels[id].text = str(values[id])
 		minus_buttons[id].disabled = int(values[id]) <= low
 		plus_buttons[id].disabled = int(values[id]) >= high or left <= 0
-	points_label.text = "Pontos livres: %d" % left if left > 0 else "Todos os pontos distribuídos."
+	points_label.text = "Faltam %d pontos" % left if left > 0 else "Nenhum ponto sobrando"
 	points_label.add_theme_color_override("font_color", UiStyle.WARN if left > 0 else UiStyle.GOOD)
 	start_button.disabled = left != 0
