@@ -169,6 +169,10 @@ func _ready() -> void:
 	speed = float(stats.get("speed", 2.6))
 	reach = float(stats.get("reach", 1.8))
 	collision_layer = 4
+	# Flat floors: slides along walls and posts (see DungeonPlayer).
+	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
+	wall_min_slide_angle = 0.0
+	axis_lock_linear_y = true
 	collision_mask = 1 | 2 | 4
 	home = position
 	last_seen = home
@@ -178,7 +182,7 @@ func _ready() -> void:
 	capsule.radius = float(stats.get("radius", 0.4))
 	capsule.height = maxf(1.5 * scale_factor, capsule.radius * 2.0 + 0.1)
 	shape.shape = capsule
-	shape.position.y = capsule.height * 0.5 + 0.01
+	shape.position.y = capsule.height * 0.5 + 0.03
 	add_child(shape)
 	ia = str(stats.get("ia", "corpo"))
 	var model: String = str(stats.get("model", "afogado"))
@@ -194,6 +198,7 @@ func _ready() -> void:
 	if ia == "mimico" and creature:
 		disguised = true
 		creature.disguise(true)
+		_block(true)
 	_arm()
 	if stats.has("luz"):
 		# What burns inside lights the room.
@@ -263,11 +268,16 @@ static func _length_of(model: Node3D) -> float:
 		top = maxf(top, (t * m.get_aabb()).end.y)
 	return top * model.scale.y
 
+## While it passes for a chest it is in the way like one: paths go around it.
+func _block(on: bool) -> void:
+	game.layout.pathfinder.set_point_solid(game.layout.to_cell(home), on)
+
 ## The chest shows its teeth.
 func reveal() -> void:
 	if not disguised:
 		return
 	disguised = false
+	_block(false)
 	creature.disguise(false)
 	born = 0.35
 	aggro = true
@@ -282,6 +292,7 @@ func reveal() -> void:
 func rise() -> void:
 	if disguised:
 		disguised = false
+		_block(false)
 		creature.disguise(false)
 	born = 0.7
 	aggro = true
@@ -349,7 +360,7 @@ func _physics_process(delta: float) -> void:
 		if not blow.is_empty():
 			cancel_blow()  # thrown or pulled by something else
 		velocity = impulse
-		velocity.y = -2
+		velocity.y = 0
 		move_and_slide()
 		impulse = impulse.move_toward(Vector3.ZERO, 16 * delta)
 		return
@@ -433,11 +444,28 @@ func _go(want: Vector3, look: Vector3, delta: float) -> void:
 	else:
 		Visuals.play(animator, "guard" if aggro else "idle")
 
+## A body thrown into a piece of furniture cannot walk out: after a moment
+## without leaving the spot it steps to the open cell beside it.
+var _stuck: float = 0.0
+func _free_itself(want: Vector3, delta: float) -> void:
+	var cell: Vector2i = game.layout.to_cell(global_position)
+	if want.length() < 0.5 or get_real_velocity().length() > 0.2 or not game.layout.pathfinder.is_point_solid(cell):
+		_stuck = 0.0
+		return
+	_stuck += delta
+	if _stuck < 0.8:
+		return
+	_stuck = 0.0
+	var way: Array[Vector2i] = game.layout.route(global_position, last_seen if aggro else home)
+	if way.size() > 1:
+		global_position = game.layout.to_world(way[1])
+
 ## The body takes a moment to reach its pace and to stop.
 func _slide(want: Vector3, delta: float) -> void:
 	velocity = Vector3(velocity.x, 0, velocity.z).move_toward(want, delta * 14.0)
-	velocity.y = -2
+	velocity.y = 0
 	move_and_slide()
+	_free_itself(want, delta)
 
 ## Away from the others that crowd around the same adventurer.
 func _apart() -> Vector3:
@@ -611,7 +639,7 @@ func _sidle(delta: float, player, direction: Vector3, distance: float) -> void:
 		if game.layout.is_floor(next) and not game.layout.pathfinder.is_point_solid(next):
 			way = (direction + across * 0.9).normalized()
 	velocity = way * speed * pace()
-	velocity.y = -2
+	velocity.y = 0
 	move_and_slide()
 	visual.rotation.y = rotate_toward(visual.rotation.y, atan2(toward.x, toward.z), delta * 1.9)
 	step_time -= delta
@@ -829,7 +857,7 @@ func _step_forward(s: Dictionary, delta: float, player) -> void:
 			Vfx.dust(game, global_position, 1, 0.2, 0.9)
 	else:
 		velocity = Vector3(velocity.x, 0, velocity.z).move_toward(Vector3.ZERO, delta * 22.0)
-	velocity.y = -2
+	velocity.y = 0
 	move_and_slide()
 
 ## The moment of the impact: what the blow does besides the touch.
@@ -1074,7 +1102,7 @@ func _rush_room(most: float) -> float:
 func _rush(delta: float) -> void:
 	rush_time -= delta
 	velocity = rush_velocity
-	velocity.y = -2
+	velocity.y = 0
 	move_and_slide()
 	if not leaping and _step_dust(delta):
 		Vfx.dust(game, global_position, 1, 0.3, 1.3)
