@@ -15,10 +15,14 @@ var _time: float = randf() * TAU
 var _death: float = -1.0
 ## The mimic before it wakes: an ordinary chest.
 var _mask: Node3D
-var _tongue: float = 0.0
-var _tongue_length: float = 1.0
-var _snap: float = 0.0
-var _was_ready: bool = false
+## Metres the mimic's tongue is out of its mouth now (the monster drives it).
+var tongue: float = 0.0
+## Blow under way ("garra", "martelada", "mordida", "patas", "bote"...): which
+## pieces move when it strikes, and which ones hurt (strike_capsules).
+var blow: String = ""
+## How far into the strike it is now, 0..1.
+var _strike: float = 0.0
+var _leap: float = 0.0
 
 static func handles(model: String) -> bool:
 	return model in KINDS
@@ -99,21 +103,11 @@ func breathe(delta: float) -> void:
 	if _mask:
 		_mask.scale = Vector3(1.0 + k * 0.012, 1.0 + k * 0.035, 1.0 + k * 0.012)
 
-## The tongue shoots out `length` metres.
-func lash(length: float) -> void:
-	_tongue = 0.35
-	_tongue_length = length
-
-## moving 0..1, windup 0..1 (gathering for the blow), leap 0..1.
-func animate(delta: float, moving: float, windup: float, leap: float) -> void:
+## moving 0..1, windup 0..1 (gathering for the blow), leap 0..1, strike 0..1
+## (the blow itself: 1 is the claw at its farthest).
+func animate(delta: float, moving: float, windup: float, leap: float, strike: float = 0.0) -> void:
 	_time += delta * (2.0 + 7.0 * moving)
-	if windup > 0.0:
-		_was_ready = true
-	elif _was_ready:
-		_was_ready = false
-		_snap = 1.0
-	_snap = maxf(0.0, _snap - delta * 4.0)
-	_tongue = maxf(0.0, _tongue - delta)
+	_strike = strike
 	if _death >= 0.0:
 		_death += delta
 	match kind:
@@ -126,6 +120,7 @@ func animate(delta: float, moving: float, windup: float, leap: float) -> void:
 		"tecela":
 			_weaver(moving, windup, leap)
 		_:
+			_leap = leap
 			_ember(windup)
 
 func _leech(delta: float, moving: float, windup: float, leap: float) -> void:
@@ -138,8 +133,10 @@ func _leech(delta: float, moving: float, windup: float, leap: float) -> void:
 	for i in _parts.size():
 		var wave: float = sin(_time - i * 0.9)
 		var arch: float = maxf(0.0, wave) * 0.16 * (0.3 + moving) + windup * 0.32 * sin(PI * clampf(i / 5.0, 0.0, 1.0))
-		_parts[i].position = Vector3(sin(_time * 0.6 - i * 0.7) * 0.05, 0.13 + arch + (0.30 * windup if i == 0 else 0.0) + leap * 0.55, (0.42 - i * 0.21) * stretch)
-		_parts[i].rotation.x = -0.5 * windup if i == 0 else 0.0
+		# The front half darts out in the bite; the tail holds the ground.
+		var dart: float = _strike * 0.42 * clampf(1.0 - i / 4.0, 0.0, 1.0)
+		_parts[i].position = Vector3(sin(_time * 0.6 - i * 0.7) * 0.05, 0.13 + arch + (0.30 * windup + 0.22 * _strike if i == 0 else 0.0) + leap * 0.55, (0.42 - i * 0.21) * stretch + dart)
+		_parts[i].rotation.x = -0.5 * windup + 0.3 * _strike if i == 0 else 0.0
 
 func _ember(windup: float) -> void:
 	if _death >= 0.0:
@@ -149,8 +146,8 @@ func _ember(windup: float) -> void:
 		for i in range(1, _parts.size()):
 			_parts[i].visible = _death < 0.5
 		return
-	_parts[0].position.y = 1.35 + sin(_time * 1.3) * 0.12 + windup * 0.15
-	_parts[0].rotation.x = -0.35 * windup
+	_parts[0].position.y = 1.35 + sin(_time * 1.3) * 0.12 + windup * 0.15 - 0.25 * _leap
+	_parts[0].rotation.x = -0.35 * windup + 0.4 * _leap
 	for i in _shards.size():
 		var a: float = _time * (1.2 + 3.0 * windup) + TAU * i / _shards.size()
 		var far: float = 0.48 - 0.22 * windup
@@ -160,23 +157,24 @@ func _ember(windup: float) -> void:
 func _mimic(moving: float, windup: float, leap: float) -> void:
 	var body: Node3D = _parts[0]
 	var lid: Node3D = _parts[1]
-	var tongue: Node3D = _parts[2]
+	var flesh: Node3D = _parts[2]
 	if _death >= 0.0:
 		var k: float = minf(1.0, _death * 2.5)
 		body.position.y = 0.06
 		body.rotation = Vector3(0, 0, 0.12 * k)
 		lid.rotation.x = -2.3 * k
-		tongue.scale = Vector3(1, 1, 0.75)
-		tongue.rotation.x = 0.35 * k
+		flesh.scale = Vector3(1, 1, 0.75)
+		flesh.rotation.x = 0.35 * k
 		return
 	var hop: float = absf(sin(_time * 0.9)) * moving
-	body.position.y = 0.09 + hop * 0.20 + leap * 0.45
-	body.rotation.x = 0.16 * sin(_time * 0.9) * moving - 0.35 * windup + 0.30 * leap
+	body.position = Vector3(0, 0.09 + hop * 0.20 + leap * 0.45 + 0.10 * _strike, 0.34 * _strike - 0.12 * windup)
+	body.rotation.x = 0.16 * sin(_time * 0.9) * moving - 0.35 * windup + 0.30 * leap + 0.28 * _strike
 	body.rotation.z = 0.05 * sin(_time * 0.45) * moving
-	lid.rotation.x = -(0.32 + 0.14 * sin(_time * 1.1) + 0.95 * windup + 0.85 * leap) * (1.0 - 0.9 * _snap if _tongue <= 0.0 else 1.0)
-	var out: float = sin(PI * clampf(_tongue / 0.35, 0.0, 1.0)) if _tongue > 0.0 else 0.0
-	tongue.scale = Vector3(1, 1, lerpf(0.62 + 0.06 * sin(_time * 2.3), _tongue_length, out))
-	tongue.rotation = Vector3(0.10 + 0.08 * sin(_time * 1.7) - out * 0.1, 0.20 * sin(_time * 1.3) * (1.0 - out), 0)
+	var open: float = 0.32 + 0.14 * sin(_time * 1.1) + 0.95 * windup + 0.85 * leap + (0.9 if tongue > 0.0 else 0.0)
+	lid.rotation.x = -open * (1.0 - 0.95 * _strike)
+	var out: float = 1.0 if tongue > 0.0 else 0.0
+	flesh.scale = Vector3(1, 1, tongue if tongue > 0.0 else 0.62 + 0.06 * sin(_time * 2.3))
+	flesh.rotation = Vector3((0.10 + 0.08 * sin(_time * 1.7)) * (1.0 - out), 0.20 * sin(_time * 1.3) * (1.0 - out), 0)
 
 func _crab(moving: float, windup: float) -> void:
 	var shell: Node3D = _parts[0]
@@ -193,18 +191,26 @@ func _crab(moving: float, windup: float) -> void:
 	for leg in _legs:
 		var w: float = _time * 1.6 + leg["phase"]
 		leg["node"].rotation = Vector3(-maxf(0.0, sin(w)) * 0.45 * moving, leg["turn"] + cos(w) * 0.30 * moving, 0)
+	var hammer: bool = blow == "martelada"
 	for entry in _shards:
 		var side: float = entry[2]
 		var idle: float = sin(_time * 0.7 + side)
-		entry[0].rotation = Vector3(-0.10 - 0.55 * windup + 0.45 * _snap + 0.05 * idle, side * (0.10 + 0.65 * windup - 0.32 * _snap), 0)
-		entry[0].position.z = 0.22 + 0.22 * _snap
-		entry[1].rotation.x = -(0.18 + 0.12 * maxf(0.0, idle) + 0.65 * windup) * (1.0 - _snap)
+		if hammer and side > 0.0:
+			# The big claw goes up closed and comes down like a mallet.
+			entry[0].rotation = Vector3(-0.10 - 1.25 * windup + 0.32 * _strike + 0.05 * idle, side * (0.10 - 0.18 * _strike), 0)
+			entry[0].position.z = 0.22 + 0.24 * _strike
+			entry[1].rotation.x = -0.10
+			continue
+		var share: float = 0.25 if hammer else 1.0
+		entry[0].rotation = Vector3(-0.10 - 0.55 * windup * share + 0.12 * _strike * share + 0.05 * idle, side * (0.10 + 0.65 * windup * share - 0.40 * _strike * share), 0)
+		entry[0].position.z = 0.22 + 0.24 * _strike * share
+		entry[1].rotation.x = -(0.18 + 0.12 * maxf(0.0, idle) + 0.65 * windup * share) * (1.0 - _strike * share)
 
 func _weaver(moving: float, windup: float, leap: float) -> void:
 	var body: Node3D = _parts[0]
 	var k: float = minf(1.0, _death * 2.0) if _death >= 0.0 else 0.0
 	var height: float = lerpf(0.66 + 0.03 * sin(_time * 1.1) - 0.24 * windup + 0.55 * leap, 0.26, k)
-	body.position = Vector3(0, height, -0.12 * windup)
+	body.position = Vector3(0, height, -0.12 * windup + 0.10 * _strike)
 	body.rotation = Vector3(-0.30 * windup + 0.25 * leap, 0, 0.35 * k)
 	for leg in _legs:
 		var w: float = _time * 1.25 + leg["phase"]
@@ -213,6 +219,9 @@ func _weaver(moving: float, windup: float, leap: float) -> void:
 		if windup > 0.0 and absf(foot.z) > 0.55 and foot.z > 0.0:
 			# The front pair rises before the blow.
 			foot += Vector3(-leg["side"] * 0.15, 0.85, 0.05) * windup
+		if _strike > 0.0 and foot.z > 0.55:
+			# And stabs down ahead of it.
+			foot = foot.lerp(Vector3(leg["side"] * 0.16, 0.30, 1.02), _strike)
 		foot.y += leap * 0.35
 		foot = foot.lerp(Vector3(leg["side"] * 0.24, 0.42, foot.z * 0.35), k)
 		_limb(body.transform * Vector3(leg["hip"]), foot, leg["thigh"], leg["shin"])
@@ -239,3 +248,42 @@ func die() -> void:
 		_death = 0.0
 		if _mask:
 			disguise(false)
+
+## The pieces that hurt now, as [a, b, radius] in the world, where the animation
+## has them: claws closing, jaws, the front legs, the head in a leap, the tongue.
+func strike_capsules() -> Array:
+	var size: float = scale.x
+	var out: Array = []
+	match kind:
+		"sanguessuga":
+			out.append(_piece(_parts[0], Vector3(0, 0, -0.18), Vector3(0, 0, 0.20), 0.15 * size))
+			out.append([_parts[1].global_position, _parts[2].global_position, 0.15 * size])
+		"mimico":
+			var body: Node3D = _parts[0]
+			if tongue > 0.0:
+				out.append([body.global_transform * Vector3(0, 0.38, 0.2), _parts[2].global_transform * Vector3(0, 0, 0.93), 0.11 * size])
+			else:
+				out.append(_piece(body, Vector3(-0.36, 0.42, 0.20), Vector3(0.36, 0.42, 0.20), 0.16 * size))
+				out.append(_piece(_parts[1], Vector3(-0.34, 0.04, 0.42), Vector3(0.34, 0.04, 0.42), 0.13 * size))
+		"caranguejo":
+			for entry in _shards:
+				if blow != "martelada" or entry[2] > 0.0:
+					out.append(_piece(entry[0], Vector3(0, 0, 0.12), Vector3(0, 0.01, 0.70), 0.13 * size * entry[0].scale.x))
+		"tecela":
+			if blow == "patas":
+				for leg in _legs:
+					if leg["foot"].z > 0.55:
+						out.append(_piece(leg["shin"], Vector3(0, 0, 0.05), Vector3(0, 0, 0.58), 0.07 * size))
+			else:
+				out.append(_piece(_parts[0], Vector3(0, -0.02, -0.10), Vector3(0, -0.06, 0.24), 0.24 * size))
+		_:
+			out.append(_piece(_parts[0], Vector3(0, -0.06, 0), Vector3(0, 0.22, 0), 0.27 * size))
+	return out
+
+## Where the warning of a blow shines: the tip of what will strike.
+func strike_point() -> Vector3:
+	var caps: Array = strike_capsules()
+	return global_position + Vector3(0, 0.6, 0) if caps.is_empty() else caps[-1][1]
+
+static func _piece(node: Node3D, a: Vector3, b: Vector3, radius: float) -> Array:
+	return [node.global_transform * a, node.global_transform * b, radius]
