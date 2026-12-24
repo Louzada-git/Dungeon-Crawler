@@ -1,11 +1,12 @@
 {
- "versao": 2,
- "_sobre": "Habilidades montadas pelo jogador. Cada habilidade existe uma vez, com características fixas (a forma), e tem slots onde vão objetos. Os números partem da arma em mãos (CharacterSheet.weapon_stats); depois vêm os efeitos da habilidade e, na ordem dos slots, os de cada objeto, que age sobre o que já está montado à esquerda: 'multiplica' escala os valores atuais (inclusive o que objetos anteriores somaram), 'soma' acrescenta um valor fixo. Habilidades e objetos destravam por nível de ramo ('requer'). Slots: 1 + (nível do ramo da habilidade - nível em que destravou) / 'slot_a_cada', até 'slots'; nas habilidades básicas o nível é o domínio da arma em mãos. Objetos: cada nível em 'copias' (no ramo de 'requer') dá mais uma cópia; cada cópia fica em uma habilidade por vez. 'estilos' limita só onde o objeto não faz sentido. Todo ramo de proficiência dá um objeto. Fôlego dos objetos pela metade em 15/10/2026, como o resto.",
+ "versao": 3,
+ "_sobre": "Habilidades montadas pelo jogador. Cada habilidade existe uma vez, com características fixas (a forma), e tem slots onde vão objetos. Os números partem da arma em mãos (CharacterSheet.weapon_stats); depois vêm os efeitos da habilidade e, na ordem dos slots, os de cada objeto, que age sobre o que já está montado à esquerda: 'multiplica' escala os valores atuais (inclusive o que objetos anteriores somaram), 'soma' acrescenta um valor fixo. Habilidades e objetos destravam por nível de ramo ('requer'). Slots: 1 + (nível do ramo da habilidade - nível em que destravou) / 'slot_a_cada', até 'slots'; nas habilidades básicas o nível é o domínio da arma em mãos. Objetos: cada nível em 'copias' (no ramo de 'requer') dá mais uma cópia; cada cópia fica em uma habilidade por vez. 'estilos' limita só onde o objeto não faz sentido. Todo ramo de proficiência dá um objeto. Fôlego dos objetos pela metade em 15/10/2026, como o resto. Desde 24/12/2026 a habilidade é uma sequência de movimentos: 'golpes' usa os mesmos campos dos passos de itens.json, mais 'janela' ([a, b], fração da animação em que a arma corta), 'corre' (o avanço dura a animação toda), 'salto' (altura em m), 'punho' (bate com a mão que segura a arma) e 'alinhar' (falso: a haste segue a mão). 'animacao': nome, '@1', '@2' ou '@ultimo' (o passo da sequência da arma); sem ela, a da arma. Básicas não têm 'golpes': tocam a sequência da arma inteira e gastam 'folego_sequencia' do fôlego de cada golpe. 'contra': segundos depois de aparar em que ela sai. 'troca': campos da arma trocados ('@arma' = a própria). Objetos agem também nos passos: {'golpes': 'primeiro|ultimo|todos', 'campo', 'soma|multiplica'} e {'repete': n} (repete o último passo). 'so': corpo ou disparo. 'forma.comprimento' e 'forma.largura': metros a mais na ponta e no raio do que fere. Execução dos efeitos novos: scripts/systems/technique_moves.gd.",
  "regras": {
   "slot_a_cada_basica": 5,
   "recarga_por_objeto": 0.75,
   "xp_por_objeto": 1.5,
-  "barra": 4
+  "barra": 4,
+  "folego_sequencia": 0.8
  },
  "formas": {
   "corte": {
@@ -15,7 +16,7 @@
     "slash"
    ],
    "recarga": 1.5,
-   "texto": "O golpe normal da arma.",
+   "texto": "A sequência inteira da arma num aperto só, com o que você puser nos slots.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -26,7 +27,7 @@
     "thrust"
    ],
    "recarga": 1.5,
-   "texto": "O golpe normal de lança e alabarda, em linha reta.",
+   "texto": "A sequência de estocadas da arma num aperto só, com o que você puser nos slots.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -37,7 +38,7 @@
     "smash"
    ],
    "recarga": 1.5,
-   "texto": "O golpe normal das armas de pancada, no chão à frente.",
+   "texto": "As pancadas da arma, uma atrás da outra num aperto só, com o que você puser nos slots.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -48,7 +49,7 @@
     "shoot"
    ],
    "recarga": 1.5,
-   "texto": "Um tiro normal de arco ou besta.",
+   "texto": "Um tiro normal de arco, besta ou funda, com o que você puser nos slots.",
    "slots": 3,
    "slot_a_cada": 5
   },
@@ -59,7 +60,7 @@
     "punhos"
    ],
    "recarga": 1.0,
-   "texto": "Soco de mão vazia.",
+   "texto": "A sequência de socos num aperto só, com o que você puser nos slots.",
    "slots": 2,
    "slot_a_cada": 5
   },
@@ -73,27 +74,30 @@
    "requer": {
     "laminas": 4
    },
-   "texto": "Gira o corpo e corta tudo em volta.",
+   "texto": "Gira o corpo inteiro com a lâmina esticada. Corta quem estiver dos lados e atrás, na ordem em que ela passa.",
+   "golpes": [
+    {
+     "animacao": "giro",
+     "tempo": 1.5,
+     "depois": 1.6,
+     "dano": 1.15,
+     "passo": 0.3,
+     "giro": 360,
+     "janela": [
+      0.2,
+      0.85
+     ],
+     "empurra": 1.3
+    }
+   ],
    "efeitos": [
     {
-     "campo": "angle",
-     "define": 180.0
-    },
-    {
-     "campo": "targets",
-     "soma": 2
-    },
-    {
-     "campo": "damage",
-     "multiplica": 0.85
-    },
-    {
      "campo": "cost",
-     "multiplica": 1.4
+     "multiplica": 1.8
     },
     {
-     "campo": "windup",
-     "soma": 0.08
+     "campo": "corte",
+     "minimo": 0.9
     }
    ],
    "slots": 2,
@@ -109,19 +113,26 @@
    "requer": {
     "hastes": 4
    },
-   "texto": "Corre 2,5 m enquanto prepara e bate com o peso do corpo.",
+   "texto": "Corre 3,2 m com a ponta na frente. Fere quem a ponta tocar no caminho.",
+   "golpes": [
+    {
+     "animacao": "investida",
+     "tempo": 1.5,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 3.2,
+     "corre": true,
+     "janela": [
+      0.15,
+      0.9
+     ],
+     "empurra": 1.6
+    }
+   ],
    "efeitos": [
     {
-     "campo": "dash",
-     "soma": 2.5
-    },
-    {
-     "campo": "damage",
-     "multiplica": 1.2
-    },
-    {
      "campo": "cost",
-     "multiplica": 1.5
+     "multiplica": 1.8
     }
    ],
    "slots": 2,
@@ -140,27 +151,23 @@
    "requer": {
     "contundentes": 4
    },
-   "texto": "Levanta a arma (ou o punho) e desce com tudo. É lento, mas deixa o bicho tonto e longe.",
+   "texto": "Levanta a arma (ou o punho) e desce com tudo. É lento, mas quem leva cai no chão.",
+   "golpes": [
+    {
+     "animacao": "@ultimo",
+     "tempo": 2.2,
+     "depois": 1.7,
+     "dano": 2.4,
+     "passo": 0.4,
+     "empurra": 1.6,
+     "atordoa": 2.0,
+     "derruba": 1.2
+    }
+   ],
    "efeitos": [
     {
-     "campo": "damage",
-     "multiplica": 1.7
-    },
-    {
-     "campo": "windup",
-     "soma": 0.35
-    },
-    {
-     "campo": "stagger",
-     "soma": 0.6
-    },
-    {
-     "campo": "knockback",
-     "soma": 3.0
-    },
-    {
      "campo": "cost",
-     "multiplica": 1.6
+     "multiplica": 1.8
     }
    ],
    "slots": 2,
@@ -177,14 +184,16 @@
     "pontaria": 4
    },
    "texto": "Segura a mira um instante. Bate mais forte e atravessa mais um.",
+   "golpes": [
+    {
+     "tempo": 2.2,
+     "dano": 1.7
+    }
+   ],
    "efeitos": [
     {
-     "campo": "windup",
-     "soma": 0.45
-    },
-    {
-     "campo": "damage",
-     "multiplica": 1.6
+     "campo": "cost",
+     "multiplica": 1.5
     },
     {
      "campo": "pierce",
@@ -204,22 +213,780 @@
    "requer": {
     "desarmado": 4
    },
-   "texto": "Três socos rápidos, um atrás do outro.",
+   "texto": "Esquerda, direita e um direto no fim. O terceiro joga longe.",
+   "golpes": [
+    {
+     "animacao": "soco",
+     "tempo": 0.7,
+     "depois": 0.35,
+     "passo": 0.35
+    },
+    {
+     "animacao": "soco_2",
+     "tempo": 0.7,
+     "depois": 0.35,
+     "passo": 0.35
+    },
+    {
+     "animacao": "soco_3",
+     "tempo": 1.2,
+     "depois": 1.5,
+     "dano": 2.0,
+     "passo": 0.6,
+     "empurra": 2.2,
+     "atordoa": 2.4
+    }
+   ],
    "efeitos": [
     {
-     "campo": "hits",
-     "soma": 2
-    },
-    {
-     "campo": "damage",
-     "multiplica": 0.6
-    },
-    {
      "campo": "cost",
-     "multiplica": 1.5
+     "multiplica": 2.4
     }
    ],
    "slots": 1,
+   "slot_a_cada": 4
+  },
+  "golpe_salto": {
+   "name": "Golpe em salto",
+   "icone": "pancada",
+   "estilos": [
+    "slash",
+    "smash"
+   ],
+   "ramo_arma": "contundentes",
+   "recarga": 7.0,
+   "requer": {
+    "contundentes": 7
+   },
+   "texto": "Salta 2,4 m e desce com a arma de cima. Passa por cima de poça e armadilha e derruba quem levar.",
+   "golpes": [
+    {
+     "animacao": "salto_golpe",
+     "tempo": 2.0,
+     "depois": 1.7,
+     "dano": 2.3,
+     "passo": 2.4,
+     "salto": 0.9,
+     "empurra": 1.5,
+     "atordoa": 2.0,
+     "derruba": 1.4
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.0
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "corte_recuo": {
+   "name": "Corte de recuo",
+   "icone": "golpe",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "espadas",
+   "recarga": 3.0,
+   "requer": {
+    "espadas": 5
+   },
+   "texto": "Corta e já sai: o corpo recua 1,8 m junto com a lâmina.",
+   "golpes": [
+    {
+     "animacao": "@2",
+     "tempo": 0.8,
+     "depois": 0.8,
+     "dano": 1.2,
+     "passo": -1.8
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.3
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "contra_ataque": {
+   "name": "Resposta",
+   "icone": "golpe",
+   "estilos": [
+    "slash",
+    "thrust",
+    "smash",
+    "punhos"
+   ],
+   "recarga": 1.0,
+   "requer": {
+    "bloqueio": 4
+   },
+   "texto": "Só sai logo depois de aparar um golpe. É rápida, bate dobrado e deixa a guarda do bicho aberta.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 0.45,
+     "depois": 0.9,
+     "dano": 2.2,
+     "passo": 0.5,
+     "empurra": 1.4,
+     "atordoa": 3.0,
+     "abre": 3.0
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 0.8
+    }
+   ],
+   "contra": 1.0,
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "estocada_tripla": {
+   "name": "Três pontas",
+   "icone": "investida",
+   "estilos": [
+    "thrust"
+   ],
+   "ramo_arma": "hastes",
+   "recarga": 4.5,
+   "requer": {
+    "lanca": 5
+   },
+   "texto": "Três estocadas no mesmo lugar, sem recolher a haste toda. A última entra fundo.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 0.75,
+     "depois": 0.3,
+     "dano": 0.8,
+     "passo": 0.15
+    },
+    {
+     "animacao": "@2",
+     "tempo": 0.6,
+     "depois": 0.3,
+     "dano": 0.8,
+     "passo": 0.15
+    },
+    {
+     "animacao": "@1",
+     "tempo": 0.9,
+     "depois": 1.4,
+     "dano": 1.7,
+     "passo": 0.6,
+     "empurra": 1.5
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.4
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "puxao": {
+   "name": "Puxão",
+   "icone": "investida",
+   "estilos": [
+    "slash",
+    "thrust"
+   ],
+   "ramo_arma": [
+    "foice",
+    "alabarda"
+   ],
+   "recarga": 6.0,
+   "requer": {
+    "hastes": 6
+   },
+   "texto": "Engancha a lâmina e traz o bicho 2 m para perto. O segundo golpe pega ele ainda tonto.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 1.1,
+     "depois": 0.5,
+     "dano": 0.6,
+     "puxa": 2.0,
+     "atordoa": 2.4
+    },
+    {
+     "animacao": "@2",
+     "tempo": 0.8,
+     "depois": 1.4,
+     "dano": 1.6,
+     "passo": 0.2
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.0
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "varrida_baixa": {
+   "name": "Varrida baixa",
+   "icone": "giro",
+   "estilos": [
+    "thrust",
+    "slash"
+   ],
+   "ramo_arma": "hastes",
+   "recarga": 6.0,
+   "requer": {
+    "alabarda": 4
+   },
+   "texto": "Passa a haste rente ao chão, de um lado ao outro. Machuca pouco, mas derruba quem tocar.",
+   "golpes": [
+    {
+     "animacao": "golpe_foice",
+     "tempo": 1.2,
+     "depois": 1.3,
+     "dano": 0.7,
+     "giro": 70,
+     "derruba": 1.8,
+     "atordoa": 2.0,
+     "alinhar": false
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.6
+    },
+    {
+     "campo": "corte",
+     "minimo": 0.9
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "colheita": {
+   "name": "Colheita",
+   "icone": "giro",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "foice",
+   "recarga": 7.0,
+   "requer": {
+    "foice": 5
+   },
+   "texto": "A foice dá a volta inteira e traz para perto quem ela pegar. O corte seguinte colhe todos juntos.",
+   "golpes": [
+    {
+     "animacao": "giro",
+     "tempo": 1.2,
+     "depois": 0.6,
+     "dano": 0.7,
+     "giro": 360,
+     "janela": [
+      0.2,
+      0.85
+     ],
+     "puxa": 1.4,
+     "atordoa": 2.0
+    },
+    {
+     "animacao": "golpe_foice_2",
+     "tempo": 0.9,
+     "depois": 1.6,
+     "dano": 1.7,
+     "passo": 0.3
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.4
+    },
+    {
+     "campo": "corte",
+     "minimo": 0.9
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "golpe_pomo": {
+   "name": "Golpe de pomo",
+   "icone": "soco",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "espadas",
+   "recarga": 4.0,
+   "requer": {
+    "espada_reta": 5
+   },
+   "texto": "Bate com o punho da arma, bem de perto. Abre a guarda e o próximo golpe entra limpo.",
+   "golpes": [
+    {
+     "animacao": "soco",
+     "tempo": 0.7,
+     "depois": 0.6,
+     "dano": 0.35,
+     "passo": 0.6,
+     "punho": true,
+     "atordoa": 4.0,
+     "abre": 3.5
+    },
+    {
+     "animacao": "@2",
+     "tempo": 0.8,
+     "depois": 1.2,
+     "dano": 1.4,
+     "passo": 0.3
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.7
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "moinho": {
+   "name": "Moinho",
+   "icone": "giro",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "montante",
+   "recarga": 8.0,
+   "requer": {
+    "montante": 5
+   },
+   "texto": "Três voltas seguidas andando para a frente. Você não vira nem para no meio.",
+   "golpes": [
+    {
+     "animacao": "giro",
+     "tempo": 1.1,
+     "depois": 0.15,
+     "dano": 0.8,
+     "passo": 0.8,
+     "giro": 360,
+     "janela": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "animacao": "giro",
+     "tempo": 0.7,
+     "depois": 0.15,
+     "dano": 0.8,
+     "passo": 0.8,
+     "giro": 360,
+     "janela": [
+      0.1,
+      0.9
+     ]
+    },
+    {
+     "animacao": "giro",
+     "tempo": 0.7,
+     "depois": 1.8,
+     "dano": 1.2,
+     "passo": 0.8,
+     "giro": 360,
+     "janela": [
+      0.1,
+      0.9
+     ],
+     "empurra": 1.6
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.6
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "saque_rapido": {
+   "name": "Saque rápido",
+   "icone": "golpe",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "katana",
+   "recarga": 5.0,
+   "requer": {
+    "katana": 5
+   },
+   "texto": "Um passo de 2,6 m com a lâmina saindo no caminho. Pega quem ainda não te viu de jeito.",
+   "golpes": [
+    {
+     "animacao": "golpe_katana",
+     "tempo": 0.9,
+     "depois": 2.2,
+     "dano": 2.0,
+     "passo": 2.6,
+     "corre": true
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.8
+    },
+    {
+     "campo": "sneak_mult",
+     "multiplica": 1.5,
+     "base": 1.0
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "finta": {
+   "name": "Finta",
+   "icone": "investida",
+   "estilos": [
+    "thrust"
+   ],
+   "ramo_arma": "florete",
+   "recarga": 4.0,
+   "requer": {
+    "florete": 5
+   },
+   "texto": "Recua 0,9 m, deixa o golpe dele passar e entra 2 m com a ponta.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 0.7,
+     "depois": 0.2,
+     "dano": 0.5,
+     "passo": -0.9
+    },
+    {
+     "animacao": "@ultimo",
+     "tempo": 1.0,
+     "depois": 1.6,
+     "dano": 2.3,
+     "passo": 2.0,
+     "corre": true
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.0
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "arremesso_adaga": {
+   "name": "Arremessar a lâmina",
+   "icone": "disparo",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "adagas",
+   "recarga": 1.5,
+   "requer": {
+    "adagas": 4
+   },
+   "texto": "Joga a arma da mão. Ela fica no bicho ou no chão, então busque depois ou leve outra.",
+   "golpes": [
+    {
+     "animacao": "arremesso",
+     "tempo": 1.8,
+     "depois": 0.8,
+     "dano": 2.2
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.5
+    },
+    {
+     "campo": "range",
+     "define": 10.0
+    },
+    {
+     "campo": "projectile_speed",
+     "define": 19.0
+    },
+    {
+     "campo": "recover_bonus",
+     "define": 1.0
+    },
+    {
+     "campo": "pierce",
+     "define": 1
+    }
+   ],
+   "troca": {
+    "style": "shoot",
+    "ammo": "@arma"
+   },
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "arremesso_machado": {
+   "name": "Machado voador",
+   "icone": "disparo",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "machados",
+   "recarga": 2.0,
+   "requer": {
+    "machados": 5
+   },
+   "texto": "O machado sai girando e derruba quem levar. Sem ele na mão, sobram os punhos.",
+   "golpes": [
+    {
+     "animacao": "arremesso",
+     "tempo": 1.6,
+     "depois": 1.0,
+     "dano": 2.2,
+     "derruba": 1.2,
+     "atordoa": 3.0
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.6
+    },
+    {
+     "campo": "range",
+     "define": 8.0
+    },
+    {
+     "campo": "projectile_speed",
+     "define": 15.0
+    },
+    {
+     "campo": "recover_bonus",
+     "define": 1.0
+    },
+    {
+     "campo": "pierce",
+     "define": 1
+    }
+   ],
+   "troca": {
+    "style": "shoot",
+    "ammo": "@arma"
+   },
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "quebra_joelho": {
+   "name": "Quebra-joelho",
+   "icone": "pancada",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "maca",
+   "recarga": 6.0,
+   "requer": {
+    "maca": 5
+   },
+   "texto": "Uma pancada na perna, que põe o bicho no chão, e outra por cima enquanto ele levanta.",
+   "golpes": [
+    {
+     "animacao": "@2",
+     "tempo": 0.9,
+     "depois": 0.6,
+     "dano": 0.7,
+     "derruba": 1.6,
+     "atordoa": 1.5
+    },
+    {
+     "animacao": "@1",
+     "tempo": 1.5,
+     "depois": 1.5,
+     "dano": 1.9,
+     "passo": 0.3
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.2
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "bate_estaca": {
+   "name": "Bate-estaca",
+   "icone": "pancada",
+   "estilos": [
+    "smash"
+   ],
+   "ramo_arma": "martelo",
+   "recarga": 7.0,
+   "requer": {
+    "martelo": 5
+   },
+   "texto": "Três pancadas sem sair do lugar, cada uma mais forte que a outra.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 0.8,
+     "depois": 0.4,
+     "dano": 0.8
+    },
+    {
+     "animacao": "@2",
+     "tempo": 0.8,
+     "depois": 0.4,
+     "dano": 1.1
+    },
+    {
+     "animacao": "@1",
+     "tempo": 1.1,
+     "depois": 1.6,
+     "dano": 1.8,
+     "empurra": 1.6,
+     "derruba": 1.5
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.3
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "quebra_casca": {
+   "name": "Quebra-casca",
+   "icone": "pancada",
+   "estilos": [
+    "slash"
+   ],
+   "ramo_arma": "picareta",
+   "recarga": 5.0,
+   "requer": {
+    "picareta": 4
+   },
+   "texto": "O bico entra na junta e arranca a proteção por 4 s. O golpe seguinte já pega na carne.",
+   "golpes": [
+    {
+     "animacao": "@1",
+     "tempo": 1.1,
+     "depois": 0.5,
+     "dano": 0.8,
+     "abre": 4.0,
+     "atordoa": 2.0
+    },
+    {
+     "animacao": "@ultimo",
+     "tempo": 1.0,
+     "depois": 1.5,
+     "dano": 1.6,
+     "passo": 0.3
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 1.9
+    },
+    {
+     "campo": "crush",
+     "soma": 0.4,
+     "base": 1.0
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "leque": {
+   "name": "Leque de flechas",
+   "icone": "disparo",
+   "estilos": [
+    "shoot"
+   ],
+   "ramo_arma": "arcos",
+   "recarga": 6.0,
+   "requer": {
+    "arcos": 5
+   },
+   "texto": "Salta 1,5 m para trás e solta cinco flechas abertas. De perto, várias pegam no mesmo bicho.",
+   "golpes": [
+    {
+     "tempo": 1.3,
+     "depois": 1.4,
+     "dano": 0.5,
+     "passo": -1.5
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.2
+    },
+    {
+     "campo": "hits",
+     "define": 5
+    },
+    {
+     "campo": "range",
+     "multiplica": 0.6
+    }
+   ],
+   "slots": 2,
+   "slot_a_cada": 4
+  },
+  "queima_roupa": {
+   "name": "À queima-roupa",
+   "icone": "disparo",
+   "estilos": [
+    "shoot"
+   ],
+   "ramo_arma": "bestas",
+   "recarga": 6.0,
+   "requer": {
+    "bestas": 5
+   },
+   "texto": "Encosta a besta no peito dele. Só alcança 3 m, mas joga longe e derruba.",
+   "golpes": [
+    {
+     "tempo": 0.8,
+     "depois": 1.0,
+     "dano": 1.5,
+     "empurra": 3.0,
+     "atordoa": 3.5,
+     "derruba": 1.4
+    }
+   ],
+   "efeitos": [
+    {
+     "campo": "cost",
+     "multiplica": 2.0
+    },
+    {
+     "campo": "range",
+     "define": 3.0
+    }
+   ],
+   "slots": 2,
    "slot_a_cada": 4
   }
  },
@@ -290,12 +1057,17 @@
    "requer": {
     "hastes": 3
    },
-   "texto": "+0,5 m de alcance (+3 m em disparos). Prepara um pouco mais devagar.",
+   "texto": "Segura a arma mais na ponta do cabo: +0,3 m de lâmina (+3 m em disparos). Prepara um pouco mais devagar.",
    "efeitos": [
     {
      "campo": "range",
-     "soma": 0.5,
+     "soma": 0.3,
      "disparo": 3.0
+    },
+    {
+     "campo": "forma.comprimento",
+     "soma": 0.3,
+     "so": "corpo"
     },
     {
      "campo": "windup",
@@ -309,6 +1081,12 @@
    "copias": [
     3,
     9
+   ],
+   "estilos": [
+    "slash",
+    "thrust",
+    "smash",
+    "shoot"
    ]
   },
   "rapidez": {
@@ -366,11 +1144,12 @@
    "requer": {
     "atletismo": 3
    },
-   "texto": "Avança 1,5 m durante o preparo. Não serve em disparos.",
+   "texto": "O primeiro golpe avança 1,2 m a mais. Não serve em disparos.",
    "efeitos": [
     {
-     "campo": "dash",
-     "soma": 1.5
+     "golpes": "primeiro",
+     "campo": "passo",
+     "soma": 1.2
     },
     {
      "campo": "cost",
@@ -415,19 +1194,17 @@
    "requer": {
     "espadas": 4
    },
-   "texto": "Acerta duas vezes, cada uma com 65% do dano montado até aqui.",
+   "texto": "Repete o último golpe, com 65% do dano dele.",
    "efeitos": [
     {
-     "campo": "hits",
-     "soma": 1
-    },
-    {
-     "campo": "damage",
-     "multiplica": 0.65
+     "repete": 1,
+     "dano": 0.65,
+     "tempo": 0.7,
+     "depois": 1.0
     },
     {
      "campo": "cost",
-     "multiplica": 1.4
+     "multiplica": 1.3
     }
    ],
    "copias": [
@@ -440,15 +1217,17 @@
    "requer": {
     "pontaria": 3
    },
-   "texto": "Atravessa mais um inimigo.",
+   "texto": "O golpe perde bem menos força a cada corpo que atravessa. Em disparos, atravessa mais um inimigo.",
    "efeitos": [
     {
-     "campo": "targets",
-     "soma": 1
+     "campo": "corte",
+     "soma": 0.15,
+     "so": "corpo"
     },
     {
      "campo": "pierce",
-     "soma": 1
+     "soma": 1,
+     "so": "disparo"
     },
     {
      "campo": "cost",
@@ -503,15 +1282,16 @@
    "requer": {
     "florete": 4
    },
-   "texto": "Avança 0,8 m no preparo e o golpe bate 15% mais. Não serve em disparos.",
+   "texto": "Cada golpe avança 0,3 m a mais e bate 10% mais. Não serve em disparos.",
    "efeitos": [
     {
-     "campo": "dash",
-     "soma": 0.8
+     "golpes": "todos",
+     "campo": "passo",
+     "soma": 0.3
     },
     {
      "campo": "damage",
-     "multiplica": 1.15
+     "multiplica": 1.1
     },
     {
      "campo": "cost",
@@ -534,15 +1314,12 @@
    "requer": {
     "montante": 4
    },
-   "texto": "A lâmina varre um trecho maior do golpe e +1 alvo. Gasta mais fôlego. Não serve em disparos.",
+   "texto": "O corpo gira junto com o golpe: cada um varre 45° a mais. Não serve em disparos.",
    "efeitos": [
     {
-     "campo": "angle",
-     "soma": 25.0
-    },
-    {
-     "campo": "targets",
-     "soma": 1
+     "golpes": "todos",
+     "campo": "giro",
+     "soma": 45.0
     },
     {
      "campo": "cost",
@@ -617,12 +1394,16 @@
    "requer": {
     "martelo": 4
    },
-   "texto": "A cabeça acerta +0,5 m em volta de onde bate. Só em pancadas.",
+   "texto": "Uma cabeça mais larga: +0,1 m para cada lado, e o último golpe derruba por 0,5 s a mais. Só em pancadas.",
    "efeitos": [
     {
-     "campo": "area_radius",
-     "soma": 0.5,
-     "base": 1.6
+     "campo": "forma.largura",
+     "soma": 0.1
+    },
+    {
+     "golpes": "ultimo",
+     "campo": "derruba",
+     "soma": 0.5
     },
     {
      "campo": "cost",
@@ -715,11 +1496,12 @@
    "requer": {
     "alabarda": 4
    },
-   "texto": "+1 alvo e atordoa 0,2 s a mais.",
+   "texto": "O último golpe puxa o bicho 0,9 m para perto e atordoa mais. Não serve em disparos.",
    "efeitos": [
     {
-     "campo": "targets",
-     "soma": 1
+     "golpes": "ultimo",
+     "campo": "puxa",
+     "soma": 0.9
     },
     {
      "campo": "stagger",
@@ -733,6 +1515,12 @@
    "copias": [
     4,
     12
+   ],
+   "estilos": [
+    "slash",
+    "thrust",
+    "smash",
+    "punhos"
    ]
   },
   "gume_curvo": {
@@ -740,11 +1528,11 @@
    "requer": {
     "foice": 4
    },
-   "texto": "A lâmina curva varre um trecho maior do golpe e o corte sangra 2 por segundo a mais. Só em cortes.",
+   "texto": "A lâmina escorrega de um corpo para o outro perdendo menos força, e o corte sangra 2 por segundo a mais. Só em cortes.",
    "efeitos": [
     {
-     "campo": "angle",
-     "soma": 15.0
+     "campo": "corte",
+     "soma": 0.1
     },
     {
      "campo": "bleed.dps",
@@ -818,7 +1606,7 @@
    "requer": {
     "arcos": 4
    },
-   "texto": "Três projéteis em leque, cada um com 50% do dano montado. Gasta uma munição por projétil.",
+   "texto": "Mais dois projéteis em leque, cada um com 50% do dano montado. Gasta uma munição por projétil.",
    "efeitos": [
     {
      "campo": "hits",
