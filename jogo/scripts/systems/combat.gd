@@ -146,7 +146,6 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 	var strong: bool = note != "" or float(weapon.get("stagger", 0.0)) >= 1.1 or float(weapon.get("knockback", 3.0)) >= 6.0
 	hit["forte"] = strong
 	enemy.receive_damage(amount, direction, hit)
-	game.hit_stop(0.075 if strong else 0.035)
 	Vfx.enemy_hit(game, enemy, strong, weapon.has("crush"), point)
 	# Practice: the monster teaches in proportion to the damage that landed.
 	var dealt: float = clampf(minf(amount, before), 0.0, before)
@@ -161,8 +160,6 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 		game.sheet.award("furtividade", value * 0.3 * dealt / enemy.maximum_health, enemy.level)
 	if weapon.has("bleed") and enemy.alive:
 		enemy.apply_bleed(float(weapon["bleed"].get("dps", 4.0)), float(weapon["bleed"].get("time", 4.0)), path)
-		if note == "":
-			note = "Ferida aberta: o monstro sangra."
 	TechniqueMoves.on_land(game, enemy, weapon, direction)
 	return note
 
