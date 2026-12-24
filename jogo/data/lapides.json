@@ -1,0 +1,25 @@
+{
+ "versao": 1,
+ "_sobre": "O que está escrito na lápide de cada andar, e o final.",
+ "andares": {
+  "1": "Obra das Cisternas, ano primeiro. Cavamos para guardar água. Foi o que nos disseram.",
+  "2": "Quem perguntar para onde vai a água perde a ração do dia. Assinado, o Capataz.",
+  "3": "Fechei as comportas. Subam sem mim. Lá embaixo alguma coisa voltou a respirar.",
+  "4": "Morreram duzentos na escavação. A Prioresa pediu os corpos. Ninguém perguntou para quê.",
+  "5": "Osso não pega fogo tão fácil quanto carne. Por isso a parede é de osso.",
+  "6": "Rezem alto. Quando a gente reza, não escuta o martelo.",
+  "7": "O fogo já estava aqui. Só construímos a casa em volta dele.",
+  "8": "Ele foi o primeiro de nós. Desceu para apagar e ficou para alimentar.",
+  "9": "Se você chegou até aqui, ele já sabe o seu nome. Não aceite o avental."
+ },
+ "sem_fundo": {
+  "cisternas": "Este andar não está em planta nenhuma.",
+  "ossario": "Reconheço a letra desta lápide. É a minha.",
+  "fornalhas": "Ele não era o último. Era o porteiro."
+ },
+ "final": {
+  "titulo": "O Forneiro caiu",
+  "texto": "O martelo para. O fogo procura outro par de mãos e só encontra as suas.\n\nLá no alto, três regiões acima, a água ainda espera atrás das comportas. Dá para deixar que ela desça. Ou dá para ver o que ele estava escondendo atrás do forno.",
+  "agua": "Você abre as comportas. A água leva o fogo, os ossos e o nome de quem mandou cavar. Você sobe à frente dela."
+ }
+}
