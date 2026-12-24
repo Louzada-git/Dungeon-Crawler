@@ -753,7 +753,7 @@ func test_weapons() -> void:
 	for id in weapons:
 		var model: Node3D = Visuals.item_model(id)
 		var meshes: int = model.find_children("*","MeshInstance3D",true,false).size()
-		check(meshes > 0 and (not Items.DATA[id].has("blocks") or model.get_meta("placeholder",false)),"Arma tem modelo (blocos provisórios quando não há .glb): "+id)
+		check(meshes > 0 and Visuals.has_custom_model(id) and not model.get_meta("placeholder",false),"Arma tem modelo próprio, sem blocos provisórios: "+id)
 		model.free()
 		inv.add(id)
 		inv.equip(id)
@@ -2248,13 +2248,17 @@ func test_new_items() -> void:
 		if not ok:
 			problems.append(id)
 	check(new_ids.size() == 50 and problems.is_empty(),"Os 50 itens novos têm nome, descrição, preço, ícone e modelo" + ("" if problems.is_empty() else ": faltam " + ", ".join(problems)))
-	var carrot: Node3D = Visuals.item_model("cenoura")
-	var coloured: bool = false
-	for m in carrot.find_children("*","MeshInstance3D",true,false):
-		var mat = m.get_active_material(0)
-		coloured = coloured or (mat is BaseMaterial3D and mat.vertex_color_use_as_albedo)
-	carrot.free()
-	check(coloured,"Modelos do MegaKit usam a cor dos vértices (cenoura laranja, não branca)")
+	var unpainted: PackedStringArray = []
+	for id in Items.DATA:
+		if Items.DATA[id].get("tag","") == "ARMADURA":
+			continue
+		var made: Node3D = Visuals.item_model(id)
+		for m in made.find_children("*","MeshInstance3D",true,false):
+			var mat = m.get_active_material(0)
+			if made.get_meta("placeholder",false) or not mat is BaseMaterial3D or mat.albedo_texture == null:
+				unpainted.append(id)
+		made.free()
+	check(unpainted.is_empty(),"Todo item que não é armadura tem modelo próprio com textura" + ("" if unpainted.is_empty() else ": faltam " + ", ".join(unpainted)))
 	var longbow: Node3D = Visuals.item_model("arco_longo")
 	check(Visuals.has_custom_model("arco_longo") and is_equal_approx(longbow.scale.x,1.3),"Arco longo usa o modelo do arco, 30% maior")
 	longbow.free()

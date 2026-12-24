@@ -140,7 +140,6 @@
    "classe": "media",
    "style": "slash",
    "model": "espada",
-   "tint": "9fb4d6",
    "name": "ITEM_ESPADA_GUARDA_NOME",
    "description": "ITEM_ESPADA_GUARDA_DESC",
    "proficiencias": [
@@ -186,7 +185,6 @@
    "classe": "pesada",
    "style": "thrust",
    "model": "lanca",
-   "tint": "c9a36b",
    "name": "ITEM_LANCA_LONGA_NOME",
    "description": "ITEM_LANCA_LONGA_DESC",
    "proficiencias": [
@@ -220,7 +218,6 @@
    "heal": 40.0,
    "stops_bleeding": true,
    "model": "vaso",
-   "tint": "8fcf8a",
    "name": "ITEM_UNGUENTO_NOME",
    "description": "ITEM_UNGUENTO_DESC",
    "valor": 18
@@ -231,7 +228,6 @@
    "food": 8.0,
    "stamina_gain": 100.0,
    "model": "vaso",
-   "tint": "8ab4e8",
    "name": "ITEM_TONICO_NOME",
    "description": "ITEM_TONICO_DESC",
    "valor": 15
@@ -240,7 +236,6 @@
    "tag": "TESOURO",
    "weight": 0.05,
    "model": "moeda",
-   "tint": "d26fd0",
    "name": "ITEM_GEMA_NOME",
    "description": "ITEM_GEMA_DESC",
    "valor": 30
@@ -1193,7 +1188,6 @@
     "time": 4.0
    },
    "base": "flecha",
-   "tint": "d89a84",
    "valor": 2,
    "model": "flecha_larga",
    "name": "ITEM_FLECHA_LARGA_NOME",
@@ -1205,7 +1199,6 @@
    "recover": 0.6,
    "damage_mult": 0.8,
    "base": "flecha",
-   "tint": "eee6cc",
    "valor": 1,
    "model": "flecha_osso",
    "name": "ITEM_FLECHA_OSSO_NOME",
@@ -1220,7 +1213,6 @@
    "pierce": 1,
    "base": "virote",
    "escala_modelo": 1.15,
-   "tint": "8f99a3",
    "valor": 3,
    "model": "virote_pesado",
    "name": "ITEM_VIROTE_PESADO_NOME",
@@ -3156,7 +3148,6 @@
    "weight": 0.3,
    "food": 12.0,
    "heal": 15.0,
-   "tint": "e0a43c",
    "model": "mel",
    "valor": 9,
    "name": "ITEM_MEL_NOME",

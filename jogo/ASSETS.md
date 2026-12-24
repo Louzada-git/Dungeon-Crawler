@@ -1,18 +1,18 @@
 # Assets e procedência
 
-## Resumo (16/10/2026)
+## Resumo (24/12/2026)
 
 | O quê | De onde | Licença |
 | --- | --- | --- |
 | Cenário, móveis, baús, tochas, moeda e os modelos antigos | Criação própria (Blender), `assets/originais/` | do projeto |
-| Aventureiro, mercador e os cinco monstros | Characters PSX (Elbolilloduro) | CC0 |
+| Os cinco monstros das Cisternas | Criação própria (`../arte/fontes/forja/originais.py`), sobre os esqueletos do Characters PSX | do projeto / CC0 |
+| Aventureiro | ver seção "Personagens" | CC0 |
 | Animações | Universal Animation Library (Quaternius), um golpe do Mixamo e poses escritas no projeto | CC0 / termos do Mixamo |
-| Armas | RPG Weapons (Binbun), Low Poly Weapon Pack (Kickin' It Studios), 3D Fantasy Weapons Pack (Polyy, **gerado por IA**) | CC0 / uso livre em jogos / CC0 |
-| Objetos (comida, bebida, tesouros, ferramentas) | Fantasy Props MegaKit (Quaternius) | CC0 |
+| Armas, munição, comida, remédios, ferramentas e tesouros | Criação própria (`../arte/fontes/forja/`: `armas.py`, `armas_comuns.py`, `itens.py`) | do projeto |
 | Efeitos visuais | Brackeys VFX Bundle | CC0 |
 | Fonte | Inter | SIL OFL 1.1 |
 
-**Declaração de IA para a Steam:** as 13 armas do 3D Fantasy Weapons Pack (seção "Armas") foram geradas por IA pelo autor do pacote (polyy.ai). O dono do projeto autorizou o uso em 16/10/2026, sabendo que a página da Steam precisa declarar isso. Nenhum outro asset do jogo foi gerado por IA, até onde as páginas dos autores informam.
+**Declaração de IA para a Steam:** as 13 armas do 3D Fantasy Weapons Pack, geradas por IA pelo autor do pacote, saíram do jogo em 24/12/2026. Mas os modelos e texturas da forja (`../arte/fontes/forja/`) saem de programas escritos pelo Claude, uma IA, a pedido do dono. O questionário da Steam pergunta sobre conteúdo feito com ajuda de IA: a declaração continua necessária, com esse texto.
 
 ## Biblioteca própria
 
@@ -25,7 +25,7 @@ Os modelos próprios estão em `assets/originais/`. Geometria, texturas procedur
 - Referências visuais e observações: `../arte/REFERENCIAS.md`.
 - Regeneração: `blender --background --factory-startup --python arte/fontes/gerar_modelos.py` a partir da raiz do projeto.
 
-Os modelos de `assets/originais/` feitos no Blender são produção original do projeto. Os personagens (`aventureiro_psx`, `mercador`, `afogado`, `carnical`, `inchado`, `carcereiro`, `capataz`) ficam na mesma pasta, mas vêm do Characters PSX (seção "Personagens"). As armas vêm de três pacotes de terceiros (seção "Armas") e os objetos novos do MegaKit (seção "Objetos"). Não foi atribuída uma licença pública de redistribuição ao código ou à arte; essa escolha fica com o proprietário do projeto.
+Os modelos de `assets/originais/` feitos no Blender são produção original do projeto. O `aventureiro_psx` e o `mercador` antigo ficam na mesma pasta e vêm do Characters PSX (seção "Personagens"). Os cinco monstros, as armas e os objetos são da forja. Não foi atribuída uma licença pública de redistribuição ao código ou à arte; essa escolha fica com o proprietário do projeto.
 
 ## Histórico do bloco inicial
 
@@ -47,82 +47,38 @@ A organização do HUD segue a leitura do Project Zomboid (barra lateral, janela
 
 ## Personagens
 
-Todos usam modelos do pacote [Characters PSX](https://elbolilloduro.itch.io/characters-psx), de Elbolilloduro, licença CC0 (conferida na página do autor em 14/10/2026), com o rig padrão do Mixamo. São montados por `../arte/fontes/personagem_psx/personagens.gd` (detalhes em `../arte/fontes/personagem_psx/LEIA-ME.md`).
+O aventureiro e o mercador antigo usam modelos do pacote [Characters PSX](https://elbolilloduro.itch.io/characters-psx), de Elbolilloduro, licença CC0 (conferida na página do autor em 14/10/2026), com o rig padrão do Mixamo. São montados por `../arte/fontes/personagem_psx/personagens.gd` (detalhes em `../arte/fontes/personagem_psx/LEIA-ME.md`).
 
 | No jogo | Arquivo | Modelo do pacote |
 | --- | --- | --- |
 | Aventureiro | `assets/originais/aventureiro_psx.glb` | `Character_16`, textura repintada para o jogo (roupa medieval; rosto, mãos e cabelo do original) |
 | Mercador | `assets/originais/mercador.glb` | `Character_16`, com a túnica vinho |
-| Afogado (`corrompido`) | `assets/originais/afogado.glb` | `Character_Monster_06` |
-| Carniçal (`espreitador`) | `assets/originais/carnical.glb` | `Character_Monster_07` |
-| Inchado (`brutamontes`) | `assets/originais/inchado.glb` | `Character_Monster_08` |
-| Carcereiro (`guardiao`) | `assets/originais/carcereiro.glb` | `Character_Killer_08` |
-| Capataz (`chefe`) | `assets/originais/capataz.glb` | `Character_Killer_05` |
+
+Os cinco monstros das Cisternas foram refeitos em 24/12/2026 por `../arte/fontes/forja/originais.py` (corpo, cabeça e texturas próprios). Do pacote sobram só o esqueleto e as proporções dos ossos, guardados com as animações em `../arte/fontes/forja/base/`.
+
+| No jogo | Arquivo | O que é |
+| --- | --- | --- |
+| Afogado (`corrompido`) | `assets/originais/afogado.glb` | Operário das cisternas inchado de água, com algas e cracas |
+| Carniçal (`espreitador`) | `assets/originais/carnical.glb` | Seco, coluna saltada, boca rasgada, trapos de mortalha |
+| Inchado (`brutamontes`) | `assets/originais/inchado.glb` | Barriga costurada, pústulas, braço direito maior |
+| Carcereiro (`guardiao`, `carcereiro_mor`) | `assets/originais/carcereiro.glb` | Carrasco de capuz de saco, chaves e corrente no braço |
+| Capataz (`chefe`) | `assets/originais/capataz.glb` | Couro e ferro, máscara de solda, ombreiras de caldeira, apito e lanterna |
 
 Os modelos anteriores (o aventureiro e o corrompido próprios) continuam em `assets/originais/` e em `../arte/fontes/personagem_psx/origem_animacoes/`, fora do jogo.
 
 ## Armas
 
-As armas usam modelos de três pacotes gratuitos, escolhidos pelo dono do projeto (os dois primeiros em 14/10/2026, o terceiro em 16/10/2026) e convertidos para a convenção do jogo (empunhadura na origem, ponta em +Y, metros) por `../arte/fontes/converter_armas.gd`. Os arquivos de origem escolhidos e as licenças estão em `../arte/fontes/pacotes/`. Os créditos vão junto do jogo em `outputs/linux/CREDITOS.txt`.
+Todas são do projeto desde 24/12/2026. As cinco únicas saem de `../arte/fontes/forja/armas.py`; as outras 30, com a munição e a funda, de `armas_comuns.py`. Empunhadura na origem, ponta em +Y, fio em +X, em metros. O comprimento de cada uma está escrito no próprio script e a peça é ajustada para bater com ele, porque o alcance do golpe sai do modelo.
 
-| Arma (id) | Pacote | Modelo de origem |
-| --- | --- | --- |
-| `adaga` | RPG Weapons (Binbun) | Dagger_06 |
-| `montante` | RPG Weapons | Long_Sword_07 |
-| `machado` | RPG Weapons | Axe_05 |
-| `maca` | RPG Weapons | Mace_07 |
-| `martelo` | RPG Weapons | Hammer_07 (afinado a 65%) |
-| `spear` | RPG Weapons | Spear_05, 2,6 m |
-| `lanca_longa` | RPG Weapons | Spear_07, 3,1 m |
-| `katana` | Low Poly Weapon Pack (Kickin' It Studios) | Offset_Sword |
-| `alabarda` | Low Poly Weapon Pack | Halberd |
-| `arco` | Low Poly Weapon Pack | Bow |
-| `besta` | Low Poly Weapon Pack | Crossbow |
-| `flecha` | Low Poly Weapon Pack | Broadhead_Arrow |
-| `virote` | Low Poly Weapon Pack | Bullet_Arrow |
-| `espada_curta` | RPG Weapons | Short_Sword_03 |
-| `faca` | RPG Weapons | Dagger_02 |
-| `espada_larga` | 3D Fantasy Weapons Pack (Polyy, IA) | knights_longsword |
-| `florete` | 3D Fantasy Weapons Pack | duelists_rapier |
-| `alfanje` | 3D Fantasy Weapons Pack | falchion |
-| `espadao` | 3D Fantasy Weapons Pack | highland_claymore |
-| `punhal` | 3D Fantasy Weapons Pack | rogues_dagger |
-| `maca_cravos` | 3D Fantasy Weapons Pack | spiked_mace |
-| `estrela` | 3D Fantasy Weapons Pack | morning_star |
-| `malho` | 3D Fantasy Weapons Pack | giants_maul |
-| `martelo_guerra` | 3D Fantasy Weapons Pack | warhammer |
-| `machado_duplo` | 3D Fantasy Weapons Pack | twin_moon_battle_axe |
-| `picareta` | 3D Fantasy Weapons Pack | war_pick |
-| `tridente` | 3D Fantasy Weapons Pack | tidal_trident |
-| `foice` | 3D Fantasy Weapons Pack | reapers_scythe |
+Arco longo e besta pesada usam o modelo do arco e da besta (`base`), maior (`escala_modelo`).
 
-Arco longo, besta pesada, flecha de osso, flecha larga e virote pesado usam o modelo de outro item (`base`), maior (`escala_modelo`) ou com outra cor (`tint`).
-
-- **RPG Weapons**, Binbun — [binbun3d.itch.io/rpg-weapons](https://binbun3d.itch.io/rpg-weapons). CC0: uso comercial livre, sem atribuição obrigatória. O pacote baixado não traz arquivo de licença; os termos foram conferidos na página em 14/10/2026.
-- **Low Poly Weapon Pack**, Kickin' It Studios (itch.io). O leia-me do pacote permite usar e modificar em qualquer jogo ou projeto e proíbe revender os modelos como modelos 3D; crédito não é obrigatório, mas é apreciado.
-- **3D Fantasy Weapons Pack**, Polyy — CC0 (texto em `../arte/fontes/pacotes/polyy_fantasy_weapons/LICENSE.txt`). **Gerado por IA** no polyy.ai: a Steam pede a declaração. Usamos a versão de baixa resolução, com texturas reduzidas a 128 px; a lista de arquivos está em `../arte/fontes/pacotes/polyy_fantasy_weapons/LEIA-ME.md`.
-- RPG Weapons e Low Poly Weapon Pack não foram gerados por IA, até onde as páginas informam.
-- `sword` e `espada_guarda` continuam com a espada original do projeto (`assets/originais/espada.glb`).
+Os pacotes RPG Weapons (Binbun), Low Poly Weapon Pack (Kickin' It Studios) e 3D Fantasy Weapons Pack (Polyy) saíram do jogo. Os originais continuam em `../arte/fontes/pacotes/`.
 
 ## Objetos
 
-Onze itens usam objetos do **Fantasy Props MegaKit** (versão gratuita), de [Quaternius](https://quaternius.com), CC0. Convertidos por `../arte/fontes/converter_itens.gd` (origem no centro da base, tamanho em metros, textura reduzida); a cor vem dos vértices do modelo.
+Comida, remédios, ferramentas e tesouros (30 itens, `assets/itens/`) saem de `../arte/fontes/forja/itens.py`. O Fantasy Props MegaKit (Quaternius) saiu do jogo.
 
-| Item | Modelo do pacote |
-| --- | --- |
-| `cenoura` | Carrot |
-| `chave_mestra` | Key_Metal |
-| `mapa` | Scroll_1 |
-| `calice` | Chalice |
-| `castical` | CandleStick |
-| `cerveja` | Mug |
-| `vinho` | Bottle_1 |
-| `garrafada` | Potion_2 |
-| `cha` | Potion_4 |
-| `mel` | Pot_1_Lid |
-| `arnica` | SmallBottle |
-
-Os ícones desses itens e das armas novas saem dos próprios modelos, por `tools/render_icons.gd`.
+Os ícones saem dos próprios modelos, por `tools/render_icons.gd`.
 
 ## Efeitos visuais
 
@@ -145,11 +101,11 @@ Recebidos em 14/10/2026. Os marcados **Em uso** já estão no jogo; o resto fica
 | Pacote | Autor | Licença | Observação |
 | --- | --- | --- | --- |
 | PSX Dungeon | [Goblinatron](https://goblinatron.itch.io/psx-dungeon) | CC BY 4.0: créditos precisam citar "Goblinatron" | Kit PSX de masmorra; as texturas são três atlas (`Dungeon_Map`, `Doors_Map`, `CratesAndBarrels_Map`) |
-| Characters PSX | [Elbolilloduro](https://elbolilloduro.itch.io/characters-psx) | CC0 | **Em uso**: aventureiro, mercador e os cinco monstros (seção "Personagens") |
-| Fantasy Props MegaKit | [Quaternius](https://quaternius.com) | CC0 | **Em uso**: 11 objetos (seção "Objetos"). Versão gratuita |
+| Characters PSX | [Elbolilloduro](https://elbolilloduro.itch.io/characters-psx) | CC0 | **Em uso**: aventureiro, e os esqueletos dos cinco monstros (seção "Personagens") |
+| Fantasy Props MegaKit | [Quaternius](https://quaternius.com) | CC0 | Fora do jogo desde 24/12/2026. Versão gratuita |
 | Universal Animation Library | Quaternius | CC0 | **Em uso**: parte das 43 animações (seção "Animações") |
 | Brackeys VFX Bundle | Brackeys (texturas de Picster, Kenney, Thomas Iché, CodeManu) | CC0 | **Em uso** (seção "Efeitos visuais"). O resto (explosões, vórtice, anéis, magia) fica para quando a magia entrar |
-| 3D Fantasy Weapons Pack | Polyy | CC0, **gerado por IA** | **Em uso**: 13 armas (seção "Armas"). Exige declaração de IA na Steam |
+| 3D Fantasy Weapons Pack | Polyy | CC0, **gerado por IA** | Fora do jogo desde 24/12/2026 |
 | Victorian Study | FoxDev | Crédito a "FoxDev" em projetos comerciais | Mobília vitoriana |
 | Models + 512 (props de masmorra) | desconhecido | **sem licença** | Não usar sem confirmar a origem |
 | LowPolyDungeon_FBX | desconhecido | **sem licença** | Veio sem texturas |
@@ -157,7 +113,7 @@ Recebidos em 14/10/2026. Os marcados **Em uso** já estão no jogo; o resto fica
 
 ## Modelos provisórios
 
-As dez armaduras, as gazuas, a funda e as pedras, parte da comida (pão, queijo, peixe, toucinho, bolacha, cogumelo), sutura, erva, anel de prata e dente de ouro aparecem como **blocos** montados em tempo de execução a partir do campo `blocks` de `data/itens.json` (`Visuals.blocks`). São formas originais e provisórias. Um arquivo `assets/armas/<id>.glb` substitui os blocos automaticamente; a especificação está em `../arte/ARMAS_ESPEC.md`. Se os modelos vierem de uma ferramenta de IA, registre aqui a ferramenta e os termos de uso, porque a Steam pede essa informação no questionário de conteúdo.
+Só as armaduras ainda podem aparecer como **blocos** montados a partir do campo `blocks` de `data/itens.json` (`Visuals.blocks`), quando não há `assets/armas/<id>.glb` nem `assets/itens/<id>.glb`.
 
 ## Animações
 
