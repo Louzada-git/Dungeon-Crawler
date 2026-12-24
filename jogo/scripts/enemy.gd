@@ -207,7 +207,7 @@ func _ready() -> void:
 	if tint != "":
 		Visuals.tint(visual, Color(tint))
 	animator = Visuals.animation(visual)
-	MonsterAnims.prepare(animator, Visuals.skeleton(visual))
+	MonsterAnims.prepare(animator, Visuals.skeleton(visual), scale_factor)
 	blows = EnemyTypes.blows(kind)
 	_side = 1.0 if randf() < 0.5 else -1.0
 	telegraph = Tell.make(sqrt(scale_factor))
@@ -673,6 +673,7 @@ func _start_step() -> void:
 		return
 	if not animator.has_animation(_anim):
 		_anim = "attack"
+	_anim = MonsterAnims.own(animator, _anim, float(stats.get("scale", 1.0)))
 	if not animator.has_animation(_anim):
 		return
 	var length: float = animator.get_animation(_anim).length
@@ -687,7 +688,7 @@ func _start_step() -> void:
 ## left claw and both fists are swept here. The clock of both is the animation's.
 func make_sweep(anim_name: String):
 	if creature == null and animator and animator.has_animation(anim_name):
-		var side: String = "esquerda" if anim_name == MonsterAnims.LEFT else ("duas" if anim_name == "pancada" and not stats.has("arma") else "")
+		var side: String = "esquerda" if anim_name.begins_with(MonsterAnims.LEFT) else ("duas" if anim_name == "pancada" and not stats.has("arma") else "")
 		if side != "":
 			var length: float = animator.get_animation(anim_name).length
 			var middle: float = MonsterAnims.impact(str(stats.get("model", "")), anim_name) * length
@@ -806,9 +807,9 @@ func _warn_point(action: String) -> Vector3:
 	var sk: Skeleton3D = Visuals.skeleton(visual)
 	if action != "golpe" or sk == null:
 		return global_position + Vector3(0, 1.25 * float(stats.get("scale", 1.0)), 0) + committed * 0.3
-	if _weapon_tip and _anim != MonsterAnims.LEFT:
+	if _weapon_tip and not _anim.begins_with(MonsterAnims.LEFT):
 		return _weapon_tip.global_position
-	var bone: int = sk.find_bone("mixamorig_LeftHand" if _anim == MonsterAnims.LEFT else "mixamorig_RightHand")
+	var bone: int = sk.find_bone("mixamorig_LeftHand" if _anim.begins_with(MonsterAnims.LEFT) else "mixamorig_RightHand")
 	return (sk.global_transform * sk.get_bone_global_pose(bone)).origin if bone >= 0 else global_position + Vector3(0, 1.3, 0)
 
 ## The body goes with the blow: "passo" metres, over the last "corre" seconds
