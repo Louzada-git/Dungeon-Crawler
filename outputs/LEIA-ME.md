@@ -1,5 +1,15 @@
 # Dungepm — As Cisternas
 
+## Reforma: Fundo (23/12/2026)
+
+- Três regiões, nove andares, três chefes, dois finais e andares sem fundo depois deles.
+- 13 tipos novos de monstro e guarda, 22 relíquias, emboscadas, altares, fontes, armadilhas, água, ossos e lava.
+- Cenário, luz, som ambiente e tela de título novos. Teto e paredes altas na terceira pessoa.
+- Impacto nos golpes: pausa curta, clarão e números de dano (dá para desligar na pausa).
+- Corrigido: um save que não abria apagava o mapa conhecido e começava o aventureiro novo num andar fundo.
+- O "Arsenal de teste" saiu do menu.
+- Saves das versões antigas não abrem: o labirinto é outro. A montagem das habilidades continua valendo.
+
 ## Revisão do código: correções e desempenho (18/10/2026)
 
 - **Golpe andando:** o golpe dado logo depois de começar a andar herdava o ritmo lento da caminhada; a espada chegava em 0,49 s, depois do dano (0,22 s). Agora chega junto. Vale também para a esquiva e para a animação de levar dano.

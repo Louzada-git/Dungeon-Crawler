@@ -1,9 +1,11 @@
-Dungepm — créditos de assets de terceiros
+Fundo — créditos de assets de terceiros
 
 Personagens
 - Characters PSX, por Elbolilloduro (https://elbolilloduro.itch.io/characters-psx) — CC0.
   O aventureiro e o mercador são o Character_16, com textura repintada para o jogo.
   Monstros: Character_Monster_06, 07 e 08, Character_Killer_08 e Character_Killer_05.
+
+Cenário das regiões, bichos do Ossário e das Fornalhas, texturas e sons: feitos para o jogo.
 
 Animações
 - Universal Animation Library, por Quaternius (https://quaternius.com) — CC0.
