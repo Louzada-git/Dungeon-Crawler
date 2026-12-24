@@ -39,6 +39,12 @@ class Monstro(Corpo):
         self.nome = nome
         self.saiotes = {}     # material -> até onde (y) o pano ainda é só do quadril
 
+    def disco(self, m, a, b, ra, rb=None, k=0.002, tira=False):
+        """Peça torneada de pontas retas: aro, tampa, cano curto."""
+        antes, self.chato = self.chato, 9.0
+        self.cone(m, a, b, ra, rb, k, tira=tira)
+        self.chato = antes
+
     def cabeca(self, rugas=0.0):
         """Peça da cabeça; devolve a peça e o ponto do osso."""
         p = self.peca("Head")
@@ -95,7 +101,9 @@ def cinta(e, m, pontos, larg=0.020, n=9, fora=0.004, achata=0.40, k=0.003, volta
     if volta: pontos = list(pontos) + [pontos[0]]
     p, g = sobre(e, linha(pontos, n), fora)
     if volta: p[-1] = p[0]
+    antes, e.chato = e.chato, 0.0
     for i in range(n - 1): e.cone(m, p[i], p[i + 1], larg, larg, k, achata, g[i] + g[i + 1])
+    e.chato = antes
     return p, g
 
 
@@ -303,7 +311,7 @@ GOELA = tinta("3a1214", "120405", "6b2526", None, 20, 0.6, 0.1, None, 29, gasto=
 LABIO = tinta("5d4a48", "2a1b1c", "8d716a", None, 24, 0.7, 0.12, None, 30, gasto=0.5, sujo=1.0)
 LINGUA = tinta("5b2a33", "2a0f16", "94545a", None, 24, 0.6, 0.12, None, 31, gasto=0.5, sujo=0.9)
 COMUM = {"dente": tinta("b9a873", "5e4a26", "ded2a2", None, 40, 0.8, 0.08, None, 32, gasto=0.7, sujo=1.0), "fundo": FUNDO, "fundo2": liso("140d0b"), "goela": GOELA, "labio": LABIO, "lingua": LINGUA, "alga": ALGA, "casco": CASCO, "unha": UNHA,
-         "corda": CORDA, "sola": SOLA, "ferro": FERRO, "preto": FERRO_PRETO, "latao": LATAO, "couro": COURO, "madeira": MADEIRA, "osso": OSSO}
+         "corda": CORDA, "sola": SOLA, "ferro": tinta("5c5e5d", "242526", "8f918c", ("64351b", 9, 0.06, 0.75), 13, 0.6, 0.12, (60, (1, 0.12, 1), 0.10), 3, gasto=0.50, sujo=1.0, pinga=("40200f", 16, 0.20, 0.6)), "preto": FERRO_PRETO, "latao": LATAO, "couro": COURO, "madeira": MADEIRA, "osso": OSSO}
 TIRA = tinta("4a3220", "1c1009", "75543a", ("20160d", 14, 0.06, 0.6), 18, 0.7, 0.12, None, 33, gasto=0.35, sujo=1.0)
 COMUM["tira"] = TIRA
 LODO = V([0.10, 0.11, 0.08])
@@ -641,10 +649,10 @@ def _():
     t = {**COMUM, "avental": couro, "abas": couro, "avesso": tinta("1d130c", "0b0705", "33241a", sujo=0.8), "calca": lona("3a3631", "171512", "5f5a50", 6), "bota": tinta("2e241d", "110c09", "5a4838", None, 12, 0.7, 0.12, None, 9, gasto=0.6, sujo=1.0), "pele": pele("a08672", "553c33", "cbb29a", "4a4a5a", "7a4a44", 8, 0.40, 0.30),
          "saco": lona("9a8258", "4a3a22", "cdb688", 14, "3a1f14"), "linha": tinta("1b1512", "0a0706", "3a3028"), "olho": leitoso("e8d8a0", "7a3a20", 1.0), "couro": tinta("452c1b", "190e07", "72502f", None, 10, 0.7, 0.12, None, 7, gasto=0.5, sujo=1.0)}
     e.saiotes = {"abas": (q[1] - 0.02, q[1] - 0.45, 0.85)}
-    y.esculpir(750, 0.0042); y.pintar(t, 128)
-    z.esculpir(850, 0.0036); z.pintar(t, 128)
-    x.esculpir(1150, 0.0042); x.pintar(t, 256, ("olho",)); apaga(x, 0.5)
-    e.esculpir(4200, 0.0062); e.pintar(t, 512, (), LODO); e.salvar(0.016)
+    y.esculpir(560, 0.0042); y.pintar(t, 128)
+    z.esculpir(700, 0.0036); z.pintar(t, 128)
+    x.esculpir(950, 0.0042); x.pintar(t, 256, ("olho",)); apaga(x, 0.5)
+    e.esculpir(3700, 0.0062); e.pintar(t, 512, (), LODO); e.salvar(0.016)
 
 
 # ------------------------------------------------------------------ carnical
@@ -826,7 +834,7 @@ def _():
         # Perneira de ferro com joelheira, bota ferrada.
         e.em(lado + "Leg"); e.cone("calca", j, f, 0.082, 0.060, 0.03)
         bota(e, "bota", "sola", lado, 1.26, 0.22, 0.080)
-        e.cone("preto", j + (f - j) * 0.16, j + (f - j) * 0.84, 0.093, 0.076, 0.003); e.cone("ferro", j + (f - j) * 0.79, j + (f - j) * 0.86, 0.083, 0.088, 0.003); e.cone("ferro", j + (f - j) * 0.14, j + (f - j) * 0.21, 0.101, 0.099, 0.003)
+        e.cone("preto", j + (f - j) * 0.16, j + (f - j) * 0.84, 0.093, 0.076, 0.003); e.disco("ferro", j + (f - j) * 0.79, j + (f - j) * 0.86, 0.083, 0.088, 0.003); e.disco("ferro", j + (f - j) * 0.14, j + (f - j) * 0.21, 0.101, 0.099, 0.003)
         e.bola("preto", j + [0, 0.012, 0.040], (0.076, 0.082, 0.062), None, 0.004); e.bola("latao", j + [0, 0.012, 0.100], (0.020, 0.020, 0.010), None, 0.001)
         for y in (0.30, 0.50, 0.70): e.bola("latao", j + (f - j) * y + [s * 0.02, 0, 0.084 - 0.010 * y], 0.0095, None, 0.001)
         e.em(lado + "ToeBase"); e.bola("ferro", P[lado + "ToeBase"] + [0, 0.048, 0.064], (0.063, 0.045, 0.060), None, 0.003)
@@ -840,9 +848,10 @@ def _():
     p, _g = sobre(e, [c + [x, y, 0.24] for x in (-0.145, -0.075, 0.075, 0.145) for y in (-0.055, 0.055)], 0.007)
     for v in p: e.bola("latao", v, 0.0105, None, 0.001)
     e.em("Spine")
-    for i in range(3):      # lâminas da barriga, uma por cima da outra
-        y = a[1] + 0.100 - 0.058 * i; pp, _g = cinta(e, "ferro" if i % 2 else "preto", [(X - 0.17, y, 0.13), (X - 0.09, y - 0.008, 0.24), (X + 0.09, y - 0.008, 0.24), (X + 0.17, y, 0.13)], 0.036, 9, 0.004 + 0.003 * i, 0.34)
-        for k in (1, 7): e.bola("latao", pp[k] + [0, 0, 0.012], 0.0095, None, 0.001)
+    e.bola("preto", a + [0, 0.035, 0.062], (0.172, 0.125, 0.152), None, 0.004)
+    for y in (0.085, 0.015):
+        pp, _g = cinta(e, "ferro", [(X - 0.15, a[1] + y, 0.16), (X - 0.08, a[1] + y - 0.006, 0.26), (X + 0.08, a[1] + y - 0.006, 0.26), (X + 0.15, a[1] + y, 0.16)], 0.014, 9, 0.001, 0.45)
+        for k in (1, 7): e.bola("latao", pp[k] + [0, 0, 0.007], 0.0095, None, 0.001)
     e.em("Hips"); cinta(e, "tira", [q + V([math.sin(t) * 0.26, 0.040, math.cos(t) * 0.23]) for t in np.linspace(0, math.tau, 14, endpoint=False)], 0.036, 23, 0.004, 0.42, volta=True)
     (o,), _g = sobre(e, [q + [0, 0.04, 0.32]], 0.008); e.caixa("latao", o, (0.112, 0.094, 0.024), None, 0.014, 0.001); e.caixa("preto", o + [0, 0, 0.011], (0.070, 0.054, 0.014), None, 0.008, 0.001)
     for s in (-1, 1):      # chapas do quadril
@@ -857,36 +866,36 @@ def _():
         e.em(lado + "Arm"); e.cone("casaco", A, B, 0.094, 0.076, 0.04)
         for y in (0.60, 0.78): m0 = A + (B - A) * y; e.tubo("casaco", [m0 + eixo(A, B)[0] @ V([math.sin(t) * 0.076, 0.02 * math.sin(t * 2), math.cos(t) * 0.076]) for t in np.linspace(0, math.tau, 9)], [0.012] * 9, 0.022)
         e.em(lado + "ForeArm"); e.cone("couro", B + (H - B) * 0.02, H, 0.078, 0.058, 0.012)
-        e.cone("preto", B + (H - B) * 0.24, B + (H - B) * 0.88, 0.084, 0.068, 0.003); e.cone("ferro", B + (H - B) * 0.80, B + (H - B) * 0.90, 0.073, 0.079, 0.003); e.cone("ferro", B + (H - B) * 0.20, B + (H - B) * 0.29, 0.092, 0.090, 0.003)
+        e.cone("preto", B + (H - B) * 0.24, B + (H - B) * 0.88, 0.084, 0.068, 0.003); e.disco("ferro", B + (H - B) * 0.80, B + (H - B) * 0.90, 0.073, 0.079, 0.003); e.disco("ferro", B + (H - B) * 0.20, B + (H - B) * 0.29, 0.092, 0.090, 0.003)
         for y in (0.42, 0.62):
             for t in (0.2, 1.4): e.bola("latao", B + (H - B) * y + V([s * math.sin(t), 0, math.cos(t)]) * (0.086 - 0.012 * y), 0.009, None, 0.001)
         mao_fechada(e, "couro", lado, 0.0170, 0.043, None, fecha=1.0 if s < 0 else 0.35, dorso="preto")
         # Ombreira: um pedaço de caldeira, com tampa abaulada e rebites.
         e.em(lado + "Arm"); u = V([s * 0.94, 0.34, 0.0]); u /= np.linalg.norm(u); o = A + [s * 0.012, 0.050, 0.0]
-        e.cone("preto", o - u * 0.055, o + u * 0.085, 0.150, 0.150, 0.004); e.bola("preto", o + u * 0.080, (0.060, 0.146, 0.146), eixo((0, 0, 0), u)[0] @ rot(z=90), 0.004)
+        e.disco("preto", o - u * 0.055, o + u * 0.085, 0.150, 0.150, 0.004); e.bola("preto", o + u * 0.080, (0.060, 0.146, 0.146), eixo((0, 0, 0), u)[0] @ rot(z=90), 0.004)
         e.bola("avesso", o - V([s * 0.02, 0.17, 0.0]), (0.24, 0.115, 0.24), None, 0.004, True); e.cone("casaco", A, B, 0.092, 0.076, 0.004)
-        for y in (-0.050, 0.074): e.cone("ferro", o + u * (y - 0.011), o + u * (y + 0.011), 0.157, 0.157, 0.002)
+        for y in (-0.050, 0.074): e.disco("ferro", o + u * (y - 0.011), o + u * (y + 0.011), 0.157, 0.157, 0.002)
         e.bola("avesso", o - V([s * 0.02, 0.19, 0.0]), (0.26, 0.125, 0.26), None, 0.002, True); e.cone("casaco", A + (B - A) * 0.2, B, 0.088, 0.076, 0.004)
         gx = eixo((0, 0, 0), u)[0]
         for i in range(10):
             t = math.tau * i / 10; w = gx @ V([math.sin(t), 0, math.cos(t)])
             if w[1] > -0.25: e.bola("latao", o + u * 0.074 + w * 0.158, 0.0115, None, 0.001); e.bola("latao", o - u * 0.050 + w * 0.158, 0.0115, None, 0.001)
     # Manômetro na ombreira esquerda, cano com registro na direita.
-    e.em("LeftArm"); o = P["LeftArm"] + [0.05, 0.085, 0.140]; e.cone("latao", o - [0, 0, 0.03], o + [0, 0, 0.024], 0.050, 0.050, 0.003); e.cone("vidro", o + [0, 0, 0.018], o + [0, 0, 0.027], 0.039, 0.039, 0.001); e.cone("fundo", o + [0, 0, 0.028], o + [0.020, 0.020, 0.028], 0.0055, 0.003, 0.0)
-    e.em("RightArm"); o = P["RightArm"] + [-0.055, 0.17, -0.02]; e.tubo("latao", [o + [0, -0.05, 0], o + [0, 0.045, 0], o + [0.03, 0.085, -0.02], o + [0.10, 0.09, -0.10]], [0.026, 0.026, 0.025, 0.024], 0.006); e.cone("ferro", o + [0, 0.0, 0], o + [0, 0.022, 0], 0.036, 0.036, 0.002)
+    e.em("LeftArm"); o = P["LeftArm"] + [0.05, 0.085, 0.140]; e.disco("latao", o - [0, 0, 0.03], o + [0, 0, 0.024], 0.050, 0.050, 0.003); e.disco("vidro", o + [0, 0, 0.018], o + [0, 0, 0.027], 0.039, 0.039, 0.001); e.cone("fundo", o + [0, 0, 0.028], o + [0.020, 0.020, 0.028], 0.0055, 0.003, 0.0)
+    e.em("RightArm"); o = P["RightArm"] + [-0.055, 0.17, -0.02]; e.tubo("latao", [o + [0, -0.05, 0], o + [0, 0.045, 0], o + [0.03, 0.085, -0.02], o + [0.10, 0.09, -0.10]], [0.026, 0.026, 0.025, 0.024], 0.006); e.disco("ferro", o + [0, 0.0, 0], o + [0, 0.022, 0], 0.036, 0.036, 0.002)
     e.tubo("ferida", [o + [0, 0.020, 0.062] + V([math.sin(t) * 0.044, math.cos(t) * 0.044, 0]) for t in np.linspace(0, math.tau, 11)], [0.0095] * 11, 0.001); e.cone("ferro", o + [0, 0.020, 0.0], o + [0, 0.020, 0.068], 0.011, 0.011, 0.002)
     for t in (0, math.pi / 2): d = V([math.sin(t), math.cos(t), 0]) * 0.042; e.cone("ferida", o + [0, 0.020, 0.062] - d, o + [0, 0.020, 0.062] + d, 0.006, 0.006, 0.001)
     # Tanque de caldeira nas costas, com chaminé curta.
     e.em("Spine2"); o = c + [0, 0.02, -0.215]
-    e.cone("preto", o - [0, 0.145, 0], o + [0, 0.115, 0], 0.115, 0.115, 0.003); e.bola("preto", o + [0, 0.112, 0], (0.112, 0.052, 0.112), None, 0.003); e.bola("preto", o - [0, 0.142, 0], (0.112, 0.045, 0.112), None, 0.003)
-    for y in (-0.12, -0.01, 0.10): e.cone("latao", o + [0, y - 0.011, 0], o + [0, y + 0.011, 0], 0.121, 0.121, 0.002)
-    e.cone("ferro", o + [-0.05, 0.10, -0.01], o + [-0.062, 0.315, -0.045], 0.036, 0.033, 0.006); e.cone("ferro", o + [-0.061, 0.29, -0.041], o + [-0.063, 0.325, -0.047], 0.043, 0.045, 0.003); e.cone("fundo", o + [-0.062, 0.30, -0.043], o + [-0.066, 0.40, -0.06], 0.026, 0.028, 0.0, tira=True)
+    e.disco("preto", o - [0, 0.145, 0], o + [0, 0.115, 0], 0.115, 0.115, 0.003); e.bola("preto", o + [0, 0.112, 0], (0.112, 0.052, 0.112), None, 0.003); e.bola("preto", o - [0, 0.142, 0], (0.112, 0.045, 0.112), None, 0.003)
+    for y in (-0.12, -0.01, 0.10): e.disco("latao", o + [0, y - 0.011, 0], o + [0, y + 0.011, 0], 0.121, 0.121, 0.002)
+    e.cone("ferro", o + [-0.05, 0.10, -0.01], o + [-0.062, 0.315, -0.045], 0.036, 0.033, 0.006); e.disco("ferro", o + [-0.061, 0.29, -0.041], o + [-0.063, 0.325, -0.047], 0.043, 0.045, 0.003); e.cone("fundo", o + [-0.062, 0.30, -0.043], o + [-0.066, 0.40, -0.06], 0.026, 0.028, 0.0, tira=True)
     for s in (-1, 1): e.tubo("couro", [o + [s * 0.10, 0.08, 0.03], n + [s * 0.12, 0.045, -0.04], c + [s * 0.14, 0.09, 0.14]], [0.022] * 3, 0.004, achata=0.5, eixo_achata=(0, 1, 0.3))
     # Cabeça: capuz de couro e máscara de solda com janela de vidro.
-    x, _h = e.cabeca(0.0008); f = lambda u, v, w: h + V([u, v - 0.012, w + 0.020], float) * 1.12
+    x, _h = e.cabeca(0.0008); x.chato = 1.6; f = lambda u, v, w: h + V([u, v - 0.012, w + 0.020], float) * 1.12
     G = lambda u, v, w: V([u, v, w]) * 1.12
-    x.bola("couro", f(0, 0.105, -0.015), G(0.108, 0.138, 0.128), None, 0.0); x.cone("couro", f(0, 0.05, -0.02), f(0, -0.09, -0.030), 0.108 * 1.12, 0.128 * 1.12, 0.03)
-    x.cone("couro", f(0, -0.09, -0.02), f(0, -0.150, 0.0), 0.140, 0.195, 0.012, 0.80)
+    x.bola("couro", f(0, 0.105, -0.015), G(0.108, 0.138, 0.128), None, 0.0); x.chato = 0.0; x.cone("couro", f(0, 0.05, -0.02), f(0, -0.09, -0.030), 0.108 * 1.12, 0.128 * 1.12, 0.03)
+    x.cone("couro", f(0, -0.09, -0.02), f(0, -0.150, 0.0), 0.140, 0.195, 0.012, 0.80); x.chato = 1.6
     for i in range(8): t = math.pi + (i - 3.5) * 0.52; z = V([math.sin(t), 0, math.cos(t)]); x.tubo("couro", [f(0, 0.10, -0.02) + z * 0.118, f(0, -0.03, -0.025) + z * 0.122, f(0, -0.13, -0.01) + z * 0.170], [0.005, 0.010, 0.013], 0.016)
     # Chapa: testa inclinada, faces dobradas, queixo que desce até o peito.
     x.caixa("preto", f(0, 0.085, 0.080), G(0.205, 0.215, 0.110), rot(x=-3), 0.030, 0.0, 0.90)
@@ -903,11 +912,10 @@ def _():
     for i in range(4): x.caixa("fundo", f(0, 0.044 - 0.016 * i, 0.150), G(0.052, 0.0062, 0.040), None, 0.001, 0.0, tira=True)
     x.cone("ferro", f(0, 0.215, 0.11), f(0, 0.245, -0.06), 0.014, 0.012, 0.010); cinta(x, "tira", [f(-0.10, 0.10, 0.06), f(-0.10, 0.12, -0.07), f(0, 0.12, -0.16), f(0.10, 0.12, -0.07), f(0.10, 0.10, 0.06)], 0.015, 11, 0.002, 0.4)
     # Lanterna no cinto e apito: peças à parte, com luz.
-    y = e.peca("Hips"); (o,), (g,) = sobre(e, [q + [0.21, 0.02, 0.24]], 0.052); o = o + V([0.0, -0.13, 0.0])
+    y = e.peca("Hips"); y.chato = 3.0; (o,), (g,) = sobre(e, [q + [0.21, 0.02, 0.24]], 0.052); o = o + V([0.0, -0.13, 0.0])
     y.cone("latao", o - [0, 0.070, 0], o - [0, 0.050, 0], 0.050, 0.047, 0.002); y.cone("latao", o + [0, 0.045, 0], o + [0, 0.088, 0], 0.050, 0.020, 0.002); y.cone("ferro", o + [0, 0.085, 0], o + [0, 0.104, 0], 0.013, 0.013, 0.001)
     y.cone("fogo", o - [0, 0.050, 0], o + [0, 0.045, 0], 0.034, 0.034, 0.0)
     for i in range(6): t = math.tau * i / 6; z = V([math.sin(t), 0, math.cos(t)]) * 0.041; y.cone("latao", o - [0, 0.055, 0] + z, o + [0, 0.050, 0] + z, 0.0058, 0.0058, 0.001)
-    y.cone("latao", o - [0, 0.006, 0], o + [0, 0.006, 0], 0.044, 0.044, 0.001) if False else None
     y.tubo("ferro", [o + V([math.sin(t) * 0.034, 0.098 + math.cos(t) * 0.034, 0]) for t in np.linspace(-1.9, 1.9, 9)], [0.0050] * 9, 0.001); y.cone("tira", o + [0, 0.13, 0] - g * 0.01, o + [0, 0.165, 0] - g * 0.045, 0.015, 0.015, 0.002, 0.5, g)
     z = e.peca("Spine2"); (o,), _g = sobre(e, [c + [0.055, -0.045, 0.26]], 0.024)
     p, g = sobre(e, linha([n + [0.10, 0.0, 0.10], c + [0.085, 0.05, 0.24], o + [0.012, 0.055, 0.006]], 8), 0.007); corrente(z, "ferro", p, g, 0.022, 0.0040)
@@ -917,9 +925,9 @@ def _():
          "ferida": tinta("7d2a1e", "33100b", "b8523c", ("2a120c", 16, 0.12, 0.6), 14, 0.6, 0.1, None, 54, gasto=0.9), "fogo": lambda t: mistura(np.broadcast_to(rgb("ff8a24"), (len(t.p), 3)), rgb("fff0b0"), 0.45 + t.ruido(30, 2, 3) * 1.4),
          "vidro": lambda t: mistura(np.broadcast_to(rgb("c8621a"), (len(t.p), 3)), rgb("ffcf6a"), 0.35 + t.ruido(22, 3, 6) * 1.6)}
     e.saiotes = {"abas": (q[1] - 0.02, q[1] - 0.42, 0.85)}
-    y.esculpir(620, 0.0044); y.pintar(t, 128, ("fogo",)); z.esculpir(420, 0.0036); z.pintar(t, 64)
-    x.esculpir(1300, 0.0042); x.pintar(t, 256, ("vidro",))
-    e.esculpir(5200, 0.0062); e.pintar(t, 512, ("vidro",), LODO); e.salvar(0.016)
+    y.esculpir(450, 0.0044); y.pintar(t, 128, ("fogo",)); z.esculpir(320, 0.0036); z.pintar(t, 64)
+    x.esculpir(1100, 0.0042); x.pintar(t, 256, ("vidro",))
+    e.esculpir(4600, 0.0062); e.pintar(t, 512, ("vidro",), LODO); e.salvar(0.016)
 
 
 if __name__ == "__main__":
