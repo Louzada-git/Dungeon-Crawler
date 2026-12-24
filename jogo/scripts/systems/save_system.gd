@@ -69,16 +69,18 @@ static func read(game: DungeonGame) -> bool:
 			data["id"] = _legacy_id(game, data)
 		game.containers.append(data)
 		WorldBuilder.add_container(game, data)
-	for i in game.enemies.size():
-		var data: Dictionary = raw["enemies"][i]
-		var enemy = game.enemies[i]
-		# Match by id when the save has ids; older saves follow the order.
-		if str(data.get("id", "")) != "" and data["id"] != enemy.uid:
-			for other in raw["enemies"]:
-				if other.get("id", "") == enemy.uid:
-					data = other
-					break
-		restore_enemy(enemy, data)
+	# Match by id when the save has ids (a monster the save does not know stays
+	# as generated); older saves follow the order.
+	if _enemies_have_ids(raw["enemies"]):
+		var by_id: Dictionary = {}
+		for data in raw["enemies"]:
+			by_id[data["id"]] = data
+		for enemy in game.enemies:
+			if by_id.has(enemy.uid):
+				restore_enemy(enemy, by_id[enemy.uid])
+	else:
+		for i in game.enemies.size():
+			restore_enemy(game.enemies[i], raw["enemies"][i])
 	if game.generated:
 		game.floor_states = _parse_floors(raw.get("floors", {}))
 		var known: Dictionary = parse_knowledge(raw.get("knowledge", {}))
@@ -184,6 +186,9 @@ static func _drop_removed_items(raw) -> void:
 		if chest is Dictionary:
 			Items.drop_removed(chest.get("items"))
 
+static func _enemies_have_ids(list: Array) -> bool:
+	return list.all(func(e): return e is Dictionary and str(e.get("id", "")) != "")
+
 static func valid(game: DungeonGame, raw) -> bool:
 	if not raw is Dictionary or raw.get("version") != VERSION:
 		return false
@@ -193,7 +198,8 @@ static func valid(game: DungeonGame, raw) -> bool:
 	for key in ["containers", "enemies", "explored"]:
 		if not raw.get(key) is Array:
 			return false
-	if raw["enemies"].size() != game.enemies.size():
+	# An update may change how many monsters a floor has; only saves without ids depend on it.
+	if raw["enemies"].size() != game.enemies.size() and not _enemies_have_ids(raw["enemies"]):
 		return false
 	if game.generated and (int(raw.get("seed", -1)) != game.labyrinth_seed or int(raw.get("floor", -1)) != game.current_floor):
 		return false

@@ -18,7 +18,7 @@ const HELP_ROWS := [
 	[["H"], "Condição física"],
 	[["1", "…", "9"], "Barra rápida: qualquer item (arraste da mochila)"],
 	[["@habilidades"], "Habilidades da barra  ·  T: montar e trocar teclas"],
-	[["F5"], "Salvar  ·  Esc: pausa"],
+	[["F5"], "Salvar no abrigo  ·  Esc: pausa"],
 ]
 
 var game: DungeonGame
@@ -362,7 +362,7 @@ func _build_pause() -> void:
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 6
 	left.add_child(gap)
-	for entry in [["Continuar", close_all], ["Salvar expedição", func(): game.save_game(); close_all()]]:
+	for entry in [["Continuar", close_all], ["Salvar expedição", func(): game.save_in_shelter(); close_all()]]:
 		var b := UiStyle.button(entry[0], entry[1])
 		b.custom_minimum_size.y = 34
 		left.add_child(b)

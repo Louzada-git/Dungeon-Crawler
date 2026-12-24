@@ -256,7 +256,7 @@ Explore o andar, gerencie comida e bandagens, compre e venda com o mercador e de
 | Pausar | Esc |
 | Salvar no abrigo | F5 |
 
-O jogo salva também ao fechar a janela enquanto o personagem está vivo. Inventário, mapa e pausa interrompem a simulação nesta versão solo. Uma nova expedição pode ser iniciada pelo menu de pausa, com confirmação para substituir o progresso salvo.
+F5 e **Esc → Salvar expedição** só funcionam no abrigo, e de dentro dele não dá para atacar. O jogo salva também ao sair ou fechar a janela, em qualquer andar, enquanto o personagem está vivo. Se um save não puder ser lido, ele fica guardado à parte (`.recusado-…`) e começa uma expedição nova no 1º andar. Inventário, mapa e pausa interrompem a simulação nesta versão solo. Uma nova expedição pode ser iniciada pelo menu de pausa, com confirmação para substituir o progresso salvo.
 
 ## Esta entrega
 

@@ -380,6 +380,10 @@ func stamina_regen(hungry: bool) -> float:
 func attack(stats: Dictionary = {}) -> bool:
 	if cooldown > 0 or dodge_timer > 0 or hurt_timer > 0 or health <= 0:
 		return false
+	# Monsters cannot answer someone in the shelter, so no blows leave it.
+	if game.is_safe():
+		game.message("O abrigo é lugar de descanso. Saia dele para lutar.",2)
+		return false
 	var weapon = stats if not stats.is_empty() else game.sheet.weapon_stats(game.inventory.equipped)
 	var cost: float = weapon.get("cost",10.0)
 	var ammo: String = game.ammo_for(weapon)

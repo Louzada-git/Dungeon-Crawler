@@ -251,3 +251,8 @@ Caminhos de um, dois ou três ramos andam no mesmo ritmo. Trocar de espada no 3�
 - Suíte do mundo fixo: **994 verificações, zero falhas**; suíte do labirinto: **61, zero falhas**. Novas: golpe e garra não herdam o ritmo da caminhada (o teste antigo descontava esse valor e por isso não pegava o erro); mudar a mochila sem trocar de arma não recria o modelo; a janela T não se refaz com experiência sem nível novo e se refaz com nível novo; os textos de fome, sangramento, carga e esquiva seguem os números e a barra; o mapa grande dá zoom, anda e abre centralizado; impressões digitais do labirinto e 7º andar em segundos; andar visitado não é gerado de novo; lotes por área com no máximo 7 tochas; paredes em blocos cobrindo todas as células; sala de cada célula igual à busca antiga; monstros longe dormindo; chefe guardado; aviso e tecla E vindos da mesma decisão.
 - Capturas conferidas: tochas antes e depois (`revisao/melhorias/`), labirinto (combate, chefe, mapa com a dica de zoom, 2º andar) e terceira pessoa.
 
+
+## Save e abrigo — 24/12/2026
+
+- Suítes no projeto (Godot 4.7.2 headless): mundo fixo **994**, labirinto **61** e a nova de abertura (`tests/inicio_test.gd`) **16** verificações, zero falhas. Não conferido no executável exportado.
+- Corrigido: fechar durante a criação do aventureiro pulava a criação na abertura seguinte; save inválido começava no andar antigo e era sobrescrito; dava para atacar de dentro do abrigo sem resposta; F5 e o menu salvavam fora do abrigo.

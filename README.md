@@ -27,7 +27,7 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 
 **Sobrevivência**
 - Fome, fôlego, carga da mochila e ferimentos que sangram até você tratar com bandagens ou unguento.
-- O abrigo do 1º andar é o único lugar seguro: lá você descansa e salva.
+- O abrigo do 1º andar é o único lugar seguro: lá você descansa e salva, mas não dá para atacar de dentro dele. Sair do jogo também guarda a expedição, em qualquer andar.
 - 77 itens: comida, bebida que devolve fôlego, curativos, armaduras leves e pesadas, gazuas, chave-mestra, mapa do andar e tesouros para vender.
 
 **Combate**
@@ -101,9 +101,10 @@ Testes automáticos (da pasta `jogo/`):
 ```
 godot --headless --path . -- --test
 godot --headless --path . -- --test-labirinto --seed=777
+godot --headless --path . -s res://tests/inicio_test.gd -- --test-inicio
 ```
 
-O primeiro testa o mundo fixo (combate, inventário, save, HUD, habilidades, câmera…), e o segundo testa o labirinto gerado. Para gerar os executáveis, use os presets **Linux** e **Windows** de `jogo/export_presets.cfg`, e depois `./empacotar.sh` para montar os pacotes.
+O primeiro testa o mundo fixo (combate, inventário, save, HUD, habilidades, câmera…), o segundo testa o labirinto gerado, e o terceiro testa abrir, fechar e retomar o jogo. Para gerar os executáveis, use os presets **Linux** e **Windows** de `jogo/export_presets.cfg`, e depois `./empacotar.sh` para montar os pacotes.
 
 ## Estrutura
 
