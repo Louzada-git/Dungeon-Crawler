@@ -98,6 +98,10 @@ class Heroi(Escultura):
         nos = np.array(skin["joints"])
         M = np.tile(np.eye(4), (len(nos), 1, 1)); M[:, :3, :3] = self.GG[nos]; M[:, :3, 3] = self.PP[nos]
         A = np.einsum("nk,nkij->nij", pw, (M @ inv)[top])
+        # Dedo muito dobrado mistura giros opostos e a conta explode: ali o vértice segue um osso só.
+        ruim = np.linalg.det(A[:, :3, :3]) < 0.55 * np.linalg.det((M @ inv)[top[:, 0], :3, :3])
+        pw[ruim] = (1.0, 0.0, 0.0, 0.0)
+        A[ruim] = (M @ inv)[top[ruim, 0]]
         q = np.concatenate([self.V, np.ones((len(self.V), 1))], 1)
         guarda = self.V, self.VN
         # `Escultura.primitiva` troca os eixos (lado, altura, frente) -> (frente, lado, altura).
