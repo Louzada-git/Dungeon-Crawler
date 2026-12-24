@@ -1,16 +1,16 @@
 keys,pt_BR
 ITEM_SWORD_NOME,Espada de soldado
-ITEM_SWORD_DESC,"A espada que todo recruta recebe. Nada de especial, e é por isso que funciona."
+ITEM_SWORD_DESC,"Espada comum, de uma mão. Equilibrada em tudo."
 ITEM_SPEAR_NOME,Lança de guarda
-ITEM_SPEAR_DESC,A lança comum da guarda. Fura em linha reta e deixa o bicho longe de você.
+ITEM_SPEAR_DESC,"Estocada em linha reta, com alcance maior que o da espada."
 ITEM_RATION_NOME,Pão e carne seca
-ITEM_RATION_DESC,"Duro de mastigar, mas segura a fome. De barriga cheia o fôlego volta mais rápido."
+ITEM_RATION_DESC,Mata a fome.
 ITEM_BANDAGE_NOME,Atadura
-ITEM_BANDAGE_DESC,Pano limpo para amarrar o corte. Para o sangramento.
+ITEM_BANDAGE_DESC,Estanca o sangramento e cura um pouco.
 ITEM_ORE_NOME,Minério de ferro
-ITEM_ORE_DESC,Pesado e sem uso para você. O mercador compra.
+ITEM_ORE_DESC,Pesado. O mercador compra.
 ITEM_COIN_NOME,Vintém
-ITEM_COIN_DESC,O dinheiro daqui de baixo. Só o mercador aceita.
+ITEM_COIN_DESC,Dinheiro. Só o mercador aceita.
 INIMIGO_CORROMPIDO_NOME,Afogado
 INIMIGO_GUARDIAO_NOME,Carcereiro
 MUNDO_CISTERNAS_NOME,As Cisternas
@@ -28,15 +28,15 @@ RECIPIENTE_RELICARIO,Cofre da câmara
 RECIPIENTE_PERTENCES,Restos
 RECIPIENTE_DEIXADOS,Coisas no chão
 ITEM_ESPADA_GUARDA_NOME,Espada de oficial
-ITEM_ESPADA_GUARDA_DESC,"Aço melhor que o da espada de soldado, e um pouco mais pesada. Era dos oficiais da guarnição."
+ITEM_ESPADA_GUARDA_DESC,"Mais dano que a espada de soldado, um pouco mais pesada."
 ITEM_LANCA_LONGA_NOME,Pique
-ITEM_LANCA_LONGA_DESC,"Comprida demais para corredor apertado. Em sala aberta, ninguém chega perto."
+ITEM_LANCA_LONGA_DESC,A haste mais comprida do jogo. Ruim em corredor.
 ITEM_UNGUENTO_NOME,Unguento
-ITEM_UNGUENTO_DESC,Cheira mal e arde. Fecha a ferida e devolve um bom tanto de vida.
+ITEM_UNGUENTO_DESC,Cura bastante e estanca o sangramento.
 ITEM_TONICO_NOME,Aguardente
-ITEM_TONICO_DESC,Desce queimando. O cansaço some na hora.
+ITEM_TONICO_DESC,Enche o fôlego na hora.
 ITEM_GEMA_NOME,Ametista
-ITEM_GEMA_DESC,Pedra bonita e leve. Só serve para vender.
+ITEM_GEMA_DESC,Vale um bom dinheiro e quase não pesa.
 INIMIGO_ESPREITADOR_NOME,Carniçal
 INIMIGO_BRUTAMONTES_NOME,Inchado
 INIMIGO_CHEFE_NOME,Capataz
@@ -45,138 +45,138 @@ RECIPIENTE_BAU,Baú
 RECIPIENTE_BAU_CHEFE,Cofre do guarda
 RECIPIENTE_DESPOJOS,Despojos
 ITEM_ADAGA_NOME,Adaga
-ITEM_ADAGA_DESC,"Curta e rápida. Pegando o bicho distraído, um golpe resolve."
+ITEM_ADAGA_DESC,Muito rápida e muito curta. Dano alto em quem ainda não te viu.
 ITEM_KATANA_NOME,Sabre
-ITEM_KATANA_DESC,"Lâmina curva e leve. Corta rápido, mas tem que chegar perto."
+ITEM_KATANA_DESC,"Lâmina curva, rápida. Alcance curto."
 ITEM_MONTANTE_NOME,Montante
-ITEM_MONTANTE_DESC,Espada de duas mãos. Varre quem estiver na frente e empurra. Cansa só de levantar.
+ITEM_MONTANTE_DESC,"Duas mãos. Corte largo, alcance grande, golpe lento."
 ITEM_MACHADO_NOME,Machado
-ITEM_MACHADO_DESC,"Não é bonito, mas o corte demora a parar de sangrar."
+ITEM_MACHADO_DESC,O corte sangra por mais tempo.
 ITEM_MACA_NOME,Maça
-ITEM_MACA_DESC,Feita para amassar armadura. Quem leva fica tonto.
+ITEM_MACA_DESC,Boa contra armadura. Atordoa.
 ITEM_MARTELO_NOME,Marreta
-ITEM_MARTELO_DESC,"Lenta demais para golpe rápido. Quem estiver onde a cabeça desce não fica de pé."
+ITEM_MARTELO_DESC,Lenta. Derruba quem acerta.
 ITEM_ALABARDA_NOME,Alabarda
-ITEM_ALABARDA_DESC,Ponta e lâmina no mesmo cabo. Atravessa o primeiro e pega o de trás.
+ITEM_ALABARDA_DESC,Corta e fura de longe. Atravessa mais de um.
 ITEM_ARCO_NOME,Arco curto
-ITEM_ARCO_DESC,Para começar a briga de longe. A flecha que fica no bicho volta com o que ele carregava.
+ITEM_ARCO_DESC,"Tiro rápido, dano médio."
 ITEM_BESTA_NOME,Besta
-ITEM_BESTA_DESC,"Demora para recarregar, mas o virote atravessa dois."
+ITEM_BESTA_DESC,Demora a recarregar. O virote atravessa dois.
 ITEM_FLECHA_NOME,Flecha
-ITEM_FLECHA_DESC,Algumas das que erram dá para recolher do chão.
+ITEM_FLECHA_DESC,Munição de arco. Dá para recolher algumas das que erram.
 ITEM_VIROTE_NOME,Virote
-ITEM_VIROTE_DESC,Munição da besta. Alguns dos que erram dá para pegar de volta.
+ITEM_VIROTE_DESC,Munição de besta. Dá para recolher alguns dos que erram.
 RECIPIENTE_ARSENAL,Arsenal de teste
 ITEM_GIBAO_NOME,Gibão acolchoado
-ITEM_GIBAO_DESC,"Pano grosso costurado em camadas. Protege pouco, mas não faz barulho."
+ITEM_GIBAO_DESC,"Pano grosso. Pouca proteção, nenhum barulho."
 ITEM_COURO_NOME,Couro batido
-ITEM_COURO_DESC,Couro duro com rebite. Protege bem e não pesa tanto.
+ITEM_COURO_DESC,"Proteção média, peso médio."
 ITEM_COTA_NOME,Cota de malha
-ITEM_COTA_DESC,"Protege bem. Pesa, cansa e tilinta a cada passo."
+ITEM_COTA_DESC,Boa proteção. Pesada e barulhenta.
 ITEM_PLACAS_NOME,Armadura de placas
-ITEM_PLACAS_DESC,"Aço da cabeça aos pés. Ninguém te corta, mas todo mundo te ouve chegando."
+ITEM_PLACAS_DESC,"A maior proteção do jogo, o maior peso e o maior barulho."
 ITEM_GAZUA_NOME,Gazua
-ITEM_GAZUA_DESC,Arame torto para abrir fechadura. Quebra fácil na mão de quem não sabe.
+ITEM_GAZUA_DESC,Abre fechadura. Pode quebrar na tentativa.
 ITEM_FLECHA_LARGA_NOME,Flecha de ponta larga
-ITEM_FLECHA_LARGA_DESC,A ponta larga deixa o corte aberto. O bicho sangra depois.
+ITEM_FLECHA_LARGA_DESC,Faz sangrar.
 ITEM_FLECHA_OSSO_NOME,Flecha de osso
-ITEM_FLECHA_OSSO_DESC,"Feita com o que sobrou do jantar. Bate menos, mas sobra mais."
+ITEM_FLECHA_OSSO_DESC,20% menos dano. Sobra mais para recolher.
 ITEM_VIROTE_PESADO_NOME,Virote pesado
-ITEM_VIROTE_PESADO_DESC,Ponta de ferro maciça. Empurra o alvo e atravessa mais um.
+ITEM_VIROTE_PESADO_DESC,Empurra e atravessa um a mais.
 ITEM_PEDRA_NOME,Pedra
-ITEM_PEDRA_DESC,Uma pedra. Serve na funda.
+ITEM_PEDRA_DESC,Munição de funda.
 ITEM_ESPADA_CURTA_NOME,Espada curta
-ITEM_ESPADA_CURTA_DESC,Leve e curta. Boa para quem prefere bater rápido a bater forte.
+ITEM_ESPADA_CURTA_DESC,"Leve e rápida, com menos alcance."
 ITEM_ESPADA_LARGA_NOME,Espada larga
-ITEM_ESPADA_LARGA_DESC,Lâmina pesada de cavaleiro. Corta fundo e ainda pega quem estiver do lado.
+ITEM_ESPADA_LARGA_DESC,Lâmina pesada. Perde pouca força ao atravessar um corpo.
 ITEM_FLORETE_NOME,Florete
-ITEM_FLORETE_DESC,"Fino como agulha. Só fura, mas fura rápido, e entra fácil em quem está distraído."
+ITEM_FLORETE_DESC,"Só estocada, muito rápida. Dano extra em quem não te viu."
 ITEM_ALFANJE_NOME,Alfanje
-ITEM_ALFANJE_DESC,Curvo e pesado na ponta. O corte é largo e o sangue demora a parar.
+ITEM_ALFANJE_DESC,"Curvo e pesado na ponta. Corte largo, faz sangrar."
 ITEM_ESPADAO_NOME,Espadão
-ITEM_ESPADAO_DESC,Mais comprido que o seu braço esticado. Abre espaço em qualquer sala.
+ITEM_ESPADAO_DESC,Duas mãos. A espada de maior dano.
 ITEM_FACA_NOME,Faca
-ITEM_FACA_DESC,Faca de cozinha que alguém trouxe aqui para baixo. Melhor que nada.
+ITEM_FACA_DESC,Faca de cozinha. Quebra um galho no começo.
 ITEM_PUNHAL_NOME,Punhal
-ITEM_PUNHAL_DESC,Lâmina estreita para enfiar entre as costelas. Funciona melhor pelas costas.
+ITEM_PUNHAL_DESC,Feito para atacar pelas costas.
 ITEM_MACA_CRAVOS_NOME,Maça de cravos
-ITEM_MACA_CRAVOS_DESC,Os cravos rasgam o que a maça não amassa.
+ITEM_MACA_CRAVOS_DESC,Maça que também faz sangrar.
 ITEM_ESTRELA_NOME,Estrela-da-manhã
-ITEM_ESTRELA_DESC,"Uma bola cheia de pontas num cabo curto. Pesa, mas derruba qualquer um."
+ITEM_ESTRELA_DESC,"Bola de pontas em cabo curto. Pesada, derruba fácil."
 ITEM_MALHO_NOME,Malho
-ITEM_MALHO_DESC,"Uma pedra presa num pau. Lento de doer, mas abre buraco no chão."
+ITEM_MALHO_DESC,"Pedra amarrada num pau. Muito lento, dano enorme."
 ITEM_MARTELO_GUERRA_NOME,Martelo de guerra
-ITEM_MARTELO_GUERRA_DESC,Mais leve que a marreta. Ainda faz tremer o chão onde bate.
+ITEM_MARTELO_GUERRA_DESC,Mais leve que a marreta. Também derruba.
 ITEM_MACHADO_DUPLO_NOME,Machado de duas lâminas
-ITEM_MACHADO_DUPLO_DESC,Uma lâmina para cada lado. Quem sobrevive ao corte sangra por um bom tempo.
+ITEM_MACHADO_DUPLO_DESC,Duas mãos. Sangramento forte.
 ITEM_PICARETA_NOME,Picareta de guerra
-ITEM_PICARETA_DESC,"O bico atravessa armadura como se fosse couro. Contra quem não usa nada, é só uma picareta."
+ITEM_PICARETA_DESC,"Muito boa contra armadura, fraca contra o resto."
 ITEM_TRIDENTE_NOME,Tridente
-ITEM_TRIDENTE_DESC,"Três pontas, achado no fundo de um tanque. Fura dois de uma vez se estiverem em fila."
+ITEM_TRIDENTE_DESC,Três pontas. Pega dois em fila.
 ITEM_FOICE_NOME,Foice
-ITEM_FOICE_DESC,"Lâmina enorme e curva. Varre tudo na frente, mas demora para voltar."
+ITEM_FOICE_DESC,Corte muito largo que puxa quem acerta. Demora a voltar.
 ITEM_ARCO_LONGO_NOME,Arco longo
-ITEM_ARCO_LONGO_DESC,Mais alto que você. A flecha vai longe e chega com força.
+ITEM_ARCO_LONGO_DESC,Mais dano e alcance que o arco curto. Mais lento.
 ITEM_BESTA_PESADA_NOME,Besta pesada
-ITEM_BESTA_PESADA_DESC,Precisa de tempo e de braço para armar. O virote atravessa três.
+ITEM_BESTA_PESADA_DESC,A recarga mais lenta. O virote atravessa três.
 ITEM_FUNDA_NOME,Funda
-ITEM_FUNDA_DESC,"Uma tira de couro e uma pedra. Quase não pesa, e munição tem em todo canto."
+ITEM_FUNDA_DESC,Quase não pesa e a munição é pedra.
 ITEM_MANTO_NOME,Manto encerado
-ITEM_MANTO_DESC,"Mantém você seco e não faz barulho. Contra lâmina, ajuda pouco."
+ITEM_MANTO_DESC,"Quase sem proteção, sem barulho nenhum."
 ITEM_COURO_FERVIDO_NOME,Couro fervido
-ITEM_COURO_FERVIDO_DESC,Couro cozido até ficar duro. Leve e quase sem barulho.
+ITEM_COURO_FERVIDO_DESC,Protege quase como o couro batido e pesa menos.
 ITEM_BRIGANTINA_NOME,Brigantina
-ITEM_BRIGANTINA_DESC,Plaquinhas costuradas por dentro do pano. Protege quase como malha e não tilinta.
+ITEM_BRIGANTINA_DESC,"Placas por dentro do pano. Protege perto da malha, sem o barulho."
 ITEM_CAMISA_MALHA_NOME,Camisa de malha
-ITEM_CAMISA_MALHA_DESC,Malha só no tronco. Bem mais leve que a cota inteira.
+ITEM_CAMISA_MALHA_DESC,Malha só no tronco. Mais leve que a cota.
 ITEM_PEITORAL_NOME,Peitoral de ferro
-ITEM_PEITORAL_DESC,"Uma chapa grossa na frente e outra atrás. Pesa e faz barulho, mas segura muita pancada."
+ITEM_PEITORAL_DESC,Chapa na frente e atrás. Pesada.
 ITEM_ESCAMAS_NOME,Loriga de escamas
-ITEM_ESCAMAS_DESC,"Centenas de escamas de ferro. Só perde para a armadura de placas, e pesa quase o mesmo."
+ITEM_ESCAMAS_DESC,Só protege menos que as placas. Pesa quase igual.
 ITEM_PAO_NOME,Pão preto
-ITEM_PAO_DESC,"Duro de ontem, ou da semana passada. Enche a barriga."
+ITEM_PAO_DESC,Mata a fome.
 ITEM_QUEIJO_NOME,Queijo duro
-ITEM_QUEIJO_DESC,Dura meses e alimenta bem.
+ITEM_QUEIJO_DESC,Alimenta bem.
 ITEM_PEIXE_NOME,Peixe seco
-ITEM_PEIXE_DESC,"Salgado demais, mas mata a fome."
+ITEM_PEIXE_DESC,Mata um pouco a fome.
 ITEM_TOUCINHO_NOME,Toucinho
-ITEM_TOUCINHO_DESC,Gordura pura. Segura a fome por muito tempo.
+ITEM_TOUCINHO_DESC,Alimenta muito.
 ITEM_BOLACHA_NOME,Bolacha de navio
-ITEM_BOLACHA_DESC,Quase não pesa e nunca estraga. Também quase não tem gosto.
+ITEM_BOLACHA_DESC,Leve. Alimenta pouco.
 ITEM_CENOURA_NOME,Cenoura
-ITEM_CENOURA_DESC,Alguém plantou isso aqui embaixo? Dá um pouco de ânimo.
+ITEM_CENOURA_DESC,Alimenta pouco e dá um pouco de fôlego.
 ITEM_COGUMELO_NOME,Cogumelo do poço
-ITEM_COGUMELO_DESC,Cresce nas paredes úmidas. Alimenta pouco e fecha um arranhão.
+ITEM_COGUMELO_DESC,Alimenta pouco e cura um pouquinho.
 ITEM_ARNICA_NOME,Pomada de arnica
-ITEM_ARNICA_DESC,Passa no roxo e a dor alivia. Não segura sangramento.
+ITEM_ARNICA_DESC,"Cura, mas não estanca sangramento."
 ITEM_SUTURA_NOME,Agulha e linha
-ITEM_SUTURA_DESC,"Para fechar o corte na marra. Dói, mas para de sangrar."
+ITEM_SUTURA_DESC,Estanca o sangramento e cura um pouco. Quase não pesa.
 ITEM_ERVA_NOME,Erva-de-bicho
-ITEM_ERVA_DESC,Mastiga e põe em cima do machucado. Cura pouco.
+ITEM_ERVA_DESC,Cura pouco.
 ITEM_MEL_NOME,Pote de mel
-ITEM_MEL_DESC,Doce. Alimenta e ajuda a fechar ferida.
+ITEM_MEL_DESC,Alimenta e cura um pouco.
 ITEM_GARRAFADA_NOME,Garrafada
-ITEM_GARRAFADA_DESC,"Receita de curandeiro, e ninguém sabe bem o que tem dentro. Funciona."
+ITEM_GARRAFADA_DESC,Cura bastante e estanca o sangramento.
 ITEM_CERVEJA_NOME,Cerveja choca
-ITEM_CERVEJA_DESC,"Sem gás e quente. Mesmo assim, dá ânimo para continuar."
+ITEM_CERVEJA_DESC,Dá um pouco de fôlego e alimenta.
 ITEM_VINHO_NOME,Vinho de garrafão
-ITEM_VINHO_DESC,"Vinho ruim, mas aquece. Tira o cansaço e alivia a dor."
+ITEM_VINHO_DESC,Dá fôlego e cura um pouco.
 ITEM_CHA_NOME,Chá de casca
-ITEM_CHA_DESC,Amargo de fazer careta. Deixa você acordado e com fôlego.
+ITEM_CHA_DESC,Dá bastante fôlego.
 ITEM_GAZUA_ACO_NOME,Gazua de aço
-ITEM_GAZUA_ACO_DESC,Feita por quem entende do assunto. Quebra bem menos que a de arame.
+ITEM_GAZUA_ACO_DESC,Quebra bem menos que a de arame.
 ITEM_CHAVE_MESTRA_NOME,Chave-mestra
-ITEM_CHAVE_MESTRA_DESC,"Abre qualquer fechadura, uma vez só. Depois fica presa nela."
+ITEM_CHAVE_MESTRA_DESC,"Abre qualquer fechadura, uma vez."
 ITEM_MAPA_NOME,Mapa rabiscado
-ITEM_MAPA_DESC,Alguém desenhou este andar antes de você. Ler mostra tudo no mapa.
+ITEM_MAPA_DESC,Mostra o andar inteiro no mapa.
 ITEM_ANEL_PRATA_NOME,Anel de prata
-ITEM_ANEL_PRATA_DESC,Ainda com a marca do dedo de quem usava. Vale bem.
+ITEM_ANEL_PRATA_DESC,Para vender.
 ITEM_CALICE_NOME,Cálice de estanho
-ITEM_CALICE_DESC,Veio da capela que tinha aqui em cima. O mercador gosta.
+ITEM_CALICE_DESC,Para vender.
 ITEM_CASTICAL_NOME,Castiçal de latão
-ITEM_CASTICAL_DESC,"Pesado para o que vale, mas vale."
+ITEM_CASTICAL_DESC,Para vender. Pesado.
 ITEM_DENTE_OURO_NOME,Dente de ouro
-ITEM_DENTE_OURO_DESC,Melhor não perguntar de onde veio.
+ITEM_DENTE_OURO_DESC,Para vender.
 INIMIGO_SANGUESSUGA_NOME,Sanguessuga
 INIMIGO_CARCEREIRO_MOR_NOME,Carcereiro-mor
 INIMIGO_OSSADA_NOME,Ossada
@@ -197,12 +197,12 @@ INIMIGO_CARANGUEJO_NOME,Casca-funda
 INIMIGO_TECELA_NOME,Tecelã de ossos
 INIMIGO_ARTILHEIRO_NOME,Artilheiro das fornalhas
 ITEM_MACA_CARCEREIRO_NOME,Maça do Carcereiro-mor
-ITEM_MACA_CARCEREIRO_DESC,"Os cravos nunca foram limpos. Abre feridas fundas e bate mais forte em quem já está sangrando."
+ITEM_MACA_CARCEREIRO_DESC,Sangramento forte. Bate mais em quem já está sangrando.
 ITEM_MALHO_CAPATAZ_NOME,Malho do Capataz
-ITEM_MALHO_CAPATAZ_DESC,"Marcava o ritmo do turno. A cada três pancadas que acertam, o chão treme e derruba quem está em volta."
+ITEM_MALHO_CAPATAZ_DESC,A cada três acertos o chão treme e derruba quem estiver em volta.
 ITEM_MONTANTE_ABADE_NOME,Montante do Abade
-ITEM_MONTANTE_ABADE_DESC,"Benzido para que os mortos fiquem mortos. O que ele derruba não levanta mais, e cada queda devolve um pouco da sua vida."
+ITEM_MONTANTE_ABADE_DESC,Morto-vivo que cai não levanta mais. Cada morte cura um pouco.
 ITEM_FOICE_PRIORESA_NOME,Foice da Prioresa
-ITEM_FOICE_PRIORESA_DESC,"Ela nunca colhia um só. Cada corte salta para até dois inimigos por perto."
+ITEM_FOICE_PRIORESA_DESC,Cada corte salta para até dois inimigos perto.
 ITEM_MARTELO_FORNALHA_NOME,Martelo da primeira fornalha
-ITEM_MARTELO_FORNALHA_DESC,"Ainda está quente. Põe fogo no que acerta, e o que morre queimando estoura."
+ITEM_MARTELO_FORNALHA_DESC,Põe fogo no que acerta. Quem morre queimando explode.
