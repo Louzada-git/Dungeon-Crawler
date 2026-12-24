@@ -4,14 +4,16 @@ class_name UiHotbar
 ## and then the habilidade bar (keys chosen by the player, with recharge).
 ## Items go in by dragging from the backpack, from the backpack's menu, or by
 ## selecting one in the backpack and pressing its number; right click empties.
+## Empty slots only show while a window that fills them is open.
 
-const ITEM_SIZE := Vector2(52, 60)
-const TECH_SIZE := Vector2(50, 60)
+const ITEM_SIZE := Vector2(60, 60)
+const TECH_SIZE := Vector2(60, 60)
 
 var game: DungeonGame
 var ui
 var slots: Array = []
 var _last: Dictionary = {}
+var _gap: Control
 
 func _init(game_ref, ui_ref) -> void:
 	game = game_ref
@@ -21,23 +23,18 @@ func _init(game_ref, ui_ref) -> void:
 	for i in QuickBar.SIZE:
 		_slot(i)
 	var gap := Control.new()
+	_gap = gap
 	gap.custom_minimum_size.x = 12
 	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(gap)
 	for i in Techniques.bar_size():
 		_technique_slot(i)
 
-## Total width, for centering the bar.
-func bar_width() -> float:
-	return ITEM_SIZE.x * QuickBar.SIZE + TECH_SIZE.x * Techniques.bar_size() + 4.0 * (QuickBar.SIZE + Techniques.bar_size() - 1) + 12.0 + 4.0
-
 static func _style(b: Button) -> void:
 	b.focus_mode = Control.FOCUS_NONE
 	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_stylebox_override("normal", UiStyle.box(Color(0.04, 0.04, 0.037, 0.86), UiStyle.BORDER_SOFT, 1, Vector4(0, 0, 0, 0)))
-	b.add_theme_stylebox_override("hover", UiStyle.box(Color(0.13, 0.125, 0.11, 0.94), UiStyle.ACCENT_DARK, 1, Vector4(0, 0, 0, 0)))
-	b.add_theme_stylebox_override("pressed", UiStyle.box(Color(0.2, 0.18, 0.13, 0.96), UiStyle.ACCENT, 1, Vector4(0, 0, 0, 0)))
-	b.add_theme_stylebox_override("disabled", UiStyle.box(Color(0.03, 0.03, 0.028, 0.8), Color(0.15, 0.15, 0.14), 1, Vector4(0, 0, 0, 0)))
+	for entry in [["normal", "vao"], ["hover", "vao_claro"], ["pressed", "vao_uso"], ["disabled", "vao"]]:
+		b.add_theme_stylebox_override(entry[0], UiStyle.recess(entry[1], Vector4.ZERO))
 
 # --- quick bar ---------------------------------------------------------------------
 
@@ -55,23 +52,25 @@ func _slot(index: int) -> void:
 	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(tex)
-	tex.position = Vector2(6, 9)
-	tex.size = Vector2(40, 40)
-	var key_label := UiStyle.shadowed(UiStyle.label(str(index + 1), 11, UiStyle.ACCENT, "bold"))
+	tex.position = Vector2(9, 9)
+	tex.size = Vector2(42, 42)
+	var key_label := UiStyle.shadowed(UiStyle.label(str(index + 1), 12, UiStyle.MUTED, "bold"))
 	b.add_child(key_label)
-	key_label.position = Vector2(5, 2)
+	key_label.position = Vector2(8, 2)
 	var count := UiStyle.shadowed(UiStyle.label("", 13, UiStyle.TEXT, "bold"))
 	count.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	b.add_child(count)
-	count.position = Vector2(12, 38)
-	count.size = Vector2(36, 18)
-	# Thin bar along the bottom: the weapon in hand or the armor being worn.
-	var active := ColorRect.new()
-	active.color = UiStyle.ACCENT
+	count.position = Vector2(14, 34)
+	count.size = Vector2(39, 20)
+	# Rusty rim: the weapon in hand or the armor being worn.
+	var active := NinePatchRect.new()
+	active.texture = UiStyle.texture("vao_uso")
+	active.draw_center = false
+	for side in 4:
+		active.set_patch_margin(side, 8)
 	active.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(active)
-	active.position = Vector2(4, ITEM_SIZE.y - 4)
-	active.size = Vector2(ITEM_SIZE.x - 8, 2)
+	active.size = ITEM_SIZE
 	active.visible = false
 	var shine := ColorRect.new()
 	shine.color = Color(1, 0.95, 0.8, 0)
@@ -82,9 +81,23 @@ func _slot(index: int) -> void:
 	slots.append({"button": b, "texture": tex, "count": count, "active": active, "flash": shine, "item": ""})
 
 func refresh() -> void:
+	var filling: bool = ui.inventory != null and ui.inventory.is_open
+	var arranging: bool = ui.tech_window != null and ui.tech_window.visible
+	var held: bool = false
 	for i in slots.size():
 		_fill(i, game.quick_bar.at(i))
+		slots[i]["button"].visible = filling or game.quick_bar.at(i) != ""
 	refresh_techniques()
+	for i in tech_slots.size():
+		tech_slots[i]["button"].visible = arranging or game.techniques.at_slot(i) != ""
+		held = held or tech_slots[i]["button"].visible
+	_gap.visible = held
+	# Against the right edge, whatever is showing.
+	var wide: float = get_combined_minimum_size().x
+	var left: float = 1424.0 + ui.spare.x - wide
+	if size.x != wide or position.x != left:
+		size.x = wide
+		position.x = left
 
 ## How many to show on a slot: the ammunition of a ranged weapon, the stack of
 ## anything else that stacks, nothing for a weapon or armor (-1).
@@ -136,15 +149,15 @@ func flash(index: int) -> void:
 func tooltip_for(index: int) -> Control:
 	var id: String = game.quick_bar.at(index)
 	if id == "":
-		return UiStyle.tip("Espaço %d vazio" % (index + 1), "Arraste um item da mochila para cá,\nou selecione o item na mochila e aperte %d.\nQualquer item: armas, armaduras, comida, curativos." % (index + 1))
+		return UiStyle.tip("Tecla %d" % (index + 1), "Arraste um item da mochila para cá.")
 	var count: int = game.inventory.count(id)
 	var tip := UiItemTooltip.build(id, maxi(count, 1), game.inventory.equipped == id)
 	var action: String = QuickBar.action_name(game, id)
-	var hint: String = ("Clique ou [%d]: %s" % [index + 1, action.to_lower()]) if action != "" else "Fica na barra para ver quantos restam"
+	var hint: String = ("Tecla %d: %s" % [index + 1, action.to_lower()]) if action != "" else "Só mostra quantos restam"
 	if count <= 0:
-		hint = "Nenhum na mochila agora"
+		hint = "Você não tem nenhum"
 	tip.add_child(UiStyle.label(hint, 12, UiStyle.ACCENT, "medium"))
-	tip.add_child(UiStyle.label("Botão direito: tirar da barra", 12, UiStyle.DIM))
+	tip.add_child(UiStyle.label("Botão direito tira da barra", 12, UiStyle.DIM))
 	return tip
 
 # --- habilidade bar ----------------------------------------------------------------
@@ -164,24 +177,24 @@ func _technique_slot(index: int) -> void:
 		else:
 			game.player.request_technique(index)
 	)
-	var icon := UiIcon.new("golpe", UiStyle.ACCENT)
+	var icon := UiIcon.new("golpe", UiStyle.TEXT)
 	b.add_child(icon)
-	icon.position = Vector2(9, 16)
-	icon.size = Vector2(32, 32)
+	icon.position = Vector2(13, 14)
+	icon.size = Vector2(34, 34)
 	var shade := ColorRect.new()
 	shade.color = Color(0, 0, 0, 0.62)
 	shade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	b.add_child(shade)
-	shade.position = Vector2(1, 1)
-	shade.size = Vector2(TECH_SIZE.x - 2, 0)
-	var key_label := UiStyle.shadowed(UiStyle.label("", 11, UiStyle.ACCENT, "bold"))
+	shade.position = Vector2(8, 8)
+	shade.size = Vector2(TECH_SIZE.x - 14, 0)
+	var key_label := UiStyle.shadowed(UiStyle.label("", 12, UiStyle.MUTED, "bold"))
 	b.add_child(key_label)
-	key_label.position = Vector2(5, 2)
+	key_label.position = Vector2(8, 2)
 	var time := UiStyle.shadowed(UiStyle.label("", 12, UiStyle.TEXT, "bold"))
 	time.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	b.add_child(time)
-	time.position = Vector2(0, 40)
-	time.size = Vector2(TECH_SIZE.x, 16)
+	time.position = Vector2(0, 20)
+	time.size = Vector2(TECH_SIZE.x, 20)
 	add_child(b)
 	tech_slots.append({"button": b, "icon": icon, "shade": shade, "key": key_label, "time": time})
 
@@ -200,9 +213,9 @@ func refresh_techniques() -> void:
 			continue
 		var ok: bool = Techniques.problem(game.sheet, book, form_id, weapon) == ""
 		var kind: String = str(Techniques.FORMS.get(form_id, {}).get("icone", "golpe"))
-		icon.set_kind(kind, UiStyle.ACCENT if ok else UiStyle.BAD.darkened(0.2))
+		icon.set_kind(kind, UiStyle.TEXT if ok else UiStyle.BAD.darkened(0.2))
 		var ratio: float = book.recharge_ratio(form_id)
-		slot["shade"].size.y = (TECH_SIZE.y - 2.0) * ratio
+		slot["shade"].size.y = (TECH_SIZE.y - 14.0) * ratio
 		slot["time"].text = UiStyle.fmt(book.remaining(form_id), 1 if book.remaining(form_id) < 10 else 0) if ratio > 0.0 else ""
 
 func technique_tooltip(index: int) -> Control:
@@ -210,7 +223,7 @@ func technique_tooltip(index: int) -> Control:
 	var form_id: String = book.at_slot(index)
 	var key: String = game.technique_key_name(index)
 	if form_id == "":
-		return UiStyle.tip("Espaço de habilidade vazio  [%s]" % key, "T abre as habilidades; lá você põe uma na barra\ne escolhe a tecla de cada espaço.\nClique para abrir.")
+		return UiStyle.tip("Tecla %s" % key, "Aperte T para montar uma habilidade.")
 	var weapon: String = game.inventory.equipped
 	var problem: String = Techniques.problem(game.sheet, book, form_id, weapon)
 	var objs: Array = book.objects(form_id)
@@ -220,7 +233,7 @@ func technique_tooltip(index: int) -> Control:
 	else:
 		for row in Techniques.summary(Techniques.stats(game.sheet, form_id, objs, weapon), game.sheet.weapon_stats(weapon)):
 			tip.add_child(UiStyle.label("%s: %s" % [row[0], row[1]], 12, UiStyle.MUTED))
-	tip.add_child(UiStyle.label("Tecla [%s] ou clique: usar na direção do cursor" % key, 12, UiStyle.ACCENT, "medium"))
+	tip.add_child(UiStyle.label("Tecla %s" % key, 12, UiStyle.ACCENT, "medium"))
 	return tip
 
 class SlotButton extends Button:
@@ -238,4 +251,4 @@ class SlotButton extends Button:
 		return index >= 0 and data is Dictionary and data.get("type", "") == "item" and Items.DATA.has(str(data.get("id", "")))
 	func _drop_data(_at: Vector2, data: Variant) -> void:
 		hotbar.game.quick_bar.assign(index, str(data["id"]))
-		hotbar.game.message("%s no espaço %d da barra." % [Items.info(str(data["id"])).get("name", data["id"]), index + 1], 2)
+		hotbar.game.message("%s na tecla %d." % [Items.info(str(data["id"])).get("name", data["id"]), index + 1], 2)
