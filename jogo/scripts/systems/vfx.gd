@@ -158,13 +158,21 @@ static func body_point(body: Node3D, height: float = 1.15) -> Vector3:
 	var factor: float = 1.0
 	if body is DungeonEnemy:
 		factor = float(body.stats.get("scale", 1.0))
+		if body.stats.has("altura"):
+			return body.global_position + Vector3(0, float(body.stats["altura"]) * 0.9, 0)
 	return body.global_position + Vector3(0, height * factor, 0)
 
 ## A blow landing on a monster: blood (sparks off armour the weapon does not
 ## crush), the flash of the hit and, for strong blows, a bigger burst.
 static func enemy_hit(game: Node, enemy, strong: bool, through_armor: bool) -> void:
 	var at: Vector3 = body_point(enemy) + jitter(0.12)
-	if enemy.armored and not through_armor:
+	var fluid: String = str(enemy.stats.get("sangue", "x"))
+	if fluid != "x":
+		# Bones chip, embers spark.
+		shards(game, at, Color(fluid), 9 if strong else 5)
+		if fluid == "ff8a2e":
+			burst(game, "faisca", at)
+	elif enemy.armored and not through_armor:
 		burst(game, "faisca", at)
 		burst(game, "gota", at)
 	else:
@@ -172,6 +180,94 @@ static func enemy_hit(game: Node, enemy, strong: bool, through_armor: bool) -> v
 	burst(game, "impacto", at, 0.8)
 	if strong:
 		burst(game, "golpe_forte", at)
+
+## Little solid pieces that jump and fall (wood, clay, bone).
+static func shards(game: Node, pos: Vector3, color: Color, count: int) -> void:
+	if game == null or not game.is_inside_tree():
+		return
+	var node := CPUParticles3D.new()
+	var bit := BoxMesh.new()
+	bit.size = Vector3(0.07, 0.05, 0.12)
+	node.mesh = bit
+	node.material_override = _shard_material(color)
+	node.one_shot = true
+	node.explosiveness = 1.0
+	node.amount = count
+	node.lifetime = 0.6
+	node.direction = Vector3.UP
+	node.spread = 70.0
+	node.initial_velocity_min = 1.8
+	node.initial_velocity_max = 4.0
+	node.gravity = Vector3(0, -12, 0)
+	node.angular_velocity_min = -500
+	node.angular_velocity_max = 500
+	node.add_to_group("efeitos")
+	game.add_child(node)
+	node.global_position = pos
+	node.emitting = true
+	node.create_tween().tween_callback(node.queue_free).set_delay(0.8)
+
+static var _shard_materials: Dictionary = {}
+static func _shard_material(color: Color) -> StandardMaterial3D:
+	if not _shard_materials.has(color):
+		var mat := StandardMaterial3D.new()
+		mat.albedo_color = color
+		if color.r > 0.95:
+			mat.emission_enabled = true
+			mat.emission = color
+		_shard_materials[color] = mat
+	return _shard_materials[color]
+
+## A short light (explosions).
+static func flash_light(game: Node, pos: Vector3, color: Color, energy: float, reach: float) -> void:
+	var light := OmniLight3D.new()
+	light.light_color = color
+	light.light_energy = energy
+	light.omni_range = reach
+	game.add_child(light)
+	light.global_position = pos
+	var fade := light.create_tween()
+	fade.tween_property(light, "light_energy", 0.0, 0.3)
+	fade.tween_callback(light.queue_free)
+
+## The spark of the lightning nail, from one monster to the next.
+static func bolt(game: Node, from: Vector3, to: Vector3) -> void:
+	var mesh := ImmediateMesh.new()
+	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
+	for i in 9:
+		var p: Vector3 = from.lerp(to, i / 8.0)
+		if i > 0 and i < 8:
+			p += jitter(0.22)
+		mesh.surface_add_vertex(p + Vector3(0, 0.05, 0))
+		mesh.surface_add_vertex(p - Vector3(0, 0.05, 0))
+	mesh.surface_end()
+	var node := MeshInstance3D.new()
+	node.mesh = mesh
+	node.material_override = Visuals.material(Color(0.75, 0.95, 1.0, 0.95), true)
+	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	game.add_child(node)
+	flash_light(game, to, Color("bfeaff"), 2.0, 5.0)
+	node.create_tween().tween_callback(node.queue_free).set_delay(0.12)
+
+## The damage of a blow, rising from the monster.
+static func number(game, enemy, amount: float, strong: bool) -> void:
+	if game.test_mode or not game.show_numbers or amount < 0.5 or not enemy.visible:
+		return
+	var label := Label3D.new()
+	label.text = str(roundi(amount))
+	label.font = UiStyle.font("bold")
+	label.font_size = 44 if strong else 32
+	label.pixel_size = 0.0085
+	label.billboard = BaseMaterial3D.BILLBOARD_ENABLED
+	label.no_depth_test = true
+	label.outline_size = 10
+	label.modulate = Color("ffd27a") if strong else Color("f2ead8")
+	label.outline_modulate = Color(0, 0, 0, 0.9)
+	game.add_child(label)
+	label.global_position = body_point(enemy, 1.75) + Vector3(_rng.randf_range(-0.3, 0.3), 0, _rng.randf_range(-0.3, 0.3))
+	var rise := label.create_tween()
+	rise.tween_property(label, "position:y", label.position.y + 0.8, 0.55).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
+	rise.tween_callback(label.queue_free)
 
 ## Dust kicked up at the feet (dodge, dash, a blow on the ground).
 static func dust(game: Node, pos: Vector3, count: int = 1, spread: float = 0.25, size: float = 1.0) -> void:
