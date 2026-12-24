@@ -62,6 +62,10 @@
     [
      "parede_d",
      1
+    ],
+    [
+     "parede_e",
+     1
     ]
    ],
    "pisos": [
@@ -140,13 +144,15 @@
      "corrompido": 5,
      "sanguessuga": 3,
      "espreitador": 3,
-     "brutamontes": 2
+     "brutamontes": 2,
+     "caranguejo": 2
     },
     {
      "corrompido": 4,
      "sanguessuga": 3,
      "espreitador": 4,
-     "brutamontes": 3
+     "brutamontes": 3,
+     "caranguejo": 3
     }
    ],
    "elite": "guardiao",
@@ -239,18 +245,22 @@
    "paredes": [
     [
      "parede_a",
-     5
+     7
     ],
     [
      "parede_b",
-     3
-    ],
-    [
-     "parede_c",
      2
     ],
     [
+     "parede_c",
+     1
+    ],
+    [
      "parede_d",
+     1
+    ],
+    [
+     "parede_e",
      1
     ]
    ],
@@ -322,19 +332,22 @@
     {
      "ossada": 6,
      "arqueiro": 3,
-     "espreitador": 2
+     "espreitador": 2,
+     "tecela": 1
     },
     {
      "ossada": 5,
      "arqueiro": 3,
      "cavaleiro": 2,
-     "carpideira": 2
+     "carpideira": 2,
+     "tecela": 2
     },
     {
      "ossada": 4,
      "arqueiro": 3,
      "cavaleiro": 3,
-     "carpideira": 3
+     "carpideira": 3,
+     "tecela": 3
     }
    ],
    "elite": "cavaleiro",
@@ -427,11 +440,11 @@
    "paredes": [
     [
      "parede_a",
-     5
+     7
     ],
     [
      "parede_b",
-     3
+     2
     ],
     [
      "parede_c",
@@ -439,7 +452,11 @@
     ],
     [
      "parede_d",
-     2
+     1
+    ],
+    [
+     "parede_e",
+     1
     ]
    ],
    "pisos": [
@@ -517,13 +534,15 @@
      "fuligem": 5,
      "brasa": 4,
      "fundido": 2,
-     "ferreiro": 1
+     "ferreiro": 1,
+     "artilheiro": 2
     },
     {
      "fuligem": 4,
      "brasa": 4,
      "fundido": 3,
-     "ferreiro": 2
+     "ferreiro": 2,
+     "artilheiro": 3
     }
    ],
    "elite": "ferreiro",
