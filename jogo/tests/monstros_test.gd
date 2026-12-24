@@ -69,6 +69,7 @@ func run() -> void:
 func clean() -> void:
 	for group in ["projeteis", "perigos"]:
 		for x in get_nodes_in_group(group):
+			x.set_physics_process(false)
 			x.queue_free()
 	for e in game.enemies.duplicate():
 		e.set_physics_process(false)
@@ -134,8 +135,8 @@ func close(blow: Dictionary) -> bool:
 
 func blows_of(kind: String) -> void:
 	var known: Dictionary = EnemyTypes.blows(kind)
-	var near_ones: Array = known.values().filter(close)
-	check(known.size() >= 2 and not near_ones.is_empty(), "%s sabe %d golpes (%s)" % [kind, known.size(), ", ".join(known.keys())])
+	var short_ones: Array = known.values().filter(func(b): return str(b.get("tipo", "")) == "curto")
+	check(known.size() >= 2 and not short_ones.is_empty(), "%s sabe %d golpes (%s)" % [kind, known.size(), ", ".join(known.keys())])
 	for blow in known.values():
 		var id: String = blow["id"]
 		if close(blow):
@@ -143,7 +144,7 @@ func blows_of(kind: String) -> void:
 		elif str(blow["passos"][0]["acao"]) in ["bote", "investida", "lingua"]:
 			await bodies(kind, blow)
 	# Stunned with the arm up: the blow does not come out.
-	var e := stage(kind, near_ones[0]["id"], 1.3)
+	var e := stage(kind, short_ones[0]["id"], 1.3)
 	await frames(12)
 	var raised: bool = e.windup > 0
 	e.boss = false
@@ -176,7 +177,7 @@ func claws(kind: String, blow: Dictionary) -> void:
 			health = p.health
 		if e.blow.is_empty():
 			break
-	check(not hits.is_empty() and clean_until and lights, "%s: avisa e fere na frente quando a garra chega (começa a %.2f m)" % [note, far])
+	check(not hits.is_empty() and clean_until and lights, "%s: avisa e fere na frente quando a garra chega (começa a %.2f m%s)" % [note, far, "" if clean_until and lights else "; antes da hora %s %s" % [hits, lights]])
 	# Out of the way when it comes down: beside and behind.
 	for spot in [["ao lado", Vector3(0.2, 0, 1.25)], ["atrás", Vector3(1.25, 0, 0)]]:
 		e = stage(kind, id, minf(far - 0.1, 1.6))
@@ -203,7 +204,7 @@ func claws(kind: String, blow: Dictionary) -> void:
 			steer(Vector3(-0.4, 0, 1))
 			p.dodge())
 	hurt = hurt.filter(func(h): return h[1] == 0)
-	check(rolled[0] and hurt.is_empty(), "%s: rolar no clarão escapa" % note)
+	check(rolled[0] and hurt.is_empty(), "%s: rolar no clarão escapa %s" % [note, hurt if not hurt.is_empty() else ""])
 	# Walking back from the start: simple blows do not catch it.
 	if str(blow.get("tipo", "")) == "curto":
 		e = stage(kind, id, far - 0.1)
