@@ -158,6 +158,7 @@ func _ready() -> void:
 	ui = DungeonUI.new()
 	ui.game = self
 	add_child(ui)
+	add_child(HitboxDebug.new(self))
 	inventory.changed.connect(on_inventory_changed)
 	quick_bar.changed.connect(ui.update_hud)
 	set_camera_mode(str(load_setting("video", "camera", GameCamera.ISO)), false)
