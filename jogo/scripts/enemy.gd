@@ -345,7 +345,9 @@ func _physics_process(delta: float) -> void:
 	if rush_time > 0:
 		_rush(delta)
 		return
-	if stagger > 0 and blow.is_empty():
+	if stagger > 0:
+		if not blow.is_empty():
+			cancel_blow()  # thrown or pulled by something else
 		velocity = impulse
 		velocity.y = -2
 		move_and_slide()
@@ -689,7 +691,7 @@ func make_sweep(anim_name: String):
 		if side != "":
 			var length: float = animator.get_animation(anim_name).length
 			var middle: float = MonsterAnims.impact(str(stats.get("model", "")), anim_name) * length
-			return BodySweep.of(self, func(t: float) -> Array: return MonsterAnims.hands(self, anim_name, t, side), Vector2(middle - Hitbox.BEFORE * length, middle + Hitbox.AFTER * length))
+			return BodySweep.of(self, func(t: float) -> Array: return MonsterAnims.hands(self, anim_name, t, side), Vector2(middle - MonsterAnims.BEFORE * length, middle + MonsterAnims.AFTER * length))
 		return Swing.of_monster(self, anim_name, animator.get_animation(anim_name).length)
 	if creature:
 		return BodySweep.of(self, func(_t: float) -> Array: return creature.strike_capsules(), Vector2(0.0, DART + HOLD))
@@ -766,7 +768,7 @@ func _tick_blow(delta: float, player, can_see: bool) -> void:
 ## While it raises the blow it still turns after the adventurer, a little.
 func _track(delta: float, player, can_see: bool, action: String) -> void:
 	var late: float = _strike_time + 0.04
-	var turn: float = float(stats.get("giro", TRACK))
+	var turn: float = float(stats.get("vira", TRACK))
 	if action in ["tiro", "teia", "lingua", "leque"]:
 		late = 0.22
 		turn = 6.0
@@ -906,7 +908,7 @@ func cancel_blow() -> void:
 	blow = {}
 	windup = 0
 	_after = -1.0
-	if rush_time > 0:
+	if alive and not down:
 		collision_mask = 1 | 2 | 4
 	rush_time = 0
 	leaping = false
@@ -940,7 +942,10 @@ func _touch(player, _point: Vector3, direction: Vector3) -> void:
 func _wound(player, amount: float, from: Vector3, s: Dictionary = {}, blockable: bool = true) -> void:
 	var before: float = player.health
 	_landing = true
-	player.receive_damage(amount, from, blockable)
+	if player.receive_damage.get_argument_count() > 3:
+		player.receive_damage.call(amount, from, blockable, self)
+	else:
+		player.receive_damage(amount, from, blockable)
 	_landing = false
 	if player.health >= before:
 		if alive and game.relics.on("guarda") and player.can_block():
@@ -1127,6 +1132,10 @@ func _animate_creature(delta: float) -> void:
 
 ## The body gives to a blow in the direction it came from and swings back.
 func _sway(delta: float) -> void:
+	if int(get_meta("caido_ate", -1)) > Engine.get_physics_frames():
+		_tilt = Vector2.ZERO  # lying on the floor (TechniqueMoves)
+		_tilt_speed = Vector2.ZERO
+		return
 	if _tilt == Vector2.ZERO and _tilt_speed == Vector2.ZERO:
 		return
 	_tilt_speed += (-_tilt * 150.0 - _tilt_speed * 15.0) * delta
