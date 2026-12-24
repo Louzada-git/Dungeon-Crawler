@@ -1,5 +1,14 @@
 # Fundo — guia e novidades
 
+## Fundo: tela e textos novos (24/12/2026)
+
+- **Tela refeita.** Vida, fôlego e arma embaixo à esquerda; itens e habilidades embaixo à direita, só os que têm alguma coisa; nome e vida do chefe em cima. A barra lateral e as barras do alto saíram: cada janela abre pela tecla (I mochila, H saúde, P proficiências, T habilidades, M mapa, Esc controles).
+- **Textos reescritos**, curtos e diretos: itens, relíquias, habilidades, lápides, avisos e menus.
+- **Sem câmera lenta** nos golpes.
+- **Sombra redonda de tamanho fixo** embaixo de cada corpo. A do lampião crescia a cada passo.
+- **Tela inteira em 16:9**, sem faixas pretas dos lados.
+- Corrigido: a luz do lampião sumia por um instante em luta cheia de faísca; um quadrado azulado em volta das faíscas em terceira pessoa.
+
 ## Fundo: combate de verdade (24/12/2026)
 
 - **Hitbox no lugar de área.** Cada golpe acompanha a arma quadro a quadro e só acerta quem ela encosta, na hora em que encosta. O giro virou giro, o martelo só acerta onde a cabeça bate, e a lança só fura quem está na linha. O cabo bate fraco. F3 mostra as hitboxes.
@@ -302,21 +311,17 @@ Primeiro protótipo visual, com repetição de materiais e animações ainda sim
 
 Próxima etapa sugerida: refinar peso do movimento e ataque, melhorar ocultação de paredes e preencher as salas com detalhes de uso e desgaste.
 
-## HUD no estilo Project Zomboid — 13/10/2026
+## Mochila e janelas
 
-- **Barra lateral** (esquerda): mochila, condição física, mapa e pausa, com a tecla de cada um.
-- **Mochila e Arredores** (alto): recolhidas, mostram peso com barra e o recipiente mais próximo; clique ou I para abrir. Abertas, viram tabelas com ícone de cada item, categoria, quantidade e peso. Clique no cabeçalho para ordenar.
+- **Mochila e o que está em volta** (I): tabelas com ícone de cada item, categoria, quantidade e peso. Clique no cabeçalho para ordenar.
   - **Clique duplo**: usa, equipa ou guarda a arma (mochila) e pega a pilha (arredores).
   - **Botão direito**: menu com as ações do item.
   - **Arrastar** entre as janelas: pega ou guarda a pilha inteira.
   - **Guardar em baús**: agora dá para deixar itens em baús, não só tirar. Baús vazios também abrem com E.
-  - Abas à direita da janela Arredores alternam entre os recipientes próximos.
+  - Abas à direita da janela alternam entre os recipientes próximos.
   - Passe o mouse sobre um item para ver peso, efeito e, nas armas, dano, alcance, fôlego, preparação e alvos.
-- **Condição** (alto à direita): vida, fôlego, saciedade e carga com barras. Clique para abrir a janela de condição.
-- **Indicadores de estado** (lateral direita): aparecem só quando a situação existe no jogo — sangrando, ferido, com fome, ofegante/exausto, carga pesada, perseguido, no abrigo, selo recuperado. A dica de cada um mostra a regra real.
-- **Condição física** (H): aba Saúde com silhueta, barras e tratamentos; aba Personagem com arma, área, objetivo e contadores. Não pausa o jogo.
-- **Em mãos** (embaixo à esquerda), **barra rápida** 1-2-3 com quantidades, aviso de ação com a tecla, mensagens e borda vermelha com vida baixa.
-- Fonte Inter (licença livre) e ícones dos itens gerados a partir dos modelos do próprio jogo.
+- **Estados** (em cima da vida): sangrando, ferido, com fome, exausto, sobrecarregado, perseguido, no abrigo. Aparecem em palavras, e a dica de cada um mostra a regra.
+- **Saúde** (H): aba Saúde com silhueta, barras e tratamentos; aba Personagem com arma, área, objetivo e contadores. Não pausa o jogo.
 
 ## Gameplay atualizada
 
