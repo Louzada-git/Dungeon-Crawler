@@ -2901,6 +2901,170 @@
    "model": "dente_ouro",
    "name": "ITEM_DENTE_OURO_NOME",
    "description": "ITEM_DENTE_OURO_DESC"
+  },
+  "maca_carcereiro": {
+   "tag": "ARMA",
+   "weight": 3.4,
+   "damage": 29.0,
+   "range": 1.3,
+   "cost": 9.5,
+   "cooldown": 0.6,
+   "windup": 0.26,
+   "impacto": 0.4,
+   "style": "slash",
+   "angle": 40.0,
+   "targets": 1,
+   "crush": 1.4,
+   "stagger": 0.7,
+   "knockback": 4.0,
+   "bleed": {
+    "dps": 5.0,
+    "time": 5.0
+   },
+   "valor": 220,
+   "classe": "media",
+   "proficiencias": [
+    "contundentes",
+    "maca"
+   ],
+   "maos": 1,
+   "animacao": "golpe_maca",
+   "name": "ITEM_MACA_CARCEREIRO_NOME",
+   "description": "ITEM_MACA_CARCEREIRO_DESC",
+   "unico": {
+    "ferida": 0.5
+   },
+   "model": "maca_carcereiro"
+  },
+  "malho_capataz": {
+   "tag": "ARMA",
+   "weight": 9.5,
+   "damage": 74.0,
+   "range": 1.7,
+   "cost": 19.0,
+   "cooldown": 1.55,
+   "windup": 0.72,
+   "impacto": 0.5,
+   "style": "smash",
+   "area_offset": 1.4,
+   "area_radius": 1.9,
+   "targets": 7,
+   "crush": 1.4,
+   "stagger": 1.3,
+   "knockback": 7.0,
+   "valor": 320,
+   "classe": "pesada",
+   "proficiencias": [
+    "contundentes",
+    "martelo"
+   ],
+   "maos": 2,
+   "animacao": "pancada_martelo",
+   "name": "ITEM_MALHO_CAPATAZ_NOME",
+   "description": "ITEM_MALHO_CAPATAZ_DESC",
+   "porte": "duas",
+   "unico": {
+    "tremor": 3
+   },
+   "model": "malho_capataz"
+  },
+  "montante_abade": {
+   "tag": "ARMA",
+   "weight": 5.5,
+   "damage": 52.0,
+   "range": 1.9,
+   "cost": 15.0,
+   "cooldown": 1.04,
+   "windup": 0.45,
+   "impacto": 0.45,
+   "classe": "pesada",
+   "style": "slash",
+   "angle": 80.0,
+   "targets": 4,
+   "knockback": 4.5,
+   "proficiencias": [
+    "laminas",
+    "espadas",
+    "montante"
+   ],
+   "maos": 2,
+   "animacao": "golpe_montante",
+   "name": "ITEM_MONTANTE_ABADE_NOME",
+   "description": "ITEM_MONTANTE_ABADE_DESC",
+   "valor": 340,
+   "porte": "duas",
+   "unico": {
+    "sela": true,
+    "vida": 6.0
+   },
+   "model": "montante_abade",
+   "escala_modelo": 1.12
+  },
+  "foice_prioresa": {
+   "tag": "ARMA",
+   "weight": 4.0,
+   "damage": 43.0,
+   "range": 1.8,
+   "cost": 13.0,
+   "cooldown": 1.0,
+   "windup": 0.42,
+   "impacto": 0.44,
+   "style": "slash",
+   "angle": 85.0,
+   "targets": 4,
+   "bleed": {
+    "dps": 4.0,
+    "time": 3.0
+   },
+   "valor": 380,
+   "classe": "pesada",
+   "proficiencias": [
+    "hastes",
+    "foice"
+   ],
+   "maos": 2,
+   "animacao": "golpe_foice",
+   "name": "ITEM_FOICE_PRIORESA_NOME",
+   "description": "ITEM_FOICE_PRIORESA_DESC",
+   "porte": "haste",
+   "unico": {
+    "ceifa": 0.55
+   },
+   "model": "foice_prioresa",
+   "escala_modelo": 1.14
+  },
+  "martelo_fornalha": {
+   "tag": "ARMA",
+   "weight": 3.8,
+   "damage": 48.0,
+   "range": 1.6,
+   "cost": 12.0,
+   "cooldown": 0.95,
+   "windup": 0.42,
+   "impacto": 0.47,
+   "style": "smash",
+   "area_offset": 1.1,
+   "area_radius": 1.2,
+   "targets": 4,
+   "crush": 1.4,
+   "stagger": 0.9,
+   "knockback": 5.0,
+   "valor": 420,
+   "classe": "media",
+   "proficiencias": [
+    "contundentes",
+    "martelo"
+   ],
+   "maos": 2,
+   "animacao": "pancada_martelo",
+   "name": "ITEM_MARTELO_FORNALHA_NOME",
+   "description": "ITEM_MARTELO_FORNALHA_DESC",
+   "porte": "duas",
+   "unico": {
+    "queima": 7.0,
+    "brasa": 26.0
+   },
+   "model": "martelo_fornalha"
   }
  }
 }
