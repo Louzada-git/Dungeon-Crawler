@@ -11,7 +11,7 @@ const DELAY_PER_KG: float = 0.1
 ## Only the finisher's recovery carries the weight (see Techniques.step).
 const DODGE_AFTER: float = 0.22
 const TECHNIQUE_AFTER: float = 0.30
-const LINK_AFTER := Vector2(0.60, 0.78)
+const LINK_AFTER := Vector2(0.65, 0.80)
 ## Share of the preparation in which a dodge still calls the blow off.
 const FEINT: float = 0.40
 ## Pause after a blow in which the sequence still goes on.
@@ -682,6 +682,9 @@ func _start_blow(weapon: Dictionary, index: int, late: float = 0.0, steering: bo
 	_run_fx = 0.0
 	if step.get("corre",false):
 		_lunge_span = Vector2(0.0,maxf(windup+0.05,length*0.9))
+	elif _lunge < 0.0:
+		# Leaving: the blade cuts first, the hop back goes with it.
+		_lunge_span = Vector2(windup*0.9,windup+0.30)
 	else:
 		_lunge_span = Vector2(0.0 if running else windup*0.35,windup+0.05)
 	Vfx.cut_trail(Color(1.0,0.86,0.58) if finishing() else Color(0.95,0.93,0.86))
@@ -881,7 +884,8 @@ func _stride(delta: float, direction: Vector3) -> Vector3:
 ## step of a blow stops there, it neither goes through nor pushes.
 func room_ahead(way: Vector3) -> float:
 	var room: float = INF
-	var keep: float = clampf(float(attack_weapon.get("range",1.5))*0.3,0.25,0.7)
+	var fist: bool = attack_item == "" or attack_weapon.get("punho",false)
+	var keep: float = 0.12 if fist else clampf(float(attack_weapon.get("range",1.5))*0.3,0.25,0.7)
 	for enemy in game.enemies:
 		if not is_instance_valid(enemy) or not enemy.alive:
 			continue
