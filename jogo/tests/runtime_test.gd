@@ -1262,6 +1262,13 @@ func test_proficiencies() -> void:
 	p.refresh_weapon()
 	game.ui.close_all()
 
+## Physics ticks until `done` (or two seconds).
+func wait_until(done: Callable) -> void:
+	for i in 120:
+		if done.call():
+			return
+		await get_tree().physics_frame
+
 func ready_player(p) -> void:
 	p.cooldown = 0
 	p.attack_timer = 0
@@ -1688,7 +1695,6 @@ func test_techniques() -> void:
 	var rush: Dictionary = Techniques.step(Techniques.stats(sheet,"investida",[],"spear"),0)
 	check(p.use_technique(3,false) and rush["corre"] and is_equal_approx(rush["passo"],3.2),"Investida sai e corre 3,2 m")
 	game.resolve_player_attack()
-	p.dash_time = 0
 	ready_player(p)
 	check(not p.use_technique(0,false),"Habilidade de corte não sai com a lança")
 	inv.equip("sword")
@@ -1977,17 +1983,18 @@ func test_balance() -> void:
 	if p.animator:
 		p.animator.speed_scale = 0.45
 	check(p.attack(),"Golpe para medir o delay")
-	check(is_equal_approx(p.attack_wait,float(w["windup"])) and is_equal_approx(p.cooldown,cycle+float(w["weight"])*0.1) and is_equal_approx(p.attack_timer,cycle*0.9),"Golpe inteiro como nos dados, mais 0,1 s por kg antes do próximo golpe; a lentidão não conta o peso")
-	check(is_equal_approx(p.dodge_lock,float(w["windup"])+(cycle-float(w["windup"]))*0.5),"Esquiva volta na metade do delay depois do golpe")
-	check(not p.dodge(),"Sem esquiva antes da metade do delay")
+	check(is_equal_approx(p.attack_wait,float(w["windup"])) and is_equal_approx(p.cooldown,cycle) and is_equal_approx(p.attack_timer,p.cooldown),"Primeiro golpe da sequência como nos dados, sem espera escondida; o peso fica para o finalizador")
+	check(p.dodge_lock > float(w["windup"]) and p.dodge_lock < float(w["windup"])+(cycle-float(w["windup"]))*0.6,"Esquiva volta cedo, logo depois do corte")
 	if p.animator and p.animator.is_playing():
 		var anim: Animation = p.animator.get_animation(p.animator.current_animation)
 		var at: float = Animacoes.impact(DungeonPlayer.MODEL,p.animator.current_animation,float(w["impacto"]))
 		check(is_equal_approx(p.animator.get_playing_speed(),anim.length/(float(w["windup"])/at)),"Animação do golpe acerta no fim do preparo, mesmo saindo de uma caminhada lenta (dura preparo / impacto da animação)")
 	p.set_physics_process(true)
-	await get_tree().create_timer(p.dodge_lock+0.03).timeout
+	await wait_until(func(): return p.attack_wait < 0.05)
+	check(not p.dodge(),"Sem esquiva no fim do preparo nem no corte")
+	await wait_until(func(): return p.dodge_lock <= 0.0)
 	var still_slow: bool = p.attack_timer > 0.0
-	check(still_slow and p.dodge() and p.attack_timer == 0.0,"Esquiva na metade do delay corta a lentidão do golpe")
+	check(still_slow and p.dodge() and p.attack_timer == 0.0,"Esquiva corta a recuperação do golpe")
 	p.set_physics_process(false)
 	var delays: Dictionary = {}
 	for id in ["adaga","katana","sword","maca","montante","martelo","besta"]:
@@ -2002,7 +2009,8 @@ func test_balance() -> void:
 	var hammer_stats: Dictionary = sheet.weapon_stats("martelo")
 	check(p.attack(),"Golpe de martelo")
 	game.resolve_player_attack()
-	check(is_equal_approx(DungeonPlayer.weight_delay(hammer_stats),0.65) and is_equal_approx(p.cooldown,float(hammer_stats["cooldown"])+0.65),"Martelo (6,5 kg): 0,65 s a mais até o próximo golpe")
+	var last_blow: Dictionary = Combo.steps(hammer_stats,p.animator)[-1]
+	check(is_equal_approx(DungeonPlayer.weight_delay(hammer_stats),0.65) and is_equal_approx(DungeonPlayer.weight_delay(p.attack_weapon),0.0) and is_equal_approx(DungeonPlayer.recovery_of(last_blow),float(last_blow["cooldown"])-float(last_blow["windup"])+0.65),"Martelo (6,5 kg): 0,65 s a mais depois do finalizador")
 	# Right after the swing ends: free to move and dodge, not yet to strike.
 	p.attack_wait = 0.0
 	p.attack_timer = 0.0

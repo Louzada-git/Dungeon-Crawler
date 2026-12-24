@@ -192,8 +192,9 @@ func fight(target: DungeonEnemy) -> void:
 		steer(along(target.position))
 	else:
 		steer(Vector3.ZERO)
-	if gap < 2.1 + float(target.stats.get("radius", 0.4)) * 0.5 and p.cooldown <= 0 and p.stamina > 20 and sees:
-		p.attack()
+	if gap < 2.1 + float(target.stats.get("radius", 0.4)) * 0.5 and Fighter.ready(p) and p.stamina > 20 and sees:
+		p.test_aim = to.normalized()
+		p.request_attack()
 
 func along(goal: Vector3) -> Vector3:
 	var path: Array[Vector2i] = game.layout.route(p.position, goal)

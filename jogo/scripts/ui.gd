@@ -8,10 +8,10 @@ const HELP_ROWS := [
 	[["W", "A", "S", "D"], "Mover (setas também)"],
 	[["Shift"], "Correr — gasta fôlego"],
 	[["Espaço"], "@esquiva"],
-	[["Botão dir."], "Mirar e erguer a guarda"],
+	[["Botão dir."], "Mirar e erguer a guarda  ·  na hora do golpe, apara"],
 	[["Mouse"], "Terceira pessoa: virar a câmera  ·  Alt solta o cursor"],
 	[["C"], "Andar furtivo (agachado)"],
-	[["Botão esq."], "Atacar na direção do cursor"],
+	[["Botão esq."], "Atacar na direção do cursor  ·  segure para a sequência"],
 	[["E"], "Vasculhar, abrir, ler, beber, descansar"],
 	[["I", "Tab"], "Mochila (pausa o jogo)"],
 	[["M"], "Mapa explorado (pausa o jogo)"],
@@ -701,7 +701,7 @@ func _input(event: InputEvent) -> void:
 			return
 		var tech_slot: int = game.technique_slot_for_key(event.physical_keycode)
 		if not any_panel() and tech_slot >= 0:
-			game.player.use_technique(tech_slot)
+			game.player.request_technique(tech_slot)
 			get_viewport().set_input_as_handled()
 			return
 		if event.physical_keycode == KEY_H:
@@ -803,6 +803,7 @@ func _build_crosshair() -> void:
 	)
 	hud.add_child(crosshair)
 	crosshair.visible = false
+	hud.add_child(UiCombo.new(game))
 
 func psx_label() -> String:
 	return "Filtro PSX: %s" % PsxFilter.NAMES[game.psx.strength]

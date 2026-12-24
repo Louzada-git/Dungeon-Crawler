@@ -40,8 +40,22 @@ void vertex() {
 }
 void fragment() {
 	vec4 c = texture(sheet, UV) * tint;
-	ALBEDO = c.rgb;
 	ALPHA = c.a * fade;
+	ALBEDO = c.rgb;
+	LIGHT_ADDED
+}
+"""
+## Light added over the scene. Not "blend_add": the Compatibility renderer
+## sometimes draws the first additive object of a frame opaque (white boxes),
+## because the light passes leave its blend state behind. Premultiplied colour
+## with hardly any alpha gives the same picture and never fails.
+const ADDED := "ALBEDO = c.rgb * ALPHA; ALPHA *= 0.12;"
+const TRAIL_SHADER := """
+shader_type spatial;
+render_mode unshaded, cull_disabled, depth_draw_never, shadows_disabled, blend_premul_alpha;
+void fragment() {
+	ALBEDO = COLOR.rgb * COLOR.a;
+	ALPHA = COLOR.a * 0.35;
 }
 """
 
@@ -68,7 +82,7 @@ static func duration(id: String) -> float:
 static func _shader(additive: bool) -> Shader:
 	if not _shaders.has(additive):
 		var shader := Shader.new()
-		shader.code = SHADER.replace("BLEND", "blend_add" if additive else "blend_mix")
+		shader.code = SHADER.replace("BLEND", "blend_premul_alpha" if additive else "blend_mix").replace("LIGHT_ADDED", ADDED if additive else "")
 		_shaders[additive] = shader
 	return _shaders[additive]
 
@@ -285,51 +299,96 @@ static func dust_ring(game: Node, center: Vector3, radius: float) -> void:
 
 
 ## Seconds the blade trail takes to fade (captures hold it longer).
-static var trail_time: float = 0.18
+static var trail_time: float = 0.22
 
-## Pale trail of the blade over the swept part of the swing (the same capsules
-## the hitbox used), fading quickly.
+## The trail still growing (one blow at a time) and the colour of the next one.
+static var _trail: Trail
+static var _trail_material: ShaderMaterial
+static var _trail_tint := Color(0.95, 0.93, 0.86)
+
+## The next capsules begin another trail, in this colour (a new blow).
+static func cut_trail(tint: Color = Color(0.95, 0.93, 0.86)) -> void:
+	_trail = null
+	_trail_tint = tint
+
+## Trail of the blade: each call brings the capsules swept in one tick (the same
+## the hitbox used) and they join one ribbon that is born at the edge, narrows
+## toward the tip and fades from its oldest end.
 static func swing_trail(game: Node, samples: Array) -> void:
-	if samples.size() < 2:
+	if samples.is_empty() or game == null or not game.is_inside_tree():
 		return
-	var mesh := ImmediateMesh.new()
-	var mat := StandardMaterial3D.new()
-	mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mat.vertex_color_use_as_albedo = true
-	mat.albedo_color = Color(1, 1, 1, 0.7)
-	mesh.surface_begin(Mesh.PRIMITIVE_TRIANGLES, mat)
-	var quads: int = 0
-	for i in samples.size() - 1:
-		var a: Array = samples[i]
-		var b: Array = samples[i + 1]
-		if (a[1] as Vector3).distance_to(b[1]) > 1.2:
-			continue
-		var fade0: float = float(i) / (samples.size() - 1)
-		var fade1: float = float(i + 1) / (samples.size() - 1)
-		var c0 := Color(0.95, 0.93, 0.86, 0.25 + 0.65 * fade0)
-		var c1 := Color(0.95, 0.93, 0.86, 0.25 + 0.65 * fade1)
-		var in0: Vector3 = (a[0] as Vector3).lerp(a[1], 0.45)
-		var in1: Vector3 = (b[0] as Vector3).lerp(b[1], 0.45)
-		for v in [[in0, c0], [a[1], c0], [b[1], c1], [in0, c0], [b[1], c1], [in1, c1]]:
-			mesh.surface_set_color(v[1])
-			mesh.surface_add_vertex(v[0])
-		quads += 1
-	if quads == 0:
-		mesh.surface_add_vertex(Vector3.ZERO)
-		mesh.surface_add_vertex(Vector3.ZERO)
-		mesh.surface_add_vertex(Vector3.ZERO)
-	mesh.surface_end()
-	var node := MeshInstance3D.new()
-	node.mesh = mesh
-	node.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.material_override = mat
-	game.add_child(node)
-	var fade := node.create_tween()
-	fade.tween_property(mat, "albedo_color:a", 0.0, trail_time)
-	fade.tween_callback(node.queue_free)
+	if not is_instance_valid(_trail) or _trail.is_queued_for_deletion() or not _trail.goes_on(samples[0]):
+		_trail = Trail.new()
+		_trail.tint = _trail_tint
+		game.add_child(_trail)
+	_trail.feed(samples)
 
+class Trail extends MeshInstance3D:
+	## Along the blade: where the ribbon begins, and the longest gap it joins (m).
+	const ROOT := 0.42
+	const GAP := 1.3
+	var tint := Color.WHITE
+	## [inner point, tip, seconds when the blade passed].
+	var points: Array = []
+	var clock: float = 0.0
+	var _ribbon := ImmediateMesh.new()
+
+	func _init() -> void:
+		mesh = _ribbon
+		cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		if Vfx._trail_material == null:
+			var shader := Shader.new()
+			shader.code = Vfx.TRAIL_SHADER
+			Vfx._trail_material = ShaderMaterial.new()
+			Vfx._trail_material.shader = shader
+		material_override = Vfx._trail_material
+
+	func goes_on(cap: Array) -> bool:
+		return points.is_empty() or clock - float(points[-1][2]) < 0.12 and (points[-1][1] as Vector3).distance_to(cap[1]) < GAP
+
+	func feed(samples: Array) -> void:
+		var before: float = float(points[-1][2]) if not points.is_empty() else clock
+		for i in samples.size():
+			var cap: Array = samples[i]
+			var tip: Vector3 = cap[1]
+			if not points.is_empty() and (points[-1][1] as Vector3).distance_to(tip) < 0.015:
+				continue
+			points.append([(cap[0] as Vector3).lerp(tip, ROOT), tip, lerpf(before, clock, float(i + 1) / samples.size())])
+		_draw()
+
+	func _process(delta: float) -> void:
+		clock += delta
+		while not points.is_empty() and clock - float(points[0][2]) > Vfx.trail_time:
+			points.pop_front()
+		if points.is_empty():
+			if clock > Vfx.trail_time:
+				queue_free()
+			return
+		_draw()
+
+	func _draw() -> void:
+		_ribbon.clear_surfaces()
+		if points.size() < 2:
+			return
+		_ribbon.surface_begin(Mesh.PRIMITIVE_TRIANGLES)
+		for i in points.size() - 1:
+			var a: Array = _edge(points[i])
+			var b: Array = _edge(points[i + 1])
+			# Three strips: nothing at the root, the glow, the bright line of the edge.
+			for k in 2:
+				for v in [a[k], a[k + 1], b[k + 1], a[k], b[k + 1], b[k]]:
+					_ribbon.surface_set_color(v[1])
+					_ribbon.surface_add_vertex(v[0])
+		_ribbon.surface_end()
+
+	## The ribbon at one instant of the blade: [root, near the edge, edge], each
+	## [point, colour], fainter and narrower the older it is.
+	func _edge(p: Array) -> Array:
+		var life: float = clampf(1.0 - (clock - float(p[2])) / Vfx.trail_time, 0.0, 1.0)
+		var tip: Vector3 = p[1]
+		var root: Vector3 = (p[0] as Vector3).lerp(tip, (1.0 - life) * 0.75)
+		var glow: float = pow(life, 1.5)
+		return [[root, Color(tint, 0.0)], [root.lerp(tip, 0.72), Color(tint, 0.34 * glow)], [tip, Color(tint, 0.95 * glow)]]
 
 ## Makes the torch and campfire lights tremble. One per floor; only lights
 ## near the camera are updated, a few times per second.

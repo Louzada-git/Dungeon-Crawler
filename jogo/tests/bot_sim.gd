@@ -155,9 +155,13 @@ func act(target: DungeonEnemy) -> void:
 		p.dodge()
 		return
 	steer(want)
-	if gap < 2.0 + float(target.stats.get("radius", 0.4)) * 0.5 and p.cooldown <= 0 and p.stamina > 22 and (target.windup <= 0 or target.windup > 0.45):
-		p.facing = to.normalized()
-		p.attack()
+	if gap < 2.0 + float(target.stats.get("radius", 0.4)) * 0.5 and ready(p) and p.stamina > 22 and (target.windup <= 0 or target.windup > 0.45):
+		p.test_aim = to.normalized()
+		p.request_attack()
+
+## A new sequence, or the seam of the one under way: the bot clicks in time.
+static func ready(who: DungeonPlayer) -> bool:
+	return who.cooldown <= 0 or who.link_open()
 
 ## The isometric axes for a direction on the ground.
 func steer(d: Vector3) -> void:

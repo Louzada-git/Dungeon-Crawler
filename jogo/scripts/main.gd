@@ -254,16 +254,26 @@ func spawn_enemy(kind: String, pos: Vector3, level: int, with_loot: bool = false
 	enemies.append(enemy)
 	return enemy
 
-## The picture holds for an instant when a blow lands.
-var _stops: int = 0
+## The picture holds for an instant when a blow lands, longer for heavy weapons.
+## Several bodies in one sweep share the same instant instead of adding up.
+const STOP_TOTAL := 0.12
+var _stop_from: float = -1.0
+var _stop_until: float = -1.0
 func hit_stop(seconds: float) -> void:
 	if test_mode or DisplayServer.get_name() == "headless":
 		return
-	_stops += 1
+	if seconds < 0.1 and player:
+		seconds *= player.hit_weight()
+	var now: float = Time.get_ticks_msec() * 0.001
+	if now - _stop_from > 0.25:
+		_stop_from = now
+	var until: float = minf(now + seconds, _stop_from + maxf(STOP_TOTAL, seconds))
+	if until <= _stop_until:
+		return
+	_stop_until = until
 	Engine.time_scale = 0.06
-	get_tree().create_timer(seconds, true, false, true).timeout.connect(func():
-		_stops -= 1
-		if _stops <= 0:
+	get_tree().create_timer(maxf(0.001, until - now), true, false, true).timeout.connect(func():
+		if Time.get_ticks_msec() * 0.001 >= _stop_until - 0.004:
 			Engine.time_scale = 1.0)
 
 ## Último suspiro: once per floor, the blow that would kill leaves a third of the life.
@@ -597,11 +607,17 @@ func _process(delta: float) -> void:
 	if player == null or ui == null:
 		return
 	message_time = maxf(0, message_time - delta)
+	if _mouse_attack and (not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT) or ui.any_panel()):
+		_mouse_attack = false
+		player.attack_held = false
 	discover()
 	for loot in containers:
 		loot["ring"].visible = not loot["items"].is_empty()
 	aim_marker.refresh(self)
 	ui.update_hud(true)
+
+## The held attack came from the mouse: letting go anywhere ends it.
+var _mouse_attack: bool = false
 
 func _unhandled_input(event: InputEvent) -> void:
 	if ui == null or ended or choosing_character or title_open:
@@ -619,10 +635,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event.is_action_pressed("sneak"):
 		player.toggle_sneak()
 	elif event.is_action_pressed("dodge"):
-		player.dodge()
+		player.request_dodge()
 	elif event is InputEventMouseButton and event.pressed:
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			player.request_attack()
+			player.attack_held = true
+			_mouse_attack = true
 		elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
 			camera_rig.zoom_by(-1.5)
 		elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -950,11 +968,15 @@ func on_inventory_changed() -> void:
 
 # --- combat ------------------------------------------------------------------
 
+## Ends the blow under way at once, with every step of a habilidade (tests, shots).
 func resolve_player_attack() -> void:
 	Combat.resolve_player_attack(self)
+	while player.auto_next(true) and player.next_step_now():
+		Combat.resolve_player_attack(self)
 
-func camera_impact(strength: float) -> void:
-	camera_rig.impact(strength)
+## A shake; with a direction, the picture is pushed that way and swings back.
+func camera_impact(strength: float, direction: Vector3 = Vector3.ZERO) -> void:
+	camera_rig.impact(strength, direction)
 
 func enemy_defeated(enemy: DungeonEnemy) -> void:
 	kills += 1
