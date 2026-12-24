@@ -7,7 +7,7 @@ class_name Tell
 
 const COMMON := Color("ffe2a0")
 const STRONG := Color("ff4a24")
-static var _spark: GradientTexture2D
+static var _spark: ImageTexture
 
 var _star: MeshInstance3D
 var _light: OmniLight3D
@@ -22,16 +22,15 @@ static func make(size: float) -> Tell:
 
 func _build() -> void:
 	if _spark == null:
-		var fade := Gradient.new()
-		fade.offsets = PackedFloat32Array([0.0, 0.18, 0.5, 1.0])
-		fade.colors = PackedColorArray([Color.WHITE, Color(1, 1, 1, 0.75), Color(1, 1, 1, 0.16), Color(1, 1, 1, 0)])
-		_spark = GradientTexture2D.new()
-		_spark.gradient = fade
-		_spark.width = 64
-		_spark.height = 64
-		_spark.fill = GradientTexture2D.FILL_RADIAL
-		_spark.fill_from = Vector2(0.5, 0.5)
-		_spark.fill_to = Vector2(1.0, 0.5)
+		# A soft disc with four thin rays, painted once.
+		var image := Image.create(48, 48, false, Image.FORMAT_RGBA8)
+		for y in 48:
+			for x in 48:
+				var at := (Vector2(x, y) + Vector2(0.5, 0.5)) / 24.0 - Vector2.ONE
+				var fall: float = maxf(0.0, 1.0 - at.length())
+				var ray: float = maxf(0.0, 1.0 - minf(absf(at.x), absf(at.y)) * 14.0) * fall
+				image.set_pixel(x, y, Color(1, 1, 1, clampf(pow(fall, 3.0) * 1.3 + ray * 0.8, 0.0, 1.0)))
+		_spark = ImageTexture.create_from_image(image)
 	_star = MeshInstance3D.new()
 	var mesh := QuadMesh.new()
 	mesh.size = Vector2.ONE * 0.5
