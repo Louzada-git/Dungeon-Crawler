@@ -390,6 +390,10 @@ class Escultura:
         return (img * 255).astype(np.uint8)
 
     # -------------------------------------------------------------- saída
+    def pesar(self, maciez):
+        """Quanto cada osso puxa cada vértice: a massa mais perto manda."""
+        return _pesos(self._M, np.array(self.oss, np.int64), len(self.ossos), self.V, maciez)
+
     def primitiva(self, glb, juntas=False, maciez=0.018):
         """Acrescenta malha, material e texturas ao glb; devolve a primitiva."""
         def png(a):
@@ -415,7 +419,7 @@ class Escultura:
         at = {"POSITION": glb.leitor(P.astype(np.float32), "VEC3", 5126, True), "NORMAL": glb.leitor(N.astype(np.float32), "VEC3", 5126),
               "TEXCOORD_0": glb.leitor(self.UV.astype(np.float32), "VEC2", 5126)}
         if juntas:
-            w = _pesos(self._M, np.array(self.oss, np.int64), len(self.ossos), self.V, maciez)
+            w = self.pesar(maciez)
             top = np.argsort(-w, 1)[:, :4]
             pw = np.take_along_axis(w, top, 1)
             pw = np.where(pw < 0.04, 0, pw); pw /= pw.sum(1, keepdims=True)
