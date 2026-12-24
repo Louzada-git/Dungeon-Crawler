@@ -518,7 +518,11 @@ func _guard_mind(delta: float, player, distance: float) -> void:
 	chase += delta
 	plan = _next_blow()
 	var far: bool = str(plan["passos"][0].get("acao", "golpe")) in BossMoves.FAR
-	if (distance < 12.0 and distance > float(plan.get("de", 0.0))) if far else distance <= MonsterMoves.start_at(self, plan):
+	if far and distance < float(plan.get("de", 0.0)) and chase < 1.2:
+		# Steps back to have room for the rush.
+		_circle(delta, player, toward, distance, float(plan["de"]) + 0.8)
+		return
+	if distance < 12.0 if far else distance <= MonsterMoves.start_at(self, plan):
 		if _faces(toward, 1.1):
 			_begin_attack(player)
 			return
@@ -580,7 +584,9 @@ func _shooter_mind(delta: float, player, distance: float) -> void:
 		want += toward * 0.6
 	if not _open_ground(want):
 		_side = -_side
-		want = Vector3.ZERO
+		want = -toward if distance < 4.5 and _open_ground(-toward) else Vector3.UP.cross(toward) * _side
+		if not _open_ground(want):
+			want = Vector3.ZERO
 	_go(want.normalized() * 0.8, toward, delta)
 
 ## Back to the queue: somebody else may strike.
