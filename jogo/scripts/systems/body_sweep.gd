@@ -28,6 +28,14 @@ static func of(enemy, shape_at: Callable, stretch: Vector2 = Vector2(0.0, INF)) 
 	s.span = stretch
 	return s
 
+## Does a capsule touch the adventurer? (The body is one capsule or a list.)
+static func reaches(cap: Array, player) -> bool:
+	var body: Array = Hitbox.player_body(player)
+	for part in (body if body[0] is Array else [body]):
+		if Hitbox.touches(cap, part):
+			return true
+	return false
+
 func active() -> bool:
 	return not _over and elapsed >= span.x and elapsed <= span.y
 
@@ -70,7 +78,7 @@ func _sweep(now: Array) -> void:
 
 func _touch(cap: Array) -> void:
 	var player = game.player
-	if _over or hit.has(player.get_instance_id()) or game.is_safe() or not Hitbox.touches(cap, Hitbox.player_body(player)):
+	if _over or hit.has(player.get_instance_id()) or game.is_safe() or not reaches(cap, player):
 		return
 	if not game.clear_line(attacker.global_position, player.global_position):
 		return
