@@ -48,6 +48,7 @@ static func raise_reliquary(game: DungeonGame, show: bool = true) -> void:
 	var node: Node3D = WorldBuilder.prop(game.world_root, "relicario", data["pos"])
 	data["node"] = node
 	data["body"] = Visuals.collider(game.world_root, Vector3(1.1, 1.0, 1.1), data["pos"] + Vector3(0, 0.5, 0))
+	game.layout.pathfinder.set_point_solid(data["cell"], true)
 	data["light"] = WorldBuilder.glow(game.world_root, data["pos"] + Vector3(0, 1.7, 0), Color("ffe0a0"), 2.0, 6.0)
 	if show:
 		node.position.y = -1.3
@@ -124,6 +125,7 @@ static func take(game: DungeonGame, data: Dictionary, id: String, cost: int) -> 
 			data["node"].queue_free()
 		if is_instance_valid(data.get("body")):
 			data["body"].queue_free()
+		game.layout.pathfinder.set_point_solid(data["cell"], false)
 		data["node"] = null
 		Vfx.dust_ring(game, data["pos"], 0.8)
 	game.sound.play_at("reliquia", game.player.global_position, 0.8)
