@@ -16,5 +16,9 @@ Efeitos visuais
   Sangue, clarão de acerto e golpe forte: VFX Free Pack, por CodeManu (https://codemanu.itch.io/vfx-free-pack).
   Chamas e fumaça: flipbooks gratuitos de Thomas Iché (Unity).
 
-Fonte: Inter, por The Inter Project Authors — SIL Open Font License 1.1 (ver LICENCA-FONTE-INTER.txt).
+Fontes, todas SIL Open Font License 1.1 (ver LICENCA-FONTES.txt):
+Grenze, por The Grenze Project Authors.
+Jacquard 24, por The Soft Type Project Authors.
+FundoGotica, feita a partir da Pirata One, por Rodrigo Fuenzalida e Nicolas Massi.
+Inter, por The Inter Project Authors — SIL Open Font License 1.1 (ver LICENCA-FONTE-INTER.txt).
 Engine: Godot Engine — licença MIT (ver LICENCA-GODOT.txt e AVISOS-TERCEIROS-GODOT.txt).
