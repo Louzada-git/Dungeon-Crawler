@@ -51,6 +51,8 @@ uniform float roughness = 1.0;
 uniform float metallic = 0.0;
 uniform vec3 emission : source_color = vec3(0.0);
 uniform float emission_energy = 0.0;
+uniform sampler2D emission_texture : source_color, filter_nearest_mipmap, repeat_enable;
+uniform bool use_emission_texture = false;
 uniform vec3 uv1_scale = vec3(1.0);
 uniform vec3 uv1_offset = vec3(0.0);
 uniform float snap_lines = 300.0;
@@ -73,6 +75,11 @@ void fragment() {
 	ROUGHNESS = roughness;
 	METALLIC = metallic;
 	EMISSION = emission * emission_energy;
+	if (use_emission_texture) {
+		vec3 e = texture(emission_texture, UV).rgb;
+		// Only the bright parts of the painting shine.
+		EMISSION *= e * smoothstep(0.25, 0.7, max(e.r, max(e.g, e.b)));
+	}
 }
 """
 
@@ -253,6 +260,9 @@ func psx_material(source: Material) -> Material:
 	if m.emission_enabled:
 		copy.set_shader_parameter("emission", m.emission)
 		copy.set_shader_parameter("emission_energy", m.emission_energy_multiplier)
+		if m.emission_texture != null:
+			copy.set_shader_parameter("emission_texture", m.emission_texture)
+			copy.set_shader_parameter("use_emission_texture", true)
 	copy.set_shader_parameter("uv1_scale", m.uv1_scale)
 	copy.set_shader_parameter("uv1_offset", m.uv1_offset)
 	copy.set_shader_parameter("snap_lines", LINES)
@@ -302,7 +312,7 @@ func text_pixels(height: float, camera: Camera3D, at: Vector3 = Vector3.ZERO) ->
 		# Perspective (third person): height the view covers at that distance.
 		var distance: float = maxf(0.5, camera.global_position.distance_to(at))
 		world = 2.0 * distance * tan(deg_to_rad(camera.fov) * 0.5)
-	return clampi(roundi(height * view / maxf(world, 0.01)), 9, 40)
+	return clampi(roundi(height * view / maxf(world, 0.01)), 9, 20)
 
 func _process(_delta: float) -> void:
 	if _labels.is_empty():
