@@ -396,4 +396,6 @@ if __name__ == "__main__":
     e.esculpir(5200, 0.0062).pintar(cores, 512, (), sujo)
     c.esculpir(1500, 0.0038).pintar(cores, 256)
     m.esculpir(1000, 0.0036).pintar(cores, 128)
+    # A masmorra é escura: a pintura sai mais clara do que parece certo no estúdio.
+    for x, k in ((e, 1.28), (c, 1.12), (m, 1.18)): x.img = (np.clip(x.img / 255.0 * k, 0, 1) ** 0.96 * 255).astype(np.uint8)
     gravar([e, c, m], f"/tmp/heroi/{op['prova']}.glb" if "prova" in op else HEROI)
