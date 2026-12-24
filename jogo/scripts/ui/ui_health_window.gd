@@ -19,11 +19,11 @@ var current_tab: String = "health"
 var subtitle: Label
 
 func _init(game_ref, ui_ref) -> void:
-	super._init("Condição física", UiIcon.new("pulse", UiStyle.TEXT), 400, 452)
+	super._init("Saúde", 400, 452)
 	game = game_ref
 	ui = ui_ref
 	# Right side, below the inventory windows and left of the status column.
-	position = Vector2(976, 412)
+	position = Vector2(1008, 270)
 	close_requested.connect(func(): ui.toggle_health())
 	var tab_row := HBoxContainer.new()
 	tab_row.add_theme_constant_override("separation", 2)
@@ -55,7 +55,7 @@ func _build_health_page() -> void:
 	col.add_child(UiStyle.caps("Estado geral", 10, UiStyle.DIM))
 	summary = UiStyle.label("", 17, UiStyle.TEXT, "semibold")
 	col.add_child(summary)
-	for entry in [["health", "Vida"], ["stamina", "Fôlego"], ["food", "Saciedade"]]:
+	for entry in [["health", "Vida"], ["stamina", "Fôlego"], ["food", "Comida"]]:
 		var row := VBoxContainer.new()
 		row.add_theme_constant_override("separation", 2)
 		col.add_child(row)
@@ -95,7 +95,7 @@ func _build_health_page() -> void:
 	ration_button.clip_text = true
 	ration_button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	col.add_child(ration_button)
-	var note := UiStyle.label("O desenho mostra a condição geral do corpo. Ferimentos por região ainda não são simulados.", 11, UiStyle.DIM)
+	var note := UiStyle.label("", 11, UiStyle.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = 220
 	col.add_child(note)
@@ -123,14 +123,14 @@ func _build_character_page() -> void:
 	info_grid.add_theme_constant_override("h_separation", 16)
 	info_grid.add_theme_constant_override("v_separation", 6)
 	page.add_child(info_grid)
-	for entry in [["weapon", "Em mãos"], ["armor", "Armadura"], ["damage", "Dano / alcance"], ["cost", "Fôlego por golpe"], ["area", "Área atual"], ["objective", "Objetivo"], ["depth", "Andar mais fundo"], ["coins", "Moedas"], ["kills", "Monstros derrotados"], ["hits", "Golpes recebidos"], ["load", "Carga"]]:
+	for entry in [["weapon", "Em mãos"], ["armor", "Armadura"], ["damage", "Dano / alcance"], ["cost", "Fôlego por golpe"], ["area", "Área atual"], ["objective", "Objetivo"], ["depth", "Andar mais fundo"], ["coins", "Moedas"], ["kills", "Monstros mortos"], ["hits", "Golpes levados"], ["load", "Carga"]]:
 		info_grid.add_child(UiStyle.label(entry[1], 13, UiStyle.DIM))
 		var value := UiStyle.label("", 13, UiStyle.TEXT, "medium")
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		value.custom_minimum_size.x = 180
 		info_grid.add_child(value)
 		info_values[entry[0]] = value
-	var note := UiStyle.label("Proficiências e técnicas aparecerão aqui quando forem implementadas.", 11, UiStyle.DIM)
+	var note := UiStyle.label("", 11, UiStyle.DIM)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	note.custom_minimum_size.x = 360
 	page.add_child(note)
@@ -140,7 +140,7 @@ func _show_tab(id: String) -> void:
 	for key in pages:
 		pages[key].visible = key == id
 		var active: bool = key == id
-		tabs[key].add_theme_stylebox_override("normal", UiStyle.box(UiStyle.TITLE_HOVER if active else Color(0.07, 0.07, 0.065, 0.9), UiStyle.ACCENT if active else UiStyle.BORDER_SOFT, 1, Vector4(12, 3, 12, 4)))
+		tabs[key].add_theme_stylebox_override("normal", UiStyle.slab("placa_presa" if active else "placa"))
 		tabs[key].add_theme_color_override("font_color", UiStyle.ACCENT if active else UiStyle.MUTED)
 	refresh()
 	# Pages differ in height; drop the size the other page left behind.
@@ -177,30 +177,30 @@ func refresh() -> void:
 			rows[key][1].max_value = top
 			rows[key][1].value = v
 			UiStyle.set_bar_color(rows[key][1], UiStyle.value_color(v / top))
-		bleed_value.text = ("Sim  ·  −%s vida/s" % UiStyle.fmt(DungeonPlayer.BLEED_PER_SECOND, 1)) if p.bleeding else "Não"
+		bleed_value.text = ("%s de vida por segundo" % UiStyle.fmt(DungeonPlayer.BLEED_PER_SECOND, 1)) if p.bleeding else "Não"
 		UiStyle.set_color(bleed_value, UiStyle.BAD if p.bleeding else UiStyle.GOOD)
 		var w: float = game.inventory.weight()
-		load_value.text = "%s kg  ·  %s" % [UiStyle.fmt(w), "normal" if w <= game.inventory.comfort else "pesada"]
+		load_value.text = "%s kg, %s" % [UiStyle.fmt(w), "normal" if w <= game.inventory.comfort else "pesada"]
 		UiStyle.set_color(load_value, UiStyle.TEXT if w <= game.inventory.comfort else UiStyle.WARN)
 		var bandages: int = game.inventory.count("bandage")
 		var rations: int = game.inventory.count("ration")
-		bandage_button.text = "Bandagem  ·  %d %s" % [bandages, game.quick_bar.key_hint("bandage")]
+		bandage_button.text = "Usar atadura (%d) %s" % [bandages, game.quick_bar.key_hint("bandage")]
 		bandage_button.disabled = bandages == 0 or game.ended
-		ration_button.text = "Ração  ·  %d %s" % [rations, game.quick_bar.key_hint("ration")]
+		ration_button.text = "Comer ração (%d) %s" % [rations, game.quick_bar.key_hint("ration")]
 		ration_button.disabled = rations == 0 or game.ended
 	else:
 		# The weapon as this adventurer swings it (mastery and perks), like the card "Em mãos".
 		var weapon: Dictionary = game.sheet.weapon_stats(game.inventory.equipped)
 		info_values["weapon"].text = weapon.get("name", "Mãos vazias") if game.inventory.equipped != "" else "Mãos vazias"
-		info_values["damage"].text = ("%d  ·  %s m" % [roundi(float(weapon["damage"])), UiStyle.fmt(float(weapon.get("range", 1.5)))]) if weapon.has("damage") else "—"
+		info_values["damage"].text = ("%d / %s m" % [roundi(float(weapon["damage"])), UiStyle.fmt(float(weapon.get("range", 1.5)))]) if weapon.has("damage") else "-"
 		info_values["cost"].text = UiStyle.num(float(weapon.get("cost", 10)))
 		info_values["area"].text = game.layout.room_name(p.position)
 		info_values["objective"].text = game.objective_text()
-		info_values["depth"].text = "%dº  (agora no %dº)" % [game.deepest, game.current_floor] if game.generated else "—"
+		info_values["depth"].text = "%d (agora no %d)" % [game.deepest, game.current_floor] if game.generated else "-"
 		info_values["coins"].text = str(game.inventory.count("coin"))
 		subtitle.text = ("Labirinto %d" % game.labyrinth_seed) if game.generated else "Expedição às cisternas"
 		info_values["kills"].text = str(game.kills)
 		info_values["hits"].text = str(game.hits_received)
 		info_values["load"].text = "%s de %s kg" % [UiStyle.fmt(game.inventory.weight()), UiStyle.fmt(game.inventory.capacity, 0)]
 		var worn: String = game.inventory.armor
-		info_values["armor"].text = ("%s  ·  protege %d%%" % [Items.info(worn).get("name", worn), roundi(game.sheet.armor_protection(worn) * 100)]) if worn != "" else "nenhuma"
+		info_values["armor"].text = ("%s, protege %d%%" % [Items.info(worn).get("name", worn), roundi(game.sheet.armor_protection(worn) * 100)]) if worn != "" else "nenhuma"
