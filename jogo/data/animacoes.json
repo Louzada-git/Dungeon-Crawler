@@ -6,6 +6,14 @@
    "attack": 0.5,
    "pancada": 0.48
   },
+  "arqueiro": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "artilheiro": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
   "aventureiro_psx": {
    "arremesso": 0.43,
    "attack": 0.42,
@@ -37,15 +45,7 @@
    "attack": 0.5,
    "pancada": 0.48
   },
-  "inchado": {
-   "attack": 0.5,
-   "pancada": 0.48
-  },
-  "ossada": {
-   "attack": 0.5,
-   "pancada": 0.48
-  },
-  "arqueiro": {
+  "carpideira": {
    "attack": 0.5,
    "pancada": 0.48
   },
@@ -53,11 +53,11 @@
    "attack": 0.5,
    "pancada": 0.48
   },
-  "carpideira": {
+  "ferreiro": {
    "attack": 0.5,
    "pancada": 0.48
   },
-  "prioresa": {
+  "forneiro": {
    "attack": 0.5,
    "pancada": 0.48
   },
@@ -69,11 +69,15 @@
    "attack": 0.5,
    "pancada": 0.48
   },
-  "ferreiro": {
+  "inchado": {
    "attack": 0.5,
    "pancada": 0.48
   },
-  "forneiro": {
+  "ossada": {
+   "attack": 0.5,
+   "pancada": 0.48
+  },
+  "prioresa": {
    "attack": 0.5,
    "pancada": 0.48
   }

@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "_sobre": "Tipos de monstro. 'sight' é o alcance de visão; chefes têm golpe em área (slam_*). Vida e dano crescem com o andar (ver LabyrinthGenerator.scaling). 'armored' marca monstros blindados (armas com 'crush' causam mais dano). 'xp' é a experiência que o monstro inteiro ensina (dividida pelo dano causado; +25% por andar). 'firmeza': depois de ser atordoado (ou ter o ataque interrompido), o monstro fica esse tempo, além do atordoamento, sem poder ser atordoado de novo: os golpes ainda ferem, mas não cancelam o ataque dele. Chefes só vacilam. Balanço de 15/10/2026: mais vida e um pouco mais de dano. O golpe comum acerta se a garra (antebraço até além da mão, na animação 'attack') tocar o corpo do aventureiro; 'lunge' é quanto o monstro se joga para a frente com ela (m), o que leva o toque até perto de 'reach' (padrão 1,8), a distância em que ele decide atacar. 'ia': corpo (padrão), saltador, atirador, conjurador, voador, bomba; chefes usam 'golpes' (ver systems/boss_moves.gd). 'pasta': bichos = modelo em assets/regioes/bichos. 'arma': item na mão. 'remonta': volta a se levantar se não for desfeito com golpe de esmagar ou outro golpe no chão. 'escudo': fração do dano de frente que ele segura. 'sangue': cor do que sai dele ('' = nenhum).",
+ "_sobre": "Tipos de monstro. 'sight' é o alcance de visão; chefes têm golpe em área (slam_*). Vida e dano crescem com o andar (ver LabyrinthGenerator.scaling). 'armored' marca monstros blindados (armas com 'crush' causam mais dano). 'xp' é a experiência que o monstro inteiro ensina (dividida pelo dano causado; +25% por andar). 'firmeza': depois de ser atordoado (ou ter o ataque interrompido), o monstro fica esse tempo, além do atordoamento, sem poder ser atordoado de novo: os golpes ainda ferem, mas não cancelam o ataque dele. Chefes só vacilam. Balanço de 15/10/2026: mais vida e um pouco mais de dano. O golpe comum acerta se a garra (antebraço até além da mão, na animação 'attack') tocar o corpo do aventureiro; 'lunge' é quanto o monstro se joga para a frente com ela (m), o que leva o toque até perto de 'reach' (padrão 1,8), a distância em que ele decide atacar. 'ia': corpo (padrão), saltador, atirador, conjurador, voador, bomba; chefes usam 'golpes' (ver systems/boss_moves.gd). 'mimico' finge ser um baú e puxa com a 'lingua' (m); 'caranguejo' anda de lado com a casca virada para você ('prende': segundos que a garra segura); 'tecela' joga teia de longe e salta. 'unico': arma que o guarda deixa na primeira vez que cai. 'pasta': bichos = modelo em assets/regioes/bichos. 'arma': item na mão. 'remonta': volta a se levantar se não for desfeito com golpe de esmagar ou outro golpe no chão. 'escudo': fração do dano de frente que ele segura. 'sangue': cor do que sai dele ('' = nenhum).",
  "inimigos": {
   "corrompido": {
    "name": "INIMIGO_CORROMPIDO_NOME",
@@ -112,7 +112,8 @@
    ],
    "invoca": "sanguessuga",
    "invoca_n": 3,
-   "arma": "malho"
+   "arma": "malho_capataz",
+   "unico": "malho_capataz"
   },
   "sanguessuga": {
    "name": "INIMIGO_SANGUESSUGA_NOME",
@@ -168,7 +169,8 @@
     "unguento": 1
    },
    "xp": 170,
-   "arma": "maca_cravos"
+   "arma": "maca_carcereiro",
+   "unico": "maca_carcereiro"
   },
   "ossada": {
    "name": "INIMIGO_OSSADA_NOME",
@@ -275,8 +277,8 @@
    "tint": "",
    "radius": 0.6,
    "lunge": 0.7,
-   "health": 360.0,
-   "damage": 24.0,
+   "health": 325.0,
+   "damage": 22.0,
    "windup": 0.85,
    "speed": 2.1,
    "knockback": 0.5,
@@ -284,7 +286,7 @@
    "boss": true,
    "armored": true,
    "escudo": 0.4,
-   "arma": "montante",
+   "arma": "montante_abade",
    "golpes": [
     "golpe",
     "golpe",
@@ -305,7 +307,8 @@
    },
    "xp": 230,
    "pasta": "bichos",
-   "sangue": "d8cba4"
+   "sangue": "d8cba4",
+   "unico": "montante_abade"
   },
   "prioresa": {
    "name": "INIMIGO_PRIORESA_NOME",
@@ -321,7 +324,7 @@
    "knockback": 0.4,
    "reach": 2.5,
    "boss": true,
-   "arma": "foice",
+   "arma": "foice_prioresa",
    "golpes": [
     "golpe",
     "leque",
@@ -348,7 +351,8 @@
    "xp": 320,
    "pasta": "bichos",
    "sangue": "d8cba4",
-   "luz": "ffb45e"
+   "luz": "ffb45e",
+   "unico": "foice_prioresa"
   },
   "fuligem": {
    "name": "INIMIGO_FULIGEM_NOME",
@@ -455,8 +459,8 @@
    "tint": "",
    "radius": 0.72,
    "lunge": 0.7,
-   "health": 430.0,
-   "damage": 26.0,
+   "health": 390.0,
+   "damage": 23.0,
    "windup": 1.0,
    "speed": 1.9,
    "knockback": 0.3,
@@ -471,7 +475,7 @@
     "chuva",
     "investida"
    ],
-   "slam_damage": 27.0,
+   "slam_damage": 25.0,
    "slam_radius": 3.4,
    "slam_windup": 1.15,
    "loot": {
@@ -482,7 +486,8 @@
    "xp": 330,
    "pasta": "bichos",
    "sangue": "ff8a2e",
-   "luz": "ff7a2e"
+   "luz": "ff7a2e",
+   "unico": "martelo_fornalha"
   },
   "forneiro": {
    "name": "INIMIGO_FORNEIRO_NOME",
@@ -491,8 +496,8 @@
    "tint": "",
    "radius": 0.78,
    "lunge": 0.8,
-   "health": 640.0,
-   "damage": 26.0,
+   "health": 570.0,
+   "damage": 23.0,
    "windup": 0.9,
    "speed": 2.2,
    "knockback": 0.2,
@@ -515,8 +520,8 @@
    "invoca_n": 2,
    "tiro": "fogo",
    "tiro_vel": 9.0,
-   "tiro_dano": 15.0,
-   "slam_damage": 29.0,
+   "tiro_dano": 13.0,
+   "slam_damage": 26.0,
    "slam_radius": 3.8,
    "slam_windup": 1.1,
    "loot": {
@@ -527,6 +532,115 @@
    "pasta": "bichos",
    "sangue": "ff8a2e",
    "luz": "ff6a22"
+  },
+  "mimico": {
+   "name": "INIMIGO_MIMICO_NOME",
+   "model": "mimico",
+   "scale": 1.0,
+   "tint": "",
+   "radius": 0.44,
+   "lunge": 0.4,
+   "ia": "mimico",
+   "pasta": "bichos",
+   "health": 95.0,
+   "damage": 24.0,
+   "windup": 0.55,
+   "firmeza": 1.2,
+   "speed": 2.9,
+   "knockback": 1.8,
+   "sight": 9.0,
+   "reach": 4.6,
+   "salto": 2.9,
+   "lingua": 4.6,
+   "sangra": true,
+   "altura": 0.6,
+   "loot": {
+    "coin": 14,
+    "gema": 1
+   },
+   "xp": 70
+  },
+  "caranguejo": {
+   "name": "INIMIGO_CARANGUEJO_NOME",
+   "model": "caranguejo",
+   "scale": 1.25,
+   "tint": "",
+   "radius": 0.5,
+   "lunge": 0.45,
+   "ia": "caranguejo",
+   "pasta": "bichos",
+   "health": 88.0,
+   "damage": 19.0,
+   "windup": 0.75,
+   "firmeza": 1.5,
+   "speed": 2.5,
+   "knockback": 1.4,
+   "sight": 8.5,
+   "reach": 1.9,
+   "escudo": 0.85,
+   "casca": true,
+   "prende": 1.3,
+   "altura": 0.7,
+   "armored": true,
+   "loot": {
+    "coin": 3
+   },
+   "xp": 48,
+   "sangue": "6fa8b0"
+  },
+  "tecela": {
+   "name": "INIMIGO_TECELA_NOME",
+   "model": "tecela",
+   "scale": 1.1,
+   "tint": "",
+   "radius": 0.48,
+   "lunge": 0.5,
+   "ia": "tecela",
+   "pasta": "bichos",
+   "health": 72.0,
+   "damage": 17.0,
+   "windup": 0.6,
+   "firmeza": 0.9,
+   "speed": 3.4,
+   "knockback": 3.2,
+   "sight": 10.5,
+   "reach": 7.5,
+   "salto": 4.6,
+   "tiro": "teia",
+   "tiro_vel": 11.0,
+   "altura": 0.8,
+   "loot": {
+    "coin": 3
+   },
+   "xp": 50,
+   "sangue": "d8cba4"
+  },
+  "artilheiro": {
+   "name": "INIMIGO_ARTILHEIRO_NOME",
+   "model": "artilheiro",
+   "scale": 1.08,
+   "tint": "",
+   "radius": 0.44,
+   "lunge": 0.5,
+   "ia": "atirador",
+   "pasta": "bichos",
+   "health": 92.0,
+   "damage": 24.0,
+   "windup": 1.05,
+   "firmeza": 1.0,
+   "speed": 2.2,
+   "knockback": 2.6,
+   "sight": 12.0,
+   "reach": 11.0,
+   "tiro": "granada",
+   "tiro_vel": 1.0,
+   "altura": 1.9,
+   "loot": {
+    "coin": 4,
+    "ore": 1
+   },
+   "xp": 60,
+   "sangue": "ff8a2e"
   }
  }
 }
