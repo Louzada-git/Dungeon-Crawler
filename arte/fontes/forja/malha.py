@@ -14,6 +14,8 @@ import numpy as np
 RAIZ = Path(__file__).resolve().parents[3]
 SAIDA = RAIZ / "jogo/assets/regioes"
 TEXTURAS = SAIDA / "texturas"
+# Pedra molhada e metal devolvem um pouco da luz da tocha.
+ASPERO = {"cis_piso": 0.42, "cis_parede": 0.62, "cis_bloco": 0.6, "cis_fundo": 0.3, "for_chapa": 0.55, "for_ferro": 0.5, "for_latao": 0.38, "com_ferro": 0.5, "com_aco": 0.35}
 
 
 def rot(x=0.0, y=0.0, z=0.0):
@@ -169,6 +171,7 @@ class Malha:
 
 class Glb:
     """Escritor de glTF binário."""
+    subir = ""     # caminho da pasta da peça até assets/regioes/
 
     def __init__(self, base=None):
         if base is None:
@@ -209,13 +212,18 @@ class Glb:
         for i, m in enumerate(self.g["materials"]):
             if m["name"] == nome:
                 return i
-        self.g.setdefault("samplers", []).append({"magFilter": 9728, "minFilter": 9984, "wrapS": 10497, "wrapT": 10497})
-        self.g.setdefault("images", []).append({"name": nome, "mimeType": "image/png", "bufferView": self.visao((TEXTURAS / (nome + ".png")).read_bytes())})
-        self.g.setdefault("textures", []).append({"sampler": len(self.g["samplers"]) - 1, "source": len(self.g["images"]) - 1})
-        m = {"name": nome, "doubleSided": False, "pbrMetallicRoughness": {"baseColorTexture": {"index": len(self.g["textures"]) - 1}, "metallicFactor": 0.0, "roughnessFactor": 0.95}}
+        # As texturas ficam fora do glb: uma cópia só para todas as peças.
+        def textura(arquivo):
+            self.g.setdefault("samplers", []).append({"magFilter": 9728, "minFilter": 9984, "wrapS": 10497, "wrapT": 10497})
+            self.g.setdefault("images", []).append({"name": arquivo, "uri": self.subir + "texturas/" + arquivo + ".png"})
+            self.g.setdefault("textures", []).append({"sampler": len(self.g["samplers"]) - 1, "source": len(self.g["images"]) - 1})
+            return {"index": len(self.g["textures"]) - 1}
+        m = {"name": nome, "doubleSided": False, "pbrMetallicRoughness": {"baseColorTexture": textura(nome), "metallicFactor": 0.0, "roughnessFactor": ASPERO.get(nome, 0.92)}}
+        if (TEXTURAS / (nome + "_relevo.png")).exists():
+            m["normalTexture"] = textura(nome + "_relevo")
         if brilha:
             m["emissiveFactor"] = [brilha] * 3
-            m["emissiveTexture"] = {"index": len(self.g["textures"]) - 1}
+            m["emissiveTexture"] = dict(m["pbrMetallicRoughness"]["baseColorTexture"])
         self.g["materials"].append(m)
         return len(self.g["materials"]) - 1
 
