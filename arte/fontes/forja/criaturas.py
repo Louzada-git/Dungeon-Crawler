@@ -1,20 +1,21 @@
-"""Tira do afogado (Mixamo) o esqueleto e as animações, para os bichos de
-bichos.py andarem, golpearem e morrerem com os mesmos movimentos.
+"""Esqueletos (Mixamo) e animações dos monstros, sem pele: base/<nome>.glb.
+Os bichos de bichos.py andam, golpeiam e morrem com os do afogado; os de
+originais.py, cada um com os seus.
 """
 import numpy as np
 
 from malha import RAIZ, Glb
 
-BASE = RAIZ / "jogo/assets/originais/afogado.glb"
+BASE = RAIZ / "arte/fontes/forja/base"
 
 
 def osso_curto(nome):
     return nome.replace("mixamorig_", "")
 
 
-def esqueleto_vazio():
-    """O glb do afogado sem a pele e a textura: só ossos e animações."""
-    velho = Glb(BASE)
+def esqueleto_vazio(nome="afogado"):
+    """Um glb só com os ossos e as animações de base/<nome>.glb."""
+    velho = Glb(BASE / (nome + ".glb"))
     novo = Glb()
     g = velho.g
     novo.g["nodes"] = [dict(n) for n in g["nodes"]]
