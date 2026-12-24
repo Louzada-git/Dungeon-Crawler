@@ -1,9 +1,17 @@
 extends Node3D
 class_name Projectile
-## Arrow or bolt in flight. Moves in straight steps, stops at walls, hits
-## monsters along the way (pierce = how many it can go through). Ammunition
-## stuck in a monster drops with its belongings; part of what misses can be
-## picked up from the floor ("recover" in the item data).
+## Arrow, bolt or stone in flight. Moves in straight steps in three dimensions,
+## stops at walls and at the ground, and hurts the monsters whose body it
+## touches on the way (pierce = how many it can go through): it can pass over a
+## leech or under what flies. Ammunition stuck in a monster drops with its
+## belongings; part of what misses can be picked up from the floor ("recover"
+## in the item data).
+
+## Height the shot leaves from, and how thick it is (m).
+const HEIGHT := 1.15
+const THICK := 0.05
+## Steepest the archer aims up or down at what is in front (radians).
+const STEEP := 0.6
 
 var game: DungeonGame
 var weapon: Dictionary = {}
@@ -15,6 +23,34 @@ var pierce: int = 1
 var traveled: float = 0.0
 var _hit: Dictionary = {}
 
+## The line of the shot raised or lowered to the first thing standing in it:
+## the archer looks at the leech on the ground. The side is still the player's:
+## a shot aimed beside a monster misses it.
+static func aimed(owner_game: DungeonGame, from: Vector3, flat: Vector3, reach: float) -> Vector3:
+	var best: float = reach
+	var drop: float = 0.0
+	var things: Array = []
+	for enemy in owner_game.enemies:
+		if enemy.alive and Vector2(enemy.global_position.x - from.x, enemy.global_position.z - from.z).length() < reach + 1.0:
+			things.append(Hitbox.enemy_body(enemy))
+	for piece in owner_game.breakables:
+		things.append([Breakables.body(owner_game, piece)])
+	for body in things:
+		for c in body:
+			var middle: Vector3 = ((c[0] as Vector3) + c[1]) * 0.5 - from
+			var along: float = middle.dot(flat)
+			if along < 0.6 or along - float(c[2]) > best:
+				continue
+			var at: Vector3 = from + flat * along
+			var side: Vector2 = Geometry2D.get_closest_point_to_segment(Vector2(at.x, at.z), Vector2(c[0].x, c[0].z), Vector2(c[1].x, c[1].z))
+			if side.distance_to(Vector2(at.x, at.z)) > float(c[2]) or not owner_game.clear_line(from - Vector3(0, HEIGHT, 0), Vector3(at.x, 0, at.z) - flat * minf(along * 0.5, 0.5)):
+				continue
+			best = along - float(c[2])
+			var low: float = minf(c[0].y, c[1].y) - float(c[2]) * 0.4
+			var high: float = maxf(c[0].y, c[1].y) + float(c[2]) * 0.4
+			drop = (clampf(from.y, low, high) - from.y) / along
+	return (flat + Vector3.UP * clampf(drop, -STEEP, STEEP)).normalized()
+
 func _ready() -> void:
 	add_to_group("projeteis")
 	var model: Node3D = Visuals.item_model(ammo) if ammo != "" else Visuals.blocks([{"size": [0.02, 0.6, 0.02], "pos": [0, 0, 0], "color": "d9d0b8"}])
@@ -24,6 +60,10 @@ func _ready() -> void:
 		side = Vector3.RIGHT
 	model.basis = Basis(side, direction, side.cross(direction))
 	model.position = -direction * 0.55
+
+## The shot as a capsule: its point and the stretch of shaft behind it.
+func capsule() -> Array:
+	return [global_position - direction * 0.25, global_position, THICK]
 
 func _physics_process(delta: float) -> void:
 	if game == null or game.ended:
@@ -35,21 +75,25 @@ func _physics_process(delta: float) -> void:
 	var query := PhysicsRayQueryParameters3D.create(from, to, 1)
 	var wall: Dictionary = get_world_3d().direct_space_state.intersect_ray(query)
 	var end: Vector3 = wall["position"] if not wall.is_empty() else to
-	var a := Vector2(from.x, from.z)
-	var b := Vector2(end.x, end.z)
-	var targets: Array = []
+	var touched: Array = []
 	for enemy in game.enemies:
 		if not enemy.alive or _hit.has(enemy.get_instance_id()):
 			continue
-		var c := Vector2(enemy.global_position.x, enemy.global_position.z)
-		var closest: Vector2 = Geometry2D.get_closest_point_to_segment(c, a, b)
-		if closest.distance_to(c) <= float(enemy.stats.get("radius", 0.4)) + 0.15:
-			targets.append([a.distance_to(closest), enemy])
-	targets.sort_custom(func(x, y): return x[0] < y[0])
-	for entry in targets:
+		var gap := Vector2(enemy.global_position.x - from.x, enemy.global_position.z - from.z)
+		if gap.length() > step + THICK + Hitbox.body_reach(enemy):
+			continue
+		var first: Variant = null
+		for c in Hitbox.enemy_body(enemy):
+			var point: Variant = _entry(from, end, c)
+			if point != null and (first == null or from.distance_squared_to(point) < from.distance_squared_to(first)):
+				first = point
+		if first != null:
+			touched.append([from.distance_squared_to(first), enemy, first])
+	touched.sort_custom(func(x, y): return x[0] < y[0])
+	for entry in touched:
 		var enemy = entry[1]
 		_hit[enemy.get_instance_id()] = true
-		var note: String = Combat.apply_hit(game, enemy, weapon, direction)
+		var note: String = Combat.apply_hit(game, enemy, weapon, Vector3(direction.x, 0, direction.z).normalized(), -1.0, entry[2])
 		game.sound.play_at("hit", enemy.global_position, 0.7)
 		game.camera_impact(0.04)
 		game.message(note if note != "" else "Acerto à distância.", 1.2)
@@ -75,6 +119,18 @@ func _physics_process(delta: float) -> void:
 		_fall()
 		queue_free()
 
+## Where the shot enters a body between `from` and `to` (null when it misses).
+static func _entry(from: Vector3, to: Vector3, body: Array) -> Variant:
+	var at: Vector2 = Hitbox.closest(from, to, body[0], body[1])
+	var mine: Vector3 = from.lerp(to, at.x)
+	var its: Vector3 = (body[0] as Vector3).lerp(body[1], at.y)
+	var wide: float = THICK + float(body[2])
+	var gap: float = mine.distance_to(its)
+	if gap > wide:
+		return null
+	# Back along the flight from the closest point to the skin.
+	return mine - (to - from).normalized() * minf(sqrt(wide * wide - gap * gap), from.distance_to(mine))
+
 ## A miss: a share of the ammunition can be picked up where it fell.
 func _fall() -> void:
 	if ammo == "":
@@ -83,4 +139,5 @@ func _fall() -> void:
 	game.ammo_recovery[ammo] = float(game.ammo_recovery.get(ammo, 0.0)) + share
 	if game.ammo_recovery[ammo] >= 1.0:
 		game.ammo_recovery[ammo] -= 1.0
-		ContainerSystem.add_ground(game, global_position - direction * 0.4, ammo, 1)
+		var back: Vector3 = global_position - direction * 0.4
+		ContainerSystem.add_ground(game, Vector3(back.x, 0, back.z), ammo, 1)
