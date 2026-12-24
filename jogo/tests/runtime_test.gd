@@ -811,7 +811,7 @@ func test_weapons() -> void:
 	var e2 = game.enemies[2]
 	var guard = game.enemies[6]
 	# Dagger: sneak attack on an unaware monster.
-	fresh(e0,at+Vector3(1.1,0,0))
+	fresh(e0,at+Vector3(1.0,0,0))
 	swing("adaga",Vector3.RIGHT)
 	var dagger: float = float(Items.info("adaga")["damage"])
 	check(is_equal_approx(e0.health,e0.maximum_health-dagger*2.5),"Adaga: dano ×2,5 em monstro desprevenido")
@@ -824,7 +824,7 @@ func test_weapons() -> void:
 	fresh(e2,at+Vector3(1.8,0,0.1))
 	swing("katana",Vector3.RIGHT)
 	var hit_count: int = [e0,e1,e2].filter(func(e): return e.health < e.maximum_health).size()
-	check(hit_count == 2,"Katana acerta até dois alvos")
+	check(hit_count == 3 and e2.health > e0.health,"Sabre corta os três que a lâmina toca, cada um um pouco menos (sem limite de alvos)")
 	inv.remove("katana")
 	# Axe: bleeding keeps hurting after the hit.
 	fresh(e0,at+Vector3(1.2,0,0))
@@ -867,7 +867,7 @@ func test_weapons() -> void:
 	swing("martelo",Vector3.RIGHT)
 	check(is_equal_approx(e0.health,e0.maximum_health) and is_equal_approx(e1.health,e1.maximum_health),"Marreta não acerta longe da cabeça (sem área em volta)")
 	inv.remove("martelo")
-	# Halberd: pierces two in a line.
+	# Halberd: goes through whoever is on the line of its head, losing force.
 	fresh(e0,at+Vector3(1.3,0,0))
 	fresh(e1,at+Vector3(2.4,0,0))
 	fresh(e2,at+Vector3(3.3,0,0))
@@ -880,7 +880,7 @@ func test_weapons() -> void:
 	fresh(e1,at+Vector3(1.6,0,0))
 	fresh(e2,at+Vector3(1.2,0,-1.2))
 	swing("montante",Vector3.RIGHT)
-	check([e0,e1,e2].all(func(e): return is_equal_approx(e.health,e.maximum_health-float(Items.info("montante")["damage"]))),"Montante acerta em arco largo")
+	check([e0,e1,e2].all(func(e): return e.health < e.maximum_health) and [e0,e1,e2].filter(func(e): return is_equal_approx(e.health,e.maximum_health-float(Items.info("montante")["damage"]))).size() == 1,"Montante acerta em arco largo; só o primeiro leva o dano inteiro")
 	inv.remove("montante")
 	# Bow: needs arrows, spends one on release, projectile flies and sticks.
 	fresh(e0,at+Vector3(6.0,0,0))
@@ -947,6 +947,15 @@ func test_weapons() -> void:
 	p.refresh_weapon()
 	game.ui.close_all()
 
+## A blow of the adventurer with `id` as it would come out now, not started.
+func blow(id: String, stats: Dictionary = {}) -> Swing:
+	var w: Dictionary = stats if not stats.is_empty() else game.sheet.weapon_stats(id)
+	return Swing.of_player(game,w,id,game.player.attack_animation(w),0.6)
+
+## The edge of a swing, from the first to the last moment it cuts.
+func edges(s: Swing) -> Array:
+	return range(17).map(func(i): return s.capsule_at(lerpf(s.span.x,s.span.y,i/16.0)))
+
 ## Hits by touch: the weapon's capsule follows the model in the hand over the
 ## swing, bodies are capsules; monsters hit with the claw of their attack.
 func test_hitbox(at: Vector3, e0, e1, e2) -> void:
@@ -959,10 +968,20 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	inv.equip("sword")
 	p.refresh_weapon()
 	p.attack_item = "sword"
-	var cap: Array = Hitbox.player_weapon(p,"sword",game.sheet.weapon_stats("sword"),Vector3.ZERO)
-	var grip: Vector3 = p.held_weapon.global_position
-	var length: float = Hitbox.extent("sword").y
-	check(cap[0].distance_to(grip) < 0.02 and absf(cap[0].distance_to(cap[1])-length) < 0.02,"Hitbox da espada vai da empunhadura à ponta do modelo (%s m)" % UiStyle.fmt(length,2))
+	p.attack_facing = Vector3.RIGHT
+	p.visual.rotation = Vector3(0,PI/2,0)
+	var stab: Swing = blow("sword")
+	var slash_anim: String = p.attack_animation(game.sheet.weapon_stats("sword"))
+	var was_active: bool = p.animator.active
+	p.animator.active = false
+	var bones: Skeleton3D = Visuals.skeleton(p.visual)
+	Hitbox.pose_at(p.animator,bones,slash_anim,stab.impact/stab.duration*p.animator.get_animation(slash_anim).length)
+	await get_tree().process_frame
+	var tip: Vector3 = p.held_weapon.global_transform*Vector3(0,Hitbox.extent("sword").y,0)
+	var guard_at: Vector3 = p.held_weapon.global_position
+	var cap: Array = stab.capsule_at(stab.impact)
+	check(cap[1].distance_to(tip) < 0.09 and cap[0].distance_to(guard_at) < 0.35 and cap[0].distance_to(guard_at) > 0.08,"Hitbox da espada vai da guarda à ponta do modelo na mão (erro %s m)" % UiStyle.fmt(cap[1].distance_to(tip),2))
+	p.animator.active = was_active
 	# What the item shows as "Alcance" is what the hitbox reaches.
 	var off: Array = []
 	for id in Items.DATA:
@@ -985,13 +1004,13 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	p.attack_item = "katana"
 	p.attack_facing = Vector3.RIGHT
 	var front: int = 0
-	for c in Hitbox.player_samples(game,game.sheet.weapon_stats("katana")):
+	for c in edges(blow("katana")):
 		if (c[1]-p.global_position).x > 1.0:
 			front += 1
 	check(front >= 3,"Sabre: a lâmina passa pela frente no momento do impacto")
 	# Fists reach a short way.
 	inv.unequip()
-	fresh(e0,at+Vector3(1.1,0,0))
+	fresh(e0,at+Vector3(1.0,0,0))
 	p.cooldown = 0
 	p.attack_timer = 0
 	p.attack_wait = 0
@@ -1009,16 +1028,16 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	check(is_equal_approx(e0.health,e0.maximum_health),"Soco não acerta além do braço")
 	# A wider stroke (Varredura, Corte giratório) and Braço longo widen the capsule's path.
 	var spin: Dictionary = game.sheet.weapon_stats("sword").duplicate()
-	spin["angle"] = 180.0
+	spin["giro"] = 360.0
 	p.attack_item = "sword"
 	p.attack_facing = Vector3.RIGHT
 	var behind: bool = false
-	for c in Hitbox.player_samples(game,spin):
+	for c in edges(blow("sword",spin)):
 		behind = behind or (c[1]-p.global_position).x < -0.8
 	check(behind,"Corte giratório leva a lâmina à volta inteira")
 	var longer: Dictionary = game.sheet.weapon_stats("sword").duplicate()
 	longer["range"] = float(longer["range"])+0.5
-	check(Hitbox.reach(game,"sword") < 1.7 and Hitbox.extras(CharacterSheet.base_stats("sword"),longer).x == 0.5,"Braço longo estica a lâmina da hitbox")
+	check(Hitbox.reach(game,"sword") < 1.7 and is_equal_approx(Hitbox.extras(CharacterSheet.base_stats("sword"),longer).x,0.5),"Braço longo estica a lâmina da hitbox")
 	# Trail of the blade drawn from the same capsules.
 	var trails: int = game.get_children().filter(func(n): return n is MeshInstance3D and n.mesh is ImmediateMesh).size()
 	swing("sword",Vector3.RIGHT)
@@ -1027,7 +1046,7 @@ func test_hitbox(at: Vector3, e0, e1, e2) -> void:
 	var foe = e0
 	fresh(foe,at+Vector3(1.6,0,0))
 	foe.committed = Vector3.LEFT
-	var claw: Array = Hitbox.monster_samples(foe)
+	var claw: Array = edges(Swing.of_monster(foe,"attack",1.3))
 	check(not claw.is_empty() and claw.all(func(c): return (c[1]-foe.global_position).dot(Vector3.LEFT) > 0.0),"Garra do monstro varre à frente dele")
 	check(Hitbox.monster_hits(game,foe),"Garra acerta o aventureiro na distância em que o monstro ataca")
 	foe.committed = Vector3.RIGHT

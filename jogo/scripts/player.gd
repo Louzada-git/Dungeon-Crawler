@@ -232,7 +232,7 @@ func _process(_delta: float) -> void:
 	var size: Vector3 = hand_scale(game.inventory.equipped,data)
 	if attack_timer > 0 and attack_weapon.get("alinhar_ao_golpe",false):
 		# Keep the pole aimed down the committed attack line while both arms reach.
-		aim_held(held_weapon,Visuals.skeleton(visual),data,attack_facing,size)
+		aim_held(held_weapon,Visuals.skeleton(visual),data,swing.axis() if swing else attack_facing,size)
 	else:
 		held_weapon.rotation_degrees = rest_rotation(data)
 		held_weapon.scale = size

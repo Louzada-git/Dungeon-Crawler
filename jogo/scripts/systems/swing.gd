@@ -10,7 +10,7 @@ class_name Swing
 ## touches the same bodies in the same order at 30, 60 or 120 frames per second.
 
 ## Longest way the farthest point travels between two checks (m).
-const STEP := 0.09
+const STEP := 0.12
 const MOST_STEPS := 96
 ## The edge cuts while it moves at least this share of its top speed...
 const FAST := 0.30
@@ -22,6 +22,10 @@ const CORE := 0.05
 ## A blow that turns the body cuts for longer: this share more on each side of
 ## the impact for a whole turn.
 const TURNING := 0.20
+## How far the adventurer bends down (or back) to bring the blow to the height
+## of what is in front, in radians: a leech is not cut at the waist.
+const BEND := 0.55
+const BEND_BACK := 0.2
 
 var game: DungeonGame
 ## DungeonPlayer or DungeonEnemy, and what it strikes with.
@@ -54,6 +58,8 @@ var part: String = "fio"
 ## Capsules of the last check (world), and all of them over the last tick.
 var now: Array = []
 var swept: Array = []
+## Radians the body bends forward in this blow (see BEND). The model bends the same.
+var bend: float = 0.0
 
 var _shape: Array = []
 var _track: Hitbox.Track
@@ -70,12 +76,16 @@ var _walled: bool = false
 var _pending: Dictionary = {}
 var _far: float = 3.0
 var _over: bool = false
+var _leaning: bool = false
 
 ## The adventurer's blow, with the weapon in hand ("" = fists). `stats` are the
 ## numbers of this step of the blow: "giro", "janela", "forma" and
 ## "alinhar_ao_golpe" are read from there, not from the item.
 static func of_player(owner_game: DungeonGame, stats: Dictionary, held: String, anim_name: String, seconds: float, toward: Vector3 = Vector3.ZERO) -> Swing:
 	var s := Swing.new()
+	# "punho": this step strikes with the hand, whatever it holds.
+	if stats.get("punho", false):
+		held = ""
 	s.game = owner_game
 	s.attacker = owner_game.player
 	s.weapon = stats
@@ -242,7 +252,15 @@ func over() -> bool:
 	return _over
 
 func cancel() -> void:
+	_end()
+
+func _end() -> void:
 	_over = true
+	# What the callbacks hold is let go.
+	on_touch = Callable()
+	on_sweep = Callable()
+	on_wall = Callable()
+
 
 ## Radians the body has turned so far in this blow ("giro", in degrees, spread
 ## over the window). The shape turns with it; the model has to do the same.
@@ -270,6 +288,8 @@ func lunge_at(t: float) -> float:
 func tick(delta: float) -> void:
 	if _over:
 		return
+	if by_player() and _next == 0:
+		_bend_to_target(delta)
 	var before: float = elapsed
 	elapsed += delta
 	swept.clear()
@@ -292,7 +312,7 @@ func tick(delta: float) -> void:
 		on_sweep.call(edges)
 	if _next > _steps and not _over:
 		_settle(true)
-		_over = true
+		_end()
 
 ## The rest of the blow at once (tests, and blows that must resolve now).
 func finish() -> void:
@@ -300,6 +320,88 @@ func finish() -> void:
 	while not _over and guard < 2000:
 		tick(1.0 / 60.0)
 		guard += 1
+
+## Where a pole held along the blow points now (DungeonPlayer.aim_held).
+func axis() -> Vector3:
+	var flat := Vector3(facing.x, 0, facing.z).normalized()
+	return Basis(Vector3.UP, atan2(flat.x, flat.z) + turn()) * Basis(Vector3.RIGHT, bend) * Vector3.BACK
+
+# --- height ----------------------------------------------------------------------
+
+## Until the edge goes live, bends the body toward the nearest monster in front
+## when the blow as it is would pass over it (or under it).
+func _bend_to_target(delta: float) -> void:
+	if _track == null:
+		return
+	var flat := Vector3(facing.x, 0, facing.z).normalized()
+	var at: Vector3 = attacker.global_position
+	var best: float = _far + 0.6
+	var low: float = 0.0
+	var high: float = 0.0
+	var found: bool = false
+	for enemy in game.enemies:
+		if not enemy.alive or absf(enemy.global_position.x - at.x) > 5.0 or absf(enemy.global_position.z - at.z) > 5.0:
+			continue
+		for c in Hitbox.enemy_body(enemy):
+			var gap: Vector3 = ((c[0] as Vector3) + c[1]) * 0.5 - at
+			gap.y = 0
+			var far: float = gap.length()
+			if far < best and gap.normalized().dot(flat) > 0.6:
+				best = far
+				found = true
+				low = minf(c[0].y, c[1].y) - float(c[2]) - at.y
+				high = maxf(c[0].y, c[1].y) + float(c[2]) - at.y
+	var goal: float = 0.0
+	if found:
+		var span_y: Vector2 = _heights()
+		var h: float = INF
+		var want: float = 0.0
+		if span_y.x > high - 0.06:
+			h = span_y.x
+			want = (low + high) * 0.5
+		elif span_y.y < low + 0.06:
+			h = span_y.y
+			want = low + 0.12
+		if h != INF:
+			# The blade turns with the body around the feet: h cos(b) - best sin(b) = want.
+			var whole: float = Vector2(h, best).length()
+			goal = clampf(acos(clampf(want / whole, -1.0, 1.0)) - atan2(best, h), -BEND_BACK, BEND)
+	bend = goal
+	if attacker.visual and (goal != 0.0 or attacker.visual.rotation.x != 0.0):
+		_lean_model(goal, delta)
+
+## The model leans with the blow and straightens up by itself when it is over
+## (also when the blow is dropped halfway).
+func _lean_model(goal: float, delta: float) -> void:
+	var visual: Node3D = attacker.visual
+	var left: float = maxf(delta, span.x - elapsed)
+	visual.rotation.x = lerpf(visual.rotation.x, goal, clampf(delta / left, 0.0, 1.0))
+	if not _leaning and visual.is_inside_tree():
+		_leaning = true
+		if visual.has_meta("curva") and (visual.get_meta("curva") as Tween).is_valid():
+			visual.get_meta("curva").kill()
+		var back: Tween = visual.create_tween()
+		back.tween_interval(maxf(0.05, span.y - elapsed + 0.03))
+		back.tween_property(visual, "rotation:x", 0.0, 0.18)
+		visual.set_meta("curva", back)
+
+static var _spans: Dictionary = {}
+
+## Lowest and highest the edge passes in front of the body, without bending.
+func _heights() -> Vector2:
+	var key: String = "%d|%s|%s|%.2f|%.2f" % [_track.get_instance_id(), item, _aligned, span.x / duration, span.y / duration]
+	if not _spans.has(key):
+		var out := Vector2(INF, -INF)
+		for i in 13:
+			var held: Transform3D = _held(lerpf(span.x, span.y, i / 12.0) / duration)
+			for c in _shape:
+				if c[3]:
+					continue
+				var p: Vector3 = held * (((c[0] as Vector3) + c[1]) * 0.5)
+				if p.z > 0.15:
+					out = Vector2(minf(out.x, p.y - float(c[2])), maxf(out.y, p.y + float(c[2])))
+		_spans[key] = out if out.x < INF else Vector2(1.0, 1.0)
+	return _spans[key]
 
 # --- shape -----------------------------------------------------------------------
 
@@ -321,7 +423,7 @@ func capsules_at(t: float, origin: Vector3) -> Array:
 	if _track == null:
 		return _plain(t, origin, flat)
 	var height: float = attacker.visual.position.y if attacker.visual else 0.0
-	var body := Transform3D(Basis(Vector3.UP, atan2(flat.x, flat.z) + turn_at(t)) * Basis.from_scale(_size), origin + Vector3(0, height, 0) + flat * lunge_at(t))
+	var body := Transform3D(Basis(Vector3.UP, atan2(flat.x, flat.z) + turn_at(t)) * Basis(Vector3.RIGHT, bend) * Basis.from_scale(_size), origin + Vector3(0, height, 0) + flat * lunge_at(t))
 	var held: Transform3D = body * _held(t / duration)
 	var thick: float = held.basis.x.length()
 	var out: Array = []

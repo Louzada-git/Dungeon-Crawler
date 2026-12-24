@@ -37,18 +37,21 @@ static func begin(game: DungeonGame, anim: String, seconds: float) -> Swing:
 	var weapon: Dictionary = game.player.attack_weapon
 	var swing := Swing.of_player(game, weapon, game.player.attack_item, anim, seconds)
 	# Bodies already cut in this blow, and whether the head has hit the ground.
+	# Weak: the swing holds these callbacks, they must not hold it back.
+	var me: WeakRef = weakref(swing)
 	var count := {"cortados": 0, "chao": str(weapon.get("style", "")) != "smash"}
 	swing.on_touch = func(enemy, point: Vector3, direction: Vector3):
-		if swing.part == "cabo":
+		if me.get_ref().part == "cabo":
 			graze(game, enemy, weapon, direction, point)
 			return
 		land(game, enemy, weapon, direction, point, cut_share(weapon, count["cortados"]))
 		count["cortados"] += 1
 	swing.on_sweep = func(edges: Array):
 		Vfx.swing_trail(game, edges)
-		Breakables.swing(game, swing.swept)
+		var swept: Array = me.get_ref().swept
+		Breakables.swing(game, swept)
 		if not count["chao"]:
-			var ground: Variant = _ground_under(game, swing.swept)
+			var ground: Variant = _ground_under(game, swept)
 			if ground != null:
 				count["chao"] = true
 				_smash_fx(game, ground, count["cortados"] > 0)

@@ -10,9 +10,9 @@ const PLAYER_RADIUS := 0.30
 const PLAYER_HEIGHT := 1.75
 ## Share of the collision radius that counts as flesh: the collider keeps
 ## monsters apart, the body a blade touches is a little slimmer.
-const FLESH := 0.85
+const FLESH := 0.95
 ## A blade is never thinner than this (m), so a graze reads as a hit.
-const THIN := 0.045
+const THIN := 0.05
 const THICK := 0.24
 ## The fist, from the wrist on, in the frame of the forearm (+Y to the knuckles).
 const FIST := [[Vector3(0, -0.04, 0), Vector3(0, 0.12, 0), 0.11, false]]
@@ -23,6 +23,8 @@ const CLAW := [[Vector3(0, -0.10, 0), Vector3(0, 0.26, 0), 0.13, false]]
 const SHAFT_DAMAGE := 0.4
 ## Weapons that cut from guard to tip; the others have a shaft and a head.
 const BLADED := "laminas"
+## How thick the edge usually is, by style (for models that grow with "forma").
+const RADIUS := {"slash": 0.06, "thrust": 0.06, "smash": 0.13, "punhos": 0.11}
 ## Bodies that are not a standing person, by model, in the monster's space
 ## (x to its left, z forward, metres at scale 1; they turn with it):
 ## [x1, y1, z1, x2, y2, z2, radius]. "corpo" in inimigos.json comes first.
@@ -143,6 +145,10 @@ static func top(item: String) -> float:
 	for c in shape(item):
 		y = maxf(y, maxf(c[0].y, c[1].y) + float(c[2]))
 	return y
+
+## The stretch of the weapon ahead of the hand: (0, top).
+static func extent(item: String) -> Vector2:
+	return Vector2(0.0, top(item))
 
 ## What techniques, objects and perks change in the shape, in metres:
 ## x = added to the tip ("forma": {"comprimento"}; without it, what "range" has
