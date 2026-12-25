@@ -93,7 +93,7 @@ func _physics_process(delta: float) -> void:
 		if kind == "fogo":
 			player.catch_fire(1.5)
 		elif kind == "teia":
-			player.hold(2.6, 0.6, "A teia gruda nas pernas.")
+			player.hold(2.6, 0.6)
 		_end()
 
 func _end() -> void:

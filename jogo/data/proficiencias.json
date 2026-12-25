@@ -200,7 +200,7 @@
    "name": "Contundentes",
    "grupo": "combate",
    "atributo": "forca",
-   "text": "Maças, marretas, machados, picaretas e socos.",
+   "text": "Maças, marretas, machados e socos.",
    "perks": [
     {
      "nivel": 5,
@@ -253,21 +253,6 @@
      "text": "sangramento +2 por segundo",
      "mods": {
       "bleed.dps": 2
-     }
-    }
-   ]
-  },
-  "picareta": {
-   "name": "Picareta",
-   "parent": "contundentes",
-   "atributo": "forca",
-   "perks": [
-    {
-     "nivel": 6,
-     "name": "Fura-couraça",
-     "text": "esmagar ×2,1 em vez de ×1,8",
-     "mods": {
-      "crush": 0.3
      }
     }
    ]

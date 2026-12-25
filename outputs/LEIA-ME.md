@@ -1,5 +1,13 @@
 # Fundo — guia e novidades
 
+## Fundo: textos novos (25/12/2026)
+
+- **Os itens agora têm a voz do personagem.** As descrições foram reescritas, e o efeito das armas de chefe aparece na ficha.
+- **Tela mais limpa.** Saíram as dicas, os avisos de combate, os objetivos, os nomes de sala, os textos das lápides e o do final.
+- **Nomes novos** para monstros, relíquias e itens: Sargento, BleuBlou, Ohrtis, Funsca, Ankh quebrado, Saco de batata e outros.
+- **Martelo do Ferreiro.** O martelo de fogo agora está na mão do Ferreiro e cai do primeiro que você matar. Bate um pouco menos e queima mais.
+- **Saíram do jogo:** picareta de guerra (com a proficiência, a habilidade Quebra-casca e o objeto Bico de corvo), garrafada e vinho. Saves antigos continuam abrindo, sem esses itens.
+
 ## Fundo: joga com controle (24/12/2026)
 
 - **Controle de verdade.** Dá para jogar tudo sem mouse: andar, mirar, lutar, usar a barra e mexer em todas as janelas. Ligue e aperte um botão; as dicas na tela mudam para os botões do seu controle (Xbox, PlayStation ou Nintendo).

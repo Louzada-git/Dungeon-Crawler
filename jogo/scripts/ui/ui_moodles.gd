@@ -48,36 +48,24 @@ func compute() -> Array:
 	if p.stamina < cost + 5.0:
 		cost = float(game.sheet.weapon_stats(game.inventory.equipped).get("cost", cost))
 	if p.stamina < cost:
-		out.append({"id": "stamina", "icon": "lungs", "level": 3, "title": "Exausto", "text": "Fôlego %d. Cada golpe gasta %s." % [floori(p.stamina), UiStyle.num(cost)]})
+		out.append({"id": "stamina", "icon": "lungs", "level": 3, "title": "Exausto", "text": "Sem fôlego para bater. O golpe gasta %s." % UiStyle.num(cost)})
 	elif p.stamina < p.dodge_cost():
 		out.append({"id": "stamina", "icon": "lungs", "level": 2, "title": "Ofegante", "text": "Fôlego %d. Esquivar gasta %s." % [floori(p.stamina), UiStyle.num(p.dodge_cost())]})
 	var w: float = game.inventory.weight()
-	if w > game.inventory.comfort:
+	if w > lerpf(game.inventory.comfort, game.inventory.capacity, 0.57):
 		var factor: float = lerpf(1.0, 0.72, (w - game.inventory.comfort) / (game.inventory.capacity - game.inventory.comfort))
-		var lv2: int = 1 if w <= lerpf(game.inventory.comfort, game.inventory.capacity, 0.57) else 2
-		out.append({"id": "load", "icon": "weight", "level": lv2, "title": "Carga pesada" if lv2 == 1 else "Sobrecarregado", "text": "%s kg na mochila: %d%% mais lento.\n%s" % [UiStyle.fmt(w), roundi((1.0 - factor) * 100.0), load_rule(game)]})
-	var hunters: int = 0
-	for enemy in game.enemies:
-		if enemy.alive and enemy.aggro:
-			hunters += 1
-	if hunters > 0:
-		out.append({"id": "hunted", "icon": "eye", "level": 2 if hunters == 1 else 3, "title": "Perseguido", "text": ("Tem um monstro atrás de você." if hunters == 1 else "Tem %d monstros atrás de você." % hunters) + ""})
-	if p.sneaking:
-		var sight: float = DungeonEnemy.SIGHT * p.detection_mult()
-		out.append({"id": "sneak", "icon": "eye_off", "level": 0, "title": "Agachado", "text": "Monstros te veem a %s m de frente e %s m por trás\n(em pé: %s m). Dano ×%s em quem não te viu." % [UiStyle.fmt(sight), UiStyle.fmt(sight * 0.6), UiStyle.num(DungeonEnemy.SIGHT), UiStyle.fmt(game.sheet.sneak_attack_mult(), 1)]})
+		out.append({"id": "load", "icon": "weight", "level": 2, "title": "Sobrecarregado", "text": "%d%% mais lento.\n%s" % [roundi((1.0 - factor) * 100.0), load_rule(game)]})
 	if p.can_block():
-		out.append({"id": "guard", "icon": "shield", "level": 0, "title": "Em guarda", "text": "Golpes de frente dão %d%% menos dano e gastam fôlego.\nNão segura pancada no chão." % roundi(game.sheet.block_reduction(game.inventory.equipped) * 100)})
-	if game.is_safe():
-		out.append({"id": "safe", "icon": "tent", "level": 0, "title": "No abrigo", "text": "Monstros não atacam aqui.\nE na fogueira salva o jogo."})
+		out.append({"id": "guard", "icon": "shield", "level": 0, "title": "Em guarda", "text": "Golpes de frente dão %d%% menos dano e gastam fôlego." % roundi(game.sheet.block_reduction(game.inventory.equipped) * 100)})
 	return out
 
 ## What a bandage heals for this adventurer (Tratamento makes it more).
 static func bandage_heal(owner_game: DungeonGame) -> int:
 	return roundi(float(Items.info("bandage").get("heal", 0.0)) * owner_game.sheet.heal_mult())
 
-## The weight rule for this adventurer (Força moves both limits).
+## What the backpack weighs and the most it holds (Força raises it).
 static func load_rule(owner_game: DungeonGame) -> String:
-	return "Acima de %s kg você anda mais devagar. O máximo é %s kg." % [UiStyle.num(owner_game.inventory.comfort), UiStyle.num(owner_game.inventory.capacity)]
+	return "%s kg / %s kg" % [UiStyle.fmt(owner_game.inventory.weight()), UiStyle.num(owner_game.inventory.capacity)]
 
 func refresh() -> void:
 	var list: Array = compute()

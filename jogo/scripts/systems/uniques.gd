@@ -1,7 +1,7 @@
 extends RefCounted
 class_name Uniques
-## The weapons the guards leave the first time they fall ("unico" of the item in
-## itens.json). Combat calls before_hit and after_hit for each blow that lands;
+## The weapons that the guards and the Ferreiro leave the first time they fall
+## ("unico" of the item in itens.json). Combat calls before_hit and after_hit for each blow that lands;
 ## DungeonGame calls on_kill.
 ##   ferida: more damage on who is bleeding   tremor: every Nth blow sends a wave along the ground (Tremor)
 ##   sela: skeletons stay down   vida: health per kill   ceifa: the cut flies on to two others (Crescent)
@@ -11,6 +11,25 @@ static var _blows: int = 0
 
 static func of(item: String) -> Dictionary:
 	return Items.info(item).get("unico", {})
+
+## What the item card says of the effect, a line for each thing it does.
+static func lines(effect: Dictionary) -> Array:
+	var out: Array = []
+	if effect.has("ferida"):
+		out.append("+%d%% de dano em quem está sangrando" % roundi(float(effect["ferida"]) * 100))
+	if effect.has("tremor"):
+		out.append("A cada %d acertos, treme o chão em volta" % int(effect["tremor"]))
+	if effect.has("sela"):
+		out.append("Esqueleto que cai não levanta")
+	if effect.has("vida"):
+		out.append("+%d de vida por morte" % int(effect["vida"]))
+	if effect.has("ceifa"):
+		out.append("O corte voa até mais 2 inimigos, com %d%% do dano" % roundi(float(effect["ceifa"]) * 100))
+	if effect.has("queima"):
+		out.append("Põe fogo: %d por segundo" % int(effect["queima"]))
+	if effect.has("brasa"):
+		out.append("Quem morre queimando explode: %d de dano" % int(effect["brasa"]))
+	return out
 
 static func before_hit(enemy, weapon: Dictionary, amount: float) -> float:
 	var effect: Dictionary = weapon.get("unico", {})

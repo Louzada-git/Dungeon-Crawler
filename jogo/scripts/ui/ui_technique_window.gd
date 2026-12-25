@@ -20,7 +20,6 @@ var preview: GridContainer
 ## The movements of the habilidade, one line per blow.
 var steps_box: VBoxContainer
 var problem_label: Label
-var combat_label: Label
 var assign_box: HBoxContainer
 ## Buttons that change the key of each bar position, and the line under them.
 var key_buttons: Array = []
@@ -60,9 +59,6 @@ func _init(game_ref, ui_ref) -> void:
 	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	right.add_theme_constant_override("separation", 2)
 	row.add_child(right)
-	combat_label = UiStyle.label("Não dá para mexer com monstro atrás de você.", 13, UiStyle.BAD, "medium")
-	combat_label.visible = false
-	right.add_child(combat_label)
 	hab_title = UiStyle.label("", 18, UiStyle.TEXT, "semibold")
 	right.add_child(hab_title)
 	traits_label = UiStyle.label("", 13, UiStyle.MUTED)
@@ -278,7 +274,6 @@ func refresh(force: bool = false) -> void:
 		return
 	_signature = sig
 	var off: bool = not editable()
-	combat_label.visible = locked()
 	_show_keys()
 	_fill_list()
 	var form: Dictionary = Techniques.FORMS.get(selected, {})

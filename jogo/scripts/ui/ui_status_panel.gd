@@ -12,18 +12,14 @@ var cells: Dictionary = {}
 const BARS := {
 	"health": ["Vida", Vector2(0, 0), Vector2(330, 30), "vida"],
 	"stamina": ["Fôlego", Vector2(0, 32), Vector2(262, 22), "folego"],
-	"food": ["Fome", Vector2(0, 56), Vector2(170, 18), "fome"],
+	"food": ["Comida", Vector2(0, 56), Vector2(170, 18), "fome"],
 }
 
 ## Tooltip of a bar, from the rules as they are now for this adventurer.
 func tip_text(id: String) -> String:
 	match id:
 		"health":
-			return "Não volta sozinha. Uma atadura cura %d." % UiMoodles.bandage_heal(game)
-		"stamina":
-			return "Correr, bater e esquivar gastam. Volta %s por segundo." % UiStyle.fmt(game.player.stamina_regen(game.player.food <= DungeonPlayer.HUNGRY), 1)
-		"food":
-			return "Cai com o tempo, e mais rápido se você correr. Abaixo de %d o fôlego demora a voltar." % roundi(DungeonPlayer.HUNGRY)
+			return "Pode ser curada com ataduras e remédios"
 		"load":
 			return UiMoodles.load_rule(game)
 	return ""

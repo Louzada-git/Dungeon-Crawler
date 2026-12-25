@@ -37,7 +37,7 @@ func run(target, capture: bool) -> void:
 	Input.parse_input_event(health_key)
 	Input.flush_buffered_events()
 	await wait_frames(2)
-	check(game.ui.health_panel.visible and not get_tree().paused,"H abre condição física sem interromper a exploração")
+	check(game.ui.health_panel.visible and not get_tree().paused,"H abre a janela de saúde sem interromper a exploração")
 	game.ui.toggle_health()
 	var food_before: int = game.inventory.count("ration")
 	game.player.food = 40
@@ -506,7 +506,7 @@ func test_hud() -> void:
 	p.bleeding = false
 	p.food = 85
 	p.stamina = 100
-	check("safe" in moodle_ids() and not "bleeding" in moodle_ids(),"Indicador de abrigo aparece só na área segura")
+	check(moodle_ids().is_empty(),"No abrigo, sem nada errado, nenhum estado aparece")
 	p.position = game.layout.to_world(Vector2i(9,11))
 	for enemy in game.enemies:
 		enemy.aggro = false
@@ -535,17 +535,16 @@ func test_hud() -> void:
 	var keep_limits: Vector2 = Vector2(inv.comfort, inv.capacity)
 	inv.comfort = 13.0
 	inv.capacity = 21.0
-	check(UiMoodles.load_rule(game).contains("13 kg") and UiMoodles.load_rule(game).contains("21 kg") and game.ui.status_panel.tip_text("load").contains("21 kg"),"Limites de carga nos textos acompanham a Força")
+	check(UiMoodles.load_rule(game).begins_with(UiStyle.fmt(inv.weight())) and UiMoodles.load_rule(game).contains("21 kg") and game.ui.status_panel.tip_text("load").contains("21 kg"),"Texto da carga mostra o peso de agora e o máximo, que acompanha a Força")
 	inv.comfort = keep_limits.x
 	inv.capacity = keep_limits.y
 	check(game.ui.dodge_text().contains(UiStyle.num(p.dodge_cost())),"Lista de controles mostra o custo da esquiva deste aventureiro: " + game.ui.dodge_text())
 	p.stamina = 1
 	check(game.ui.moodles.compute().filter(func(m): return m["id"] == "stamina")[0]["title"] == "Exausto","Fôlego abaixo do custo da arma mostra Exausto")
 	inv.add("ore",5)
-	check("load" in moodle_ids(),"Carga acima de 11 kg mostra indicador de peso")
-	game.enemies[2].aggro = true
-	check("hunted" in moodle_ids(),"Monstro em perseguição mostra indicador")
-	game.enemies[2].aggro = false
+	inv.capacity = 14.0
+	check(inv.weight() > lerpf(inv.comfort,14.0,0.57) and "load" in moodle_ids(),"Mochila quase no limite mostra Sobrecarregado")
+	inv.capacity = keep_limits.y
 	game.ui.update_hud()
 	await wait_frames(2)
 	check(game.ui.moodles.get_child_count() == game.ui.moodles.compute().size(),"Coluna de indicadores mostra exatamente os estados ativos")
@@ -944,7 +943,7 @@ func test_weapons() -> void:
 		texts.append(node.text)
 	var joined: String = " | ".join(texts)
 	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
-	check(joined.contains("Pesado") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em %s s" % UiStyle.fmt(0.625*DungeonPlayer.DODGE_AFTER,2)) and joined.contains("inclui 0,65 s do peso") and joined.contains("13,5"),"Dica do martelo mostra o peso, a sequência, o delay depois do último golpe (com 0,65 s do peso), quando a esquiva volta e o fôlego")
+	check(not joined.contains("Peso do golpe") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em %s s" % UiStyle.fmt(0.625*DungeonPlayer.DODGE_AFTER,2)) and joined.contains("13,5"),"Dica do martelo mostra a sequência, o delay depois do último golpe, quando a esquiva volta e o fôlego")
 	tip.free()
 	await test_hitbox(at,e0,e1,e2)
 	for e in [e0,e1,e2,guard]:
@@ -1146,17 +1145,15 @@ func test_proficiencies() -> void:
 	veteran.award_path(["espadas","katana"],ProficiencyTree.xp_for_level(14)*2.0)
 	var kat: Dictionary = veteran.weapon_stats("katana")
 	check(is_equal_approx(kat["corte"],float(Items.info("katana")["corte"])+0.08) and is_equal_approx(kat["windup"],Items.info("katana")["windup"]-0.04),"Habilidades desbloqueadas mudam a arma (Corte amplo, Saque rápido)")
-	# Weapons of a kind of their own train their own branch (foice, picareta, florete).
-	for kind in [["foice","foice","hastes"],["picareta","picareta","contundentes"],["florete","florete","espadas"]]:
+	# Weapons of a kind of their own train their own branch (foice, florete).
+	for kind in [["foice","foice","hastes"],["florete","florete","espadas"]]:
 		var path: Array = CharacterSheet.path_of(kind[0])
 		check(path[-1] == kind[1] and ProficiencyTree.DATA[kind[1]]["parent"] == kind[2] and Techniques.OBJECTS.values().any(func(o): return o["requer"].has(kind[1])),"%s treina o ramo próprio (%s), que dá um objeto" % [Items.info(kind[0])["name"],ProficiencyTree.DATA[kind[1]]["name"]])
 	var reaper := CharacterSheet.new()
 	reaper.award_path(["hastes","foice"],ProficiencyTree.xp_for_level(8)*2.0)
-	var pick := CharacterSheet.new()
-	pick.award_path(["contundentes","picareta"],ProficiencyTree.xp_for_level(8)*2.0)
 	var fencer := CharacterSheet.new()
 	fencer.award_path(["espadas","florete"],ProficiencyTree.xp_for_level(8)*2.0)
-	check(is_equal_approx(float(reaper.weapon_stats("foice")["golpes"][-1]["puxa"]),float(Items.info("foice")["golpes"][-1]["puxa"])+0.5) and is_equal_approx(float(pick.weapon_stats("picareta")["crush"]),float(Items.info("picareta")["crush"])+0.3) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Talentos dos ramos novos: Ceifar, Fura-couraça e Fintar")
+	check(is_equal_approx(float(reaper.weapon_stats("foice")["golpes"][-1]["puxa"]),float(Items.info("foice")["golpes"][-1]["puxa"])+0.5) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Talentos dos ramos novos: Ceifar e Fintar")
 	check(is_equal_approx(float(reaper.weapon_stats("alabarda")["corte"]),float(Items.info("alabarda")["corte"])),"Treinar a foice não dá o talento da alabarda")
 	check(kat["damage"] > Items.info("katana")["damage"] and kat["cost"] < Items.info("katana")["cost"],"Domínio aumenta o dano e reduz o fôlego do golpe")
 	# Practice in play: hits, bleeding, dodges, treatment.
@@ -1436,7 +1433,7 @@ func test_skills() -> void:
 	# --- Furtividade
 	check(is_equal_approx(p.detection_mult(),1.0),"De pé, sem armadura: alcance de visão normal")
 	p.toggle_sneak()
-	check(p.sneaking and "sneak" in moodle_ids(),"C agacha e mostra o indicador de furtivo")
+	check(p.sneaking and p.detection_mult() < 1.0,"C agacha e os monstros notam de mais perto")
 	var still: Array = p.locomotion(0.0)
 	var walking: Array = p.locomotion(2.0)
 	check(still[0] == ("furtivo" if p.animator.has_animation("furtivo") else "guard") and walking[0] == ("furtivo_andar" if p.animator.has_animation("furtivo_andar") else "walk"),"Furtivo usa as animações próprias quando existem, senão as provisórias")
@@ -1504,10 +1501,10 @@ func test_skills() -> void:
 	game.ui.take_all()
 	check(inv.count("gema") == 2,"Depois de aberto, o baú entrega o conteúdo")
 	game.ui.close_all()
-	check(is_equal_approx(sheet.pick_chance(1),0.6) and is_equal_approx(sheet.pick_chance(4),0.05) and is_equal_approx(sheet.pick_break_chance(),0.5),"Chance cai com a fechadura: simples 60%, de mestre 5%")
+	check(is_equal_approx(sheet.pick_chance(1),0.6) and is_equal_approx(sheet.pick_chance(4),0.05) and is_equal_approx(sheet.pick_break_chance(),0.5),"Chance cai com a fechadura: simples 60%, impossível 5%")
 	var thief := CharacterSheet.new()
 	thief.award("arrombamento",ProficiencyTree.xp_for_level(10)+1.0)
-	check(thief.pick_chance(4) > 0.45 and is_equal_approx(thief.pick_break_chance(),0.25),"Arrombamento nível 10: abre fechaduras de mestre e quebra menos gazuas")
+	check(thief.pick_chance(4) > 0.45 and is_equal_approx(thief.pick_break_chance(),0.25),"Arrombamento nível 10: abre fechaduras impossível e quebra menos gazuas")
 	game.containers.erase(chest)
 	chest["node"].queue_free()
 	var sealed: Dictionary = game.add_loot("Baú selado",game.layout.to_cell(at),{"gema":1},true,"teste_tranca2",3)
@@ -1735,7 +1732,7 @@ func test_techniques() -> void:
 	win.refresh(true)
 	var before: Array = book.objects("corte_giratorio").duplicate()
 	win.add_object("rapidez")
-	check(game.in_combat() and win.combat_label.visible and book.objects("corte_giratorio") == before,"Com monstro caçando, a janela não muda nada")
+	check(game.in_combat() and book.objects("corte_giratorio") == before,"Com monstro caçando, a janela não muda nada")
 	e0.aggro = false
 	win.select("sequencia")
 	win.assign(2)
@@ -2253,7 +2250,7 @@ func test_new_items() -> void:
 	var was_processing: bool = p.is_physics_processing()
 	p.set_physics_process(false)
 	inv.restore({"stacks":{},"equipped":""})
-	var new_ids := ["flecha_larga","flecha_osso","virote_pesado","pedra","espada_curta","espada_larga","florete","alfanje","espadao","faca","punhal","maca_cravos","estrela","malho","martelo_guerra","machado_duplo","picareta","tridente","foice","arco_longo","besta_pesada","funda","manto","couro_fervido","brigantina","camisa_malha","peitoral","escamas","pao","queijo","peixe","toucinho","bolacha","cenoura","cogumelo","arnica","sutura","erva","mel","garrafada","cerveja","vinho","cha","gazua_aco","chave_mestra","mapa","anel_prata","calice","castical","dente_ouro"]
+	var new_ids := ["flecha_larga","flecha_osso","virote_pesado","pedra","espada_curta","espada_larga","florete","alfanje","espadao","faca","punhal","maca_cravos","estrela","malho","martelo_guerra","machado_duplo","tridente","foice","arco_longo","besta_pesada","funda","manto","couro_fervido","brigantina","camisa_malha","peitoral","escamas","pao","queijo","peixe","toucinho","bolacha","cenoura","cogumelo","arnica","sutura","erva","mel","cerveja","cha","gazua_aco","chave_mestra","mapa","anel_prata","calice","castical","dente_ouro"]
 	var problems: PackedStringArray = []
 	for id in new_ids:
 		var info: Dictionary = Items.info(id)
@@ -2263,7 +2260,7 @@ func test_new_items() -> void:
 			model.free()
 		if not ok:
 			problems.append(id)
-	check(new_ids.size() == 50 and problems.is_empty(),"Os 50 itens novos têm nome, descrição, preço, ícone e modelo" + ("" if problems.is_empty() else ": faltam " + ", ".join(problems)))
+	check(new_ids.size() == 47 and problems.is_empty(),"Os 47 itens novos têm nome, descrição, preço, ícone e modelo" + ("" if problems.is_empty() else ": faltam " + ", ".join(problems)))
 	var unpainted: PackedStringArray = []
 	for id in Items.DATA:
 		if Items.DATA[id].get("tag","") == "ARMADURA":
@@ -2326,7 +2323,7 @@ func test_new_items() -> void:
 	inv.remove("gazua")
 	inv.add("chave_mestra")
 	check(game.lockpick_tool() == "chave_mestra" and game.pick_chance_with("chave_mestra",4) == 1.0,"Chave-mestra abre qualquer fechadura")
-	check(game.attempt_lockpick(chest,0.99) and not chest.has("lock") and inv.count("chave_mestra") == 0,"A chave-mestra abre a fechadura de mestre e fica presa nela")
+	check(game.attempt_lockpick(chest,0.99) and not chest.has("lock") and inv.count("chave_mestra") == 0,"A chave-mestra abre a fechadura impossível e fica presa nela")
 	game.ui.close_all()
 	game.containers.erase(chest)
 	chest["node"].queue_free()
@@ -2346,7 +2343,7 @@ func test_new_items() -> void:
 	p.stamina = 10.0
 	p.food = 100.0
 	inv.add("cerveja")
-	check(game.use_item("cerveja") and p.stamina >= 54.0,"Cerveja choca devolve fôlego mesmo de barriga cheia")
+	check(game.use_item("cerveja") and p.stamina >= 54.0,"Cerveja devolve fôlego mesmo de barriga cheia")
 	p.health = p.max_health
 	p.stamina = p.max_stamina
 	p.food = 100.0

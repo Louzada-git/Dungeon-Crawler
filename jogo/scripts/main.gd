@@ -113,7 +113,7 @@ func _ready() -> void:
 	# Progression is off in the fixed test world so its exact numbers stay put.
 	sheet.enabled = generated
 	if generated:
-		message_text = start_tip()
+		message_text = ""
 		_choose_seed(args)
 		layout = DungeonLayout.new(floor_description(current_floor))
 	else:
@@ -227,11 +227,6 @@ func choose_character() -> void:
 	ui.show_creation()
 
 ## From the title: go on with the run, or make an adventurer for a new one.
-func start_tip(pad: bool = false) -> String:
-	if pad:
-		return "%s abre a mochila e as outras janelas, %s mostra os controles." % [gamepad.label("back"), gamepad.label("start")]
-	return "I abre a mochila, T as habilidades, Esc mostra os controles."
-
 func leave_title(loaded: bool) -> void:
 	title_open = false
 	get_tree().paused = false
@@ -245,22 +240,15 @@ func announce_region() -> void:
 	if not generated or ui == null:
 		return
 	if Regions.bottomless(current_floor):
-		ui.big_title("Sem fundo", "Andar %d" % current_floor)
+		ui.big_title("Modo infinito", "Andar %d" % current_floor)
 	elif Regions.opens(current_floor):
 		ui.big_title(str(region()["nome"]), "Andar %d" % current_floor)
 	else:
 		ui.big_title(str(region()["nome"]), "Andar %d" % current_floor)
 
 func announce_boss(boss_enemy: DungeonEnemy) -> void:
-	ui.big_title(boss_enemy.display_name(), "guarda do %dº andar" % current_floor if not boss_enemy.stats.get("final", false) else "quem alimenta o fogo")
+	ui.big_title(boss_enemy.display_name(), "")
 	sound.play_at("rugido", boss_enemy.global_position, 1.0)
-
-## A tip shown the first time something happens, once per player.
-func hint(id: String, text: String) -> void:
-	if test_mode or load_setting("dicas", id, false):
-		return
-	save_setting("dicas", id, true)
-	message(text, 6)
 
 ## A monster that comes during play (ambush, guard, Carpideira).
 func spawn_enemy(kind: String, pos: Vector3, level: int, with_loot: bool = false) -> DungeonEnemy:
@@ -287,7 +275,6 @@ func spare_life() -> bool:
 	player.bleeding = false
 	player.burning = 0
 	Danger.burst(self, player.global_position, 2.5, 10.0, false)
-	message("O Último suspiro te salvou.", 3)
 	return true
 
 func load_setting(section: String, key: String, fallback: Variant) -> Variant:
@@ -376,7 +363,6 @@ func _choose_seed(args: PackedStringArray) -> void:
 			deepest = int(known.get("deepest", 1))
 			# How the habilidades were set up is knowledge: the next adventurer remembers it (the bar starts empty).
 			techniques.restore(known.get("tecnicas", {}), false)
-			message_text = "Mesmo labirinto, do começo."
 			return
 	var rng := RandomNumberGenerator.new()
 	rng.randomize()
@@ -408,7 +394,6 @@ func start_character(values: Dictionary) -> void:
 	apply_attributes(true)
 	choosing_character = false
 	announce_region()
-	message("I abre a mochila, T as habilidades, Esc mostra os controles.", 7)
 
 ## Swaps the starting sword for the chosen weapon (bows and crossbows come with
 ## ammunition); the weapon takes the sword's place in the quick bar.
@@ -453,7 +438,7 @@ func technique_slot_for_key(code: int) -> int:
 ## A key already on another position swaps with it.
 func set_technique_key(slot: int, code: int) -> String:
 	if slot < 0 or slot >= technique_keys.size():
-		return "Posição inválida."
+		return "?"
 	var why: String = InputSetup.reserved(code)
 	if why != "":
 		return "%s já é usada: %s." % [InputSetup.key_name(code), why]
@@ -517,7 +502,7 @@ func on_sneak_near(enemy, delta: float) -> void:
 	enemy.sneak_budget -= gain
 	sheet.award("furtividade", gain, enemy.level)
 
-const LOCK_NAMES := ["", "simples", "média", "difícil", "de mestre"]
+const LOCK_NAMES := ["", "simples", "média", "difícil", "impossível"]
 
 ## Tries to open a locked chest with a lockpick. roll and break_roll: 0..1 to
 ## fix the dice (tests), -1 for random.
@@ -547,7 +532,7 @@ func attempt_lockpick(container: Dictionary, roll: float = -1.0, break_roll: flo
 		sound.play_at("loot", player.global_position, 0.7)
 		if spec.get("sempre", false):
 			inventory.remove(tool)
-			message("Abriu. %s ficou presa na fechadura." % tool_name, 2.5)
+			message("Abriu, mas a %s quebrou." % tool_name.to_lower(), 2.5)
 		else:
 			message("Abriu.", 2)
 		if ui:
@@ -559,7 +544,7 @@ func attempt_lockpick(container: Dictionary, roll: float = -1.0, break_roll: flo
 		inventory.remove(tool)
 		message("%s quebrou. Restam %d." % [tool_name, inventory.count(tool)], 2.5)
 	else:
-		message("Não abriu. Tente de novo.", 2)
+		message("Não funcionou.", 2)
 	if ui:
 		ui.refresh_inventory()
 	return false
@@ -734,14 +719,7 @@ func fixed_goal_done() -> bool:
 func objective_text() -> String:
 	if not generated:
 		return "Volte ao abrigo" if fixed_goal_done() else "Mate o carcereiro"
-	if boss_alive():
-		return "Mate o guarda: %s" % boss().display_name()
-	var reward: Dictionary = Features.find(self, "relicario")
-	if not reward.is_empty() and reward["node"] != null:
-		return "Escolha uma relíquia"
-	if current_floor == Regions.last_floor() and not marks.has("final"):
-		return "Passe por trás do forno"
-	return "Desça ao %dº andar" % (current_floor + 1)
+	return ""
 
 # --- floors ------------------------------------------------------------------------
 
@@ -808,7 +786,7 @@ func change_floor(n: int, going_down: bool) -> void:
 	discover()
 	sound.play_at("step", player.global_position, 0.6)
 	if going_down:
-		message("%dº andar. %s" % [n, "%s está com a chave da descida." % boss().display_name() if boss_alive() else "O guarda deste andar já morreu."], 5)
+		message("%dº andar." % n, 3)
 		announce_region()
 		if sound:
 			sound.set_region(str(region()["id"]))
@@ -901,9 +879,9 @@ func interaction() -> Dictionary:
 			return {"action": "subir", "text": "E   Subir para o %dº andar" % (current_floor - 1)}
 		if _near(stairs_down_cell()):
 			if boss_alive():
-				return {"action": "descida_trancada", "text": "E   Descida trancada. O guarda está com a chave"}
+				return {"action": "descida_trancada", "text": "E   Descida trancada"}
 			if current_floor == Regions.last_floor() and not marks.has("final"):
-				return {"action": "final", "text": "E   Passagem atrás do forno"}
+				return {"action": "final", "text": "E   Abrir a passagem"}
 			return {"action": "descer", "text": "E   Descer para o %dº andar" % (current_floor + 1)}
 	var bait: DungeonEnemy = near_mimic()
 	if bait != null:
@@ -951,7 +929,7 @@ func interact() -> void:
 		"descer":
 			change_floor(current_floor + 1, true)
 		"descida_trancada":
-			message("Trancada. O guarda do andar está com a chave.", 3)
+			message("Trancada. Mate o chefe para pegar a chave.", 3)
 		"usar":
 			Features.use(self, what["feature"])
 		"final":
@@ -991,7 +969,7 @@ func enemy_defeated(enemy: DungeonEnemy) -> void:
 		return
 	var title: String = str(tr("RECIPIENTE_DESPOJOS" if enemy.boss else "RECIPIENTE_PERTENCES"))
 	var items: Dictionary = EnemyTypes.info(enemy.kind).get("loot", {}).duplicate()
-	# The weapon of a guard comes only once per run.
+	# A weapon of its own ("unico") comes only once per run.
 	var prize: String = str(EnemyTypes.info(enemy.kind).get("unico", ""))
 	if prize != "" and not marks.has("unico_" + prize):
 		marks["unico_" + prize] = true
@@ -1010,8 +988,6 @@ func enemy_defeated(enemy: DungeonEnemy) -> void:
 		message("%s morreu. Pegue sua relíquia." % enemy.display_name(), 6)
 		if generated:
 			Features.raise_reliquary(self)
-	elif not items.is_empty():
-		message("%s para pegar o que ele deixou." % gamepad.say("E", "x"), 2)
 
 func flash_damage() -> void:
 	ui.damage_flash()

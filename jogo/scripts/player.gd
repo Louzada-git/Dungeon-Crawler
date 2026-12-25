@@ -572,7 +572,6 @@ func _physics_process(delta: float) -> void:
 	food = maxf(0,food-delta*(0.07 if sprinting else 0.025)*game.sheet.hunger_mult()*(1.0-game.relics.sum("fome")))
 	if ground == "agua" and burning > 0:
 		burning = 0
-		game.message("A água apaga o fogo.",1.5)
 	if ground == "lava" and dodge_timer <= 0:
 		catch_fire(1.5)
 		health = maxf(0,health-delta*Liquids.LAVA_PER_SECOND)
@@ -591,11 +590,9 @@ func _physics_process(delta: float) -> void:
 		die()
 
 ## Holds the adventurer: the pace drops by `share` until it wears off or a roll.
-func hold(seconds: float, share: float, text: String) -> void:
+func hold(seconds: float, share: float) -> void:
 	if health <= 0 or dodge_timer > 0:
 		return
-	if held_time <= 0:
-		game.message(text+" Role para se soltar.",2)
 	held_time = maxf(held_time,seconds)
 	held_share = share
 
@@ -603,8 +600,6 @@ func hold(seconds: float, share: float, text: String) -> void:
 func catch_fire(seconds: float) -> void:
 	if health <= 0 or invulnerable > 0 and dodge_timer > 0:
 		return
-	if burning <= 0:
-		game.message("Você está em chamas!",1.5)
 	burning = maxf(burning,seconds)
 
 ## Stamina recovered per second while resting from blows, fed or hungry, with
@@ -632,10 +627,9 @@ func _start_blow(weapon: Dictionary, index: int, late: float = 0.0, steering: bo
 	var cost: float = float(weapon.get("cost",10.0)) if index == 0 or not technique else 0.0
 	var ammo: String = game.ammo_for(weapon)
 	if ammo != "" and game.inventory.count(ammo) <= 0:
-		game.message("Acabaram as %ss." % str(Items.info(ammo).get("name",ammo)).to_lower())
+		game.message("Sem %ss." % str(Items.info(ammo).get("name",ammo)).to_lower())
 		return false
 	if stamina < cost:
-		game.message("Sem fôlego.")
 		return false
 	stamina -= cost
 	var chained: bool = index > 0
@@ -954,7 +948,8 @@ func use_technique(slot: int, aim: bool = true) -> bool:
 	var book: TechniqueBook = game.techniques
 	var form_id: String = book.at_slot(slot)
 	if form_id == "":
-		game.message(("Nada no botão %s. Monte as habilidades em %s." % [game.technique_key_name(slot),game.gamepad.label("back")] if game.gamepad.active else "Nada na tecla %s. T monta as habilidades." % game.technique_key_name(slot)),2)
+		if not game.gamepad.active:
+			game.message("Nenhuma habilidade na tecla %s." % game.technique_key_name(slot),2)
 		return false
 	if health <= 0:
 		return false
@@ -964,7 +959,6 @@ func use_technique(slot: int, aim: bool = true) -> bool:
 		game.message(problem,2.5)
 		return false
 	if book.remaining(form_id) > 0:
-		game.message("%s recarrega em %s s." % [Techniques.form_name(form_id),UiStyle.fmt(book.remaining(form_id))],1.5)
 		return false
 	if not _free_for_technique():
 		return false
@@ -1034,7 +1028,6 @@ func toggle_sneak() -> void:
 	if health <= 0:
 		return
 	sneaking = not sneaking
-	game.message("Agachado." if sneaking else "De pé.", 2.5)
 
 ## The guard is up while aiming (right button) with a melee weapon or bare hands.
 func can_block() -> bool:
@@ -1080,7 +1073,6 @@ func _parry(amount: float, from: Vector3, attacker) -> void:
 	Vfx.burst(game,"impacto",spark,0.9)
 	Vfx.flash_light(game,spark,Color(1.0,0.86,0.55),2.2,3.5)
 	game.camera_impact(0.07,way)
-	game.message("Aparou!",0.9)
 	if attacker == null:
 		attacker = _who_struck(way)
 	if attacker != null and is_instance_valid(attacker) and attacker.alive:
@@ -1130,7 +1122,6 @@ func receive_damage(amount: float, from: Vector3 = Vector3.ZERO, blockable: bool
 				blocked = amount*reduction
 			else:
 				stamina = 0
-				game.message("Guarda quebrada!",2)
 	var rest: float = amount-blocked
 	var absorbed: float = rest*game.sheet.armor_protection(game.inventory.armor)
 	var taken: float = (rest-absorbed)*(1.0-game.relics.sum("defesa"))

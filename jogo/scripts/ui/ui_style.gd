@@ -32,7 +32,6 @@ const CATEGORIES := {
 	"ALIMENTO": ["Alimento", Color("bfca7c"), 3],
 	"MATERIAL": ["Material", Color("aaa6c2"), 4],
 	"TESOURO": ["Tesouro", Color("e0c46c"), 5],
-	"OBJETIVO": ["Objetivo", Color("e39bd6"), 6],
 }
 
 static var _fonts: Dictionary = {}

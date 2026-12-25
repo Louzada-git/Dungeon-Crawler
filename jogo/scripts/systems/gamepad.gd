@@ -115,6 +115,7 @@ func _on_connection(which: int, connected: bool) -> void:
 		if playing():
 			game.ui.toggle_pause()
 			game.ui.pause_title.text = "O controle desligou"
+			game.ui.pause_title.show()
 
 func _let_go() -> void:
 	running = false

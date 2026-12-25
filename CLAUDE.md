@@ -2,7 +2,7 @@
 
 Dungeon crawler em Godot 4.7.2, só single player, para Windows e Linux. O jogador desce um labirinto gerado por semente, luta com hitbox de verdade e sobe proficiências usando as armas. O visual é de PlayStation 1.
 
-Este arquivo tem o que precisa saber antes de mexer. Escrito em 24/12/2026.
+Este arquivo tem o que precisa saber antes de mexer. Escrito em 24/12/2026, revisto em 25/12/2026.
 
 ## Antes de tudo
 
@@ -57,11 +57,16 @@ O Claude decidiu, quando ele deu liberdade total: o nome Fundo (provisório), os
 
 ### Textos
 
-- Português do Brasil, curto e direto: o que a coisa faz e pronto. "Estanca o sangramento e cura um pouco."
+- **O dono reescreveu os textos em 25/12/2026.** Não troque os dele por outros. Texto novo de item ele prefere escrever.
+- **As descrições dos itens são a fala do personagem**, não a ficha técnica: ele lembra da Luen, do sobrinho do bodoque, do irmão e de um pirata. Pode ter piada e palavrão. "Um poste afiado?"
+- **A história é sempre a mesma.** O que muda a cada morte é a progressão, onde ele está e a forma da dungeon, como num multiverso. Por isso quem fala nos itens é sempre o mesmo homem.
+- O número e o efeito ficam nas linhas da ficha (`ui/ui_item_tooltip.gd`). O efeito das armas únicas sai de `Uniques.lines`.
+- Botão, ficha e aviso: português do Brasil, curto e direto. "Vazio", "Interagir", "Parry / bloquear".
+- **Não ponha de volta o que ele apagou:** dicas de como jogar, avisos de combate ("Aparou!", "Sem fôlego"), objetivos na tela, nomes de sala, textos de lápide e o texto do final.
+- Três monstros se chamam Esqueleto e a relíquia se chama Cryyper de propósito.
 - Sem frase de efeito no fim, sem "não é X, é Y", sem travessão e sem poesia.
-- As lápides parecem recado de gente: "Fechei a comporta 3. Se ficou alguém lá embaixo, me perdoe. Tomé."
 - Confira no JSON se o texto diz a verdade sobre os números.
-- Nomes e descrições de item e monstro ficam em `data/textos.csv`. Lápides, relíquias, habilidades e proficiências ficam nos JSON. Avisos e botões ainda estão no código.
+- Nomes e descrições de item e monstro ficam em `data/textos.csv`. Relíquias, habilidades e proficiências ficam nos JSON. Avisos e botões ainda estão no código.
 
 ## Rodar
 
@@ -80,12 +85,12 @@ F3 dentro do jogo mostra as hitboxes. `-- --seed=77` escolhe a semente.
 Rode tudo antes de cada commit. Na última vez, todos passaram sem falha:
 
 ```bash
-godot --headless --path . -- --test                                                                # 1088 checagens
-godot --headless --path . -- --test-labirinto --seed=777                                           # 65
-godot --headless --fixed-fps 60 --path . -s res://tests/descida_test.gd -- --seed=777              # 111
+godot --headless --path . -- --test                                                                # 1074 checagens
+godot --headless --path . -- --test-labirinto --seed=777                                           # 64
+godot --headless --fixed-fps 60 --path . -s res://tests/descida_test.gd -- --seed=777              # 112
 godot --headless --fixed-fps 60 --path . -s res://tests/monstros_test.gd                           # 361
 godot --headless --fixed-fps 60 --path . -s res://tests/hitbox_test.gd                             # 40
-godot --headless --fixed-fps 60 --path . -s res://tests/tecnicas_test.gd -- --integrado            # 85
+godot --headless --fixed-fps 60 --path . -s res://tests/tecnicas_test.gd -- --integrado            # 90
 godot --headless --path . -s res://tests/fluidez_test.gd                                           # 83
 godot --headless --fixed-fps 60 --path . -s res://tests/controle_test.gd -- --seed=777             # 94
 ```
@@ -125,24 +130,26 @@ Todo sistema recebe `game: DungeonGame`, que é o `main.gd`. Os números ficam e
 
 Alguns ids não batem com o nome que aparece no jogo:
 
-- **Monstros:** `corrompido` é o Afogado, `espreitador` o Carniçal, `brutamontes` o Inchado, `guardiao` o Carcereiro, `chefe` o Capataz, `mimico` o Baú faminto, `caranguejo` o Casca-funda.
-- **Armas:** `sword` é a Espada de soldado, `spear` a Lança de guarda, `espada_guarda` a Espada de oficial, `katana` o Sabre, `martelo` a Marreta, `lanca_longa` o Pique.
+- **Monstros:** `corrompido` é o Afogado, `espreitador` o Carniçal, `brutamontes` o Inchado, `guardiao` o Carcereiro, `chefe` o Sargento, `mimico` o Baú faminto, `caranguejo` o Funsca, `carpideira` o Ohrtis, `abade` o BleuBlou, `brasa` o Brasas. `ossada`, `arqueiro` e `cavaleiro` são todos Esqueleto.
+- **Armas:** `sword` é a Espada de soldado, `spear` a Lança de guarda, `espada_guarda` a Espada de oficial, `katana` o Sabre, `martelo` a Marreta, `lanca_longa` o Pique, `martelo_fornalha` o Martelo do Ferreiro, `malho_capataz` o Malho do Sargento, `montante_abade` o Montante do BleuBlou.
+- **Itens:** `unguento` é a Pomada, `gibao` o Saco de batata, `couro` a Armadura de couro, `couro_fervido` a Armadura de couro sob medida.
 
-Conteúdo atual: 82 itens (36 armas e 10 armaduras), 23 monstros contando os chefes, 28 habilidades, 28 objetos, 22 relíquias.
+Conteúdo atual: 79 itens (35 armas e 10 armaduras), 23 monstros contando os chefes, 27 habilidades, 27 objetos, 22 relíquias.
 
 | Região | Andares | Guardas |
 |---|---|---|
-| As Cisternas | 1 a 3 | Carcereiro-mor (1 e 2), Capataz (3) |
-| O Ossário | 4 a 6 | Abade de ferro (4 e 5), Prioresa dos Ossos (6) |
+| As Cisternas | 1 a 3 | Carcereiro-mor (1 e 2), Sargento (3) |
+| O Ossário | 4 a 6 | BleuBlou (4 e 5), Prioresa dos Ossos (6) |
 | As Fornalhas | 7 a 9 | Fundidor (7 e 8), O Forneiro (9) |
 
-Depois do 9 vem o "sem fundo", que repete as regiões com andares cada vez maiores.
+Depois do 9 vem o "modo infinito", que repete as regiões com andares cada vez maiores.
 
 ## Cuidados
 
 Problemas que já aconteceram:
 
 - **Trocou modelo, pega ou animação de golpe:** rode `tools/medir_alcance.gd`. O `range` das armas é medido do modelo.
+- **Tirou um item do jogo:** ponha o id em `Items.REMOVED`, senão o save de quem tem o item não abre. No `saque.json`, troque a entrada por outra com o mesmo peso e a mesma quantidade em vez de apagar: cada sorteio move a semente, e um a menos muda todos os labirintos. Pelo mesmo motivo os nomes de sala ainda são sorteados, mesmo sem aparecer.
 - **Mudou o formato do save:** suba o `VERSION`. Um save que não abre é guardado à parte, nunca apagado.
 - **Efeito com luz ou transparência:** use `fog_disabled` no shader. Sem isso a neblina pinta um quadrado em volta da faísca na terceira pessoa.
 - **Muitas luzes juntas:** o renderizador corta as que passam do limite, e o lampião sumia no meio da luta. O limite está em `project.godot`.

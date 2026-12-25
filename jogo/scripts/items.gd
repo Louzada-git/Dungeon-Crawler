@@ -5,7 +5,7 @@ class_name Items
 
 const PATH := "res://data/itens.json"
 ## Items taken out of the game. Old saves may still have them; SaveSystem drops them.
-const REMOVED := ["seal"]
+const REMOVED := ["seal", "picareta", "garrafada", "vinho"]
 static var DATA: Dictionary = _load()
 static var _resolved: Dictionary = {}
 

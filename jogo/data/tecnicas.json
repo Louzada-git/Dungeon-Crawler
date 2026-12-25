@@ -881,49 +881,6 @@
    "slots": 2,
    "slot_a_cada": 4
   },
-  "quebra_casca": {
-   "name": "Quebra-casca",
-   "icone": "pancada",
-   "estilos": [
-    "slash"
-   ],
-   "ramo_arma": "picareta",
-   "recarga": 5.0,
-   "requer": {
-    "picareta": 4
-   },
-   "texto": "Tira a armadura do inimigo por 4 s. O segundo golpe já pega sem ela.",
-   "golpes": [
-    {
-     "animacao": "@1",
-     "tempo": 1.1,
-     "depois": 0.5,
-     "dano": 0.8,
-     "abre": 4.0,
-     "atordoa": 2.0
-    },
-    {
-     "animacao": "@ultimo",
-     "tempo": 1.0,
-     "depois": 1.5,
-     "dano": 1.6,
-     "passo": 0.3
-    }
-   ],
-   "efeitos": [
-    {
-     "campo": "cost",
-     "multiplica": 1.9
-    },
-    {
-     "campo": "crush",
-     "soma": 0.4,
-     "base": 1.0
-    }
-   ],
-   "slots": 2,
-   "slot_a_cada": 4
-  },
   "leque": {
    "name": "Leque de flechas",
    "icone": "disparo",
@@ -1440,41 +1397,6 @@
      "campo": "cost",
      "soma": 1.0
     }
-   ],
-   "copias": [
-    4,
-    12
-   ]
-  },
-  "bico": {
-   "name": "Bico de corvo",
-   "requer": {
-    "picareta": 4
-   },
-   "texto": "Atordoa 0,4 s a mais e sangra 2 por segundo durante 3 s. Não serve em tiros.",
-   "efeitos": [
-    {
-     "campo": "stagger",
-     "soma": 0.4
-    },
-    {
-     "campo": "bleed.dps",
-     "soma": 2.0
-    },
-    {
-     "campo": "bleed.time",
-     "minimo": 3.0
-    },
-    {
-     "campo": "cost",
-     "soma": 1.5
-    }
-   ],
-   "estilos": [
-    "slash",
-    "thrust",
-    "smash",
-    "punhos"
    ],
    "copias": [
     4,

@@ -123,7 +123,7 @@ func _build_character_page() -> void:
 	info_grid.add_theme_constant_override("h_separation", 16)
 	info_grid.add_theme_constant_override("v_separation", 6)
 	page.add_child(info_grid)
-	for entry in [["weapon", "Em mãos"], ["armor", "Armadura"], ["damage", "Dano / alcance"], ["cost", "Fôlego por golpe"], ["area", "Área atual"], ["objective", "Objetivo"], ["depth", "Andar mais fundo"], ["coins", "Moedas"], ["kills", "Monstros mortos"], ["hits", "Golpes levados"], ["load", "Carga"]]:
+	for entry in [["weapon", "Em mãos"], ["armor", "Armadura"], ["damage", "Dano / alcance"], ["cost", "Fôlego por golpe"], ["area", "Região"], ["depth", "Andar mais fundo"], ["coins", "Vinténs"], ["kills", "Monstros mortos"], ["hits", "Golpes levados"], ["load", "Carga"]]:
 		info_grid.add_child(UiStyle.label(entry[1], 13, UiStyle.DIM))
 		var value := UiStyle.label("", 13, UiStyle.TEXT, "medium")
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -194,11 +194,10 @@ func refresh() -> void:
 		info_values["weapon"].text = weapon.get("name", "Mãos vazias") if game.inventory.equipped != "" else "Mãos vazias"
 		info_values["damage"].text = ("%d / %s m" % [roundi(float(weapon["damage"])), UiStyle.fmt(float(weapon.get("range", 1.5)))]) if weapon.has("damage") else "-"
 		info_values["cost"].text = UiStyle.num(float(weapon.get("cost", 10)))
-		info_values["area"].text = game.layout.room_name(p.position)
-		info_values["objective"].text = game.objective_text()
+		info_values["area"].text = str(game.region()["nome"]) if game.generated else "-"
 		info_values["depth"].text = "%d (agora no %d)" % [game.deepest, game.current_floor] if game.generated else "-"
 		info_values["coins"].text = str(game.inventory.count("coin"))
-		subtitle.text = ("Labirinto %d" % game.labyrinth_seed) if game.generated else "Expedição às cisternas"
+		subtitle.text = ("Semente %d" % game.labyrinth_seed) if game.generated else "Expedição às cisternas"
 		info_values["kills"].text = str(game.kills)
 		info_values["hits"].text = str(game.hits_received)
 		info_values["load"].text = "%s de %s kg" % [UiStyle.fmt(game.inventory.weight()), UiStyle.fmt(game.inventory.capacity, 0)]

@@ -94,9 +94,6 @@ func room_at(pos: Vector3) -> Dictionary:
 func is_safe(pos: Vector3) -> bool:
 	return room_at(pos).get("safe", false)
 
-func room_name(pos: Vector3) -> String:
-	var room: Dictionary = room_at(pos)
-	return room["name"] if not room.is_empty() else str(TranslationServer.translate("SALA_PASSAGEM"))
 
 func route(from: Vector3, to: Vector3) -> Array[Vector2i]:
 	var a: Vector2i = to_cell(from)

@@ -93,10 +93,9 @@ func _physics_process(delta: float) -> void:
 	for entry in touched:
 		var enemy = entry[1]
 		_hit[enemy.get_instance_id()] = true
-		var note: String = Combat.apply_hit(game, enemy, weapon, Vector3(direction.x, 0, direction.z).normalized(), -1.0, entry[2])
+		Combat.apply_hit(game, enemy, weapon, Vector3(direction.x, 0, direction.z).normalized(), -1.0, entry[2])
 		game.sound.play_at("hit", enemy.global_position, 0.7)
 		game.camera_impact(0.04)
-		game.message(note if note != "" else "Acerto à distância.", 1.2)
 		pierce -= 1
 		if pierce <= 0:
 			if ammo != "":

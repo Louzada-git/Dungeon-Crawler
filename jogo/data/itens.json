@@ -1843,46 +1843,6 @@
     }
    ]
   },
-  "picareta": {
-   "tag": "ARMA",
-   "weight": 2.8,
-   "damage": 23.0,
-   "range": 1.4,
-   "cost": 8.0,
-   "cooldown": 0.54,
-   "windup": 0.26,
-   "impacto": 0.41,
-   "style": "slash",
-   "crush": 1.8,
-   "stagger": 0.4,
-   "valor": 45,
-   "classe": "media",
-   "proficiencias": [
-    "contundentes",
-    "picareta"
-   ],
-   "maos": 1,
-   "animacao": "golpe_machado",
-   "model": "picareta",
-   "name": "ITEM_PICARETA_NOME",
-   "description": "ITEM_PICARETA_DESC",
-   "corte": 0.5,
-   "golpes": [
-    {
-     "animacao": "golpe_machado",
-     "passo": 0.3
-    },
-    {
-     "animacao": "golpe_machado",
-     "tempo": 1.25,
-     "depois": 1.5,
-     "dano": 1.35,
-     "passo": 0.4,
-     "atordoa": 1.8,
-     "abre": 2.5
-    }
-   ]
-  },
   "tridente": {
    "tag": "ARMA",
    "weight": 3.4,
@@ -3153,16 +3113,6 @@
    "name": "ITEM_MEL_NOME",
    "description": "ITEM_MEL_DESC"
   },
-  "garrafada": {
-   "tag": "TRATAMENTO",
-   "weight": 0.4,
-   "heal": 60.0,
-   "stops_bleeding": true,
-   "model": "garrafada",
-   "valor": 30,
-   "name": "ITEM_GARRAFADA_NOME",
-   "description": "ITEM_GARRAFADA_DESC"
-  },
   "cerveja": {
    "tag": "ALIMENTO",
    "weight": 0.5,
@@ -3173,18 +3123,6 @@
    "valor": 5,
    "name": "ITEM_CERVEJA_NOME",
    "description": "ITEM_CERVEJA_DESC"
-  },
-  "vinho": {
-   "tag": "ALIMENTO",
-   "weight": 0.8,
-   "food": 4.0,
-   "stamina_gain": 35.0,
-   "heal": 8.0,
-   "bebida": true,
-   "model": "vinho",
-   "valor": 8,
-   "name": "ITEM_VINHO_NOME",
-   "description": "ITEM_VINHO_DESC"
   },
   "cha": {
    "tag": "ALIMENTO",
@@ -3635,9 +3573,9 @@
   "martelo_fornalha": {
    "tag": "ARMA",
    "weight": 3.8,
-   "damage": 33.0,
+   "damage": 30.0,
    "range": 1.5,
-   "cost": 7.0,
+   "cost": 7.5,
    "cooldown": 0.78,
    "windup": 0.38,
    "impacto": 0.47,
@@ -3645,7 +3583,7 @@
    "crush": 1.4,
    "stagger": 0.9,
    "knockback": 5.0,
-   "valor": 420,
+   "valor": 360,
    "classe": "media",
    "proficiencias": [
     "contundentes",
@@ -3657,8 +3595,8 @@
    "description": "ITEM_MARTELO_FORNALHA_DESC",
    "porte": "duas",
    "unico": {
-    "queima": 7.0,
-    "brasa": 26.0
+    "queima": 8.0,
+    "brasa": 30.0
    },
    "model": "martelo_fornalha",
    "corte": 0.85,

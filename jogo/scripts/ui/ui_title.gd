@@ -26,7 +26,7 @@ func build(loaded: bool, floor_number: int) -> void:
 	col.custom_minimum_size.x = 260
 	col.add_theme_constant_override("separation", 10)
 	add_child(col)
-	var entries: Array = [["Continuar no andar %d" % floor_number, "continuar"], ["Começar de novo", "nova"]] if loaded else [["Começar", "continuar"]]
+	var entries: Array = [["Continuar no andar %d" % floor_number, "continuar"], ["Recomeçar", "nova"]] if loaded else [["Começar", "continuar"]]
 	entries.append(["Sair", "sair"])
 	for entry in entries:
 		var b := UiStyle.button(entry[0], func(): chosen.emit(entry[1]))

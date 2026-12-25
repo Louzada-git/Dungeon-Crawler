@@ -60,7 +60,7 @@ func run(target) -> void:
 	var boss: DungeonEnemy = game.boss()
 	check(boss != null and boss.alive and boss.maximum_health >= 280, "Chefe presente com vida de chefe")
 	near(game.stairs_down_cell())
-	check(game.interaction_text().contains("trancada") and game.interaction()["action"] == "descida_trancada", "Descida aparece trancada com o capataz vivo")
+	check(game.interaction_text().contains("trancada") and game.interaction()["action"] == "descida_trancada", "Descida aparece trancada com o chefe vivo")
 	game.interact()
 	check(game.current_floor == 1, "Não desce enquanto o chefe vive")
 	# The slam: the weapon comes down and a wave runs from where it met the floor.
@@ -86,7 +86,7 @@ func run(target) -> void:
 	boss.receive_damage(boss.maximum_health, Vector3.RIGHT)
 	check(not boss.alive and not game.boss_alive(), "Chefe pode ser derrotado")
 	var reward: Dictionary = Features.find(game, "relicario")
-	check(game.objective_text().contains("relíquia") and reward["node"] != null, "Com o guarda morto sobe o relicário, e o objetivo aponta para ele")
+	check(reward["node"] != null, "Com o guarda morto sobe o relicário")
 	p.position = reward["pos"] + Vector3(1.4, 0, 0)
 	check(game.interaction()["action"] == "usar", "E abre o relicário")
 	game.interact()
@@ -96,7 +96,6 @@ func run(target) -> void:
 	check(game.relics.has(chosen[0]) and not get_tree().paused and reward["node"] == null and Features.near(game).is_empty(), "Escolher leva uma relíquia só e fecha o relicário")
 	game.relics.restore([])
 	game.apply_attributes(false)
-	check(game.objective_text().contains("2º andar"), "Objetivo passa a apontar a descida")
 	var relic_id: String = ""
 	for entry in game.layout.world["containers"]:
 		if entry.get("objective", false):
@@ -281,6 +280,11 @@ func run(target) -> void:
 	var old = JSON.parse_string(FileAccess.get_file_as_string(game.save_path))
 	old["inventory"]["stacks"]["seal"] = 1
 	old["containers"][0]["items"]["seal"] = 1
+	# So does one with the war pick, the potion and the wine, even with the pick in hand.
+	old["inventory"]["stacks"]["picareta"] = 1
+	old["inventory"]["equipped"] = "picareta"
+	old["containers"][0]["items"]["garrafada"] = 1
+	old["floors"]["1"]["containers"][0]["items"]["vinho"] = 1
 	old["floors"]["1"]["containers"][0]["items"]["seal"] = 1
 	old["seals"] = 2
 	var file := FileAccess.open(game.save_path, FileAccess.WRITE)

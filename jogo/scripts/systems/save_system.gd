@@ -211,6 +211,8 @@ static func _drop_removed_items(raw) -> void:
 		return
 	if raw.get("inventory") is Dictionary:
 		Items.drop_removed(raw["inventory"].get("stacks"))
+		if raw["inventory"].get("equipped", "") in Items.REMOVED:
+			raw["inventory"]["equipped"] = ""
 	var chests: Array = []
 	if raw.get("containers") is Array:
 		chests.append_array(raw["containers"])

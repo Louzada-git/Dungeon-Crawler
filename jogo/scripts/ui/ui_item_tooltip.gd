@@ -60,7 +60,7 @@ static func _row(grid: GridContainer, key: String, value: String) -> void:
 static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	var style: String = str(data.get("style", "slash"))
 	if data.has("proficiencias"):
-		_row(grid, "Família", ProficiencyTree.path_text(data["proficiencias"]))
+		_row(grid, "Tipo", ProficiencyTree.path_text(data["proficiencias"]))
 	_row(grid, "Empunhadura", "Duas mãos" if int(data.get("maos", 1)) == 2 else "Uma mão")
 	if sheet != null and sheet.enabled and data.has("proficiencias"):
 		var path: Array = data["proficiencias"]
@@ -74,7 +74,7 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 		_row(grid, "Sequência", "%d golpes: %s" % [combo, " + ".join(blows)])
 		var last: String = Techniques.step_text(data, combo - 1)
 		if last != "":
-			_row(grid, "Último golpe", last)
+			_row(grid, "Golpe final", last)
 	_row(grid, "Alcance", "%s m" % UiStyle.fmt(float(data.get("range", 1.5)), 1))
 	_row(grid, "Fôlego por golpe", UiStyle.num(float(data.get("cost", 10))))
 	var first: Dictionary = Techniques.step(data, 0)
@@ -82,11 +82,8 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	var windup: float = float(first["windup"])
 	var delay: float = maxf(float(end["cooldown"]) - float(end["windup"]), 0.15)
 	var heavy: float = DungeonPlayer.weight_delay(data)
-	_row(grid, "Peso do golpe", {"leve": "Leve", "media": "Médio", "pesada": "Pesado"}.get(str(data.get("classe", "media")), "Médio"))
 	_row(grid, "Preparação", "%s s" % UiStyle.fmt(windup, 2))
 	_row(grid, "Delay depois do último" if combo > 1 else "Delay depois do golpe", "%s s (esquiva em %s s)" % [UiStyle.fmt(delay + heavy, 2), UiStyle.fmt(delay * DungeonPlayer.DODGE_AFTER, 2)])
-	if heavy > 0.0:
-		_row(grid, "", "inclui %s s do peso (só para golpear de novo)" % UiStyle.fmt(heavy, 2))
 	match style:
 		"thrust":
 			_row(grid, "Golpe", "Estocada")
@@ -114,9 +111,12 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	if data.has("stagger"):
 		specials.append("Atordoa por %s s" % UiStyle.fmt(float(data["stagger"]), 1))
 	if float(data.get("knockback", 3.0)) > 3.0:
-		specials.append("Empurra forte")
+		specials.append("Joga o inimigo para trás")
 	for i in specials.size():
 		_row(grid, "Especial" if i == 0 else "", specials[i])
+	var powers: Array = Uniques.lines(data.get("unico", {}))
+	for i in powers.size():
+		_row(grid, "Efeito" if i == 0 else "", powers[i])
 
 static func _item_rows(grid: GridContainer, id: String, data: Dictionary) -> void:
 	var effects: PackedStringArray = []
@@ -135,13 +135,13 @@ static func _item_rows(grid: GridContainer, id: String, data: Dictionary) -> voi
 		var heavy: bool = data.get("armor_type", "") == "pesada"
 		_row(grid, "Tipo", "Armadura pesada" if heavy else "Armadura leve")
 		var effective: float = sheet.armor_protection(id) if sheet != null else float(data["protection"])
-		_row(grid, "Proteção", "%d%% de cada golpe" % roundi(effective * 100))
+		_row(grid, "Proteção", "%d%% de todo golpe recebido" % roundi(effective * 100))
 		var penalty_mult: float = sheet.armor_penalty_mult(id) if sheet != null else 1.0
 		var penalties: PackedStringArray = []
 		if float(data.get("speed_penalty", 0)) > 0:
-			penalties.append("passo −%d%%" % roundi(float(data["speed_penalty"]) * penalty_mult * 100))
+			penalties.append("anda %d%% mais devagar" % roundi(float(data["speed_penalty"]) * penalty_mult * 100))
 		if float(data.get("regen_penalty", 0)) > 0:
-			penalties.append("fôlego recupera −%d%%" % roundi(float(data["regen_penalty"]) * penalty_mult * 100))
+			penalties.append("recupera %d%% menos fôlego" % roundi(float(data["regen_penalty"]) * penalty_mult * 100))
 		_row(grid, "Penalidade", ", ".join(penalties) if not penalties.is_empty() else "nenhuma")
 		var noise: float = sheet.armor_noise(id) if sheet != null else float(data.get("noise", 0))
 		_row(grid, "Barulho", "monstros te notam %d%% mais longe" % roundi(noise * 50) if noise > 0 else "silenciosa")
@@ -150,12 +150,12 @@ static func _item_rows(grid: GridContainer, id: String, data: Dictionary) -> voi
 		var spec: Dictionary = data["arrombar"]
 		_row(grid, "Uso", "abre baús trancados  [E]")
 		if spec.get("sempre", false):
-			_row(grid, "Chance", "abre qualquer fechadura e fica nela")
+			_row(grid, "Chance", "Abre tudo. Uso único")
 		elif float(spec.get("quebra", 1.0)) < 1.0 or float(spec.get("bonus", 0.0)) > 0.0:
-			_row(grid, "Melhor que a gazua", "+%d%% de chance, quebra %d%% menos" % [roundi(float(spec.get("bonus", 0.0)) * 100), roundi((1.0 - float(spec.get("quebra", 1.0))) * 100)])
+			_row(grid, "Bônus", "+%d%% de chance, quebra %d%% menos" % [roundi(float(spec.get("bonus", 0.0)) * 100), roundi((1.0 - float(spec.get("quebra", 1.0))) * 100)])
 	if id == "gazua":
 		if sheet != null:
-			_row(grid, "Chance", "simples %d%%, média %d%%, difícil %d%%, mestre %d%%" % [roundi(sheet.pick_chance(1) * 100), roundi(sheet.pick_chance(2) * 100), roundi(sheet.pick_chance(3) * 100), roundi(sheet.pick_chance(4) * 100)])
+			_row(grid, "Chance", "simples %d%%, média %d%%, difícil %d%%, impossível %d%%" % [roundi(sheet.pick_chance(1) * 100), roundi(sheet.pick_chance(2) * 100), roundi(sheet.pick_chance(3) * 100), roundi(sheet.pick_chance(4) * 100)])
 	if data.get("tag", "") == "MUNICAO":
 		var users: PackedStringArray = []
 		for other in Items.DATA:

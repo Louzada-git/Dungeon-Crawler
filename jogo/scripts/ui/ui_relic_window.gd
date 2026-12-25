@@ -25,7 +25,7 @@ func open(feature: Dictionary, offer: Array, cost: int) -> void:
 	_feature = feature
 	_cost = cost
 	set_title("Relicário" if cost == 0 else "Altar de sangue")
-	note.text = "Escolha uma." if cost == 0 else "Custa %d da sua vida máxima, e não volta. Escolha uma ou feche." % cost
+	note.text = "Escolha uma." if cost == 0 else "Custa %d da sua vida máxima." % cost
 	for child in cards.get_children():
 		child.queue_free()
 	for id in offer:
