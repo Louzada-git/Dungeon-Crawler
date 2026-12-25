@@ -40,10 +40,13 @@ static func build(id: String, count: int = 1, equipped: bool = false) -> Control
 	grid.add_theme_constant_override("v_separation", 3)
 	root.add_child(grid)
 	var unit: float = float(data.get("weight", 0.0))
-	_row(grid, "Peso", "%s kg" % UiStyle.fmt(unit, 2) + ("   (%s kg no total)" % UiStyle.fmt(unit * count, 2) if count > 1 else ""))
+	if not data.has("reliquia"):
+		_row(grid, "Peso", "%s kg" % UiStyle.fmt(unit, 2) + ("   (%s kg no total)" % UiStyle.fmt(unit * count, 2) if count > 1 else ""))
 	if count > 1:
 		_row(grid, "Quantidade", str(count))
-	if data.has("damage"):
+	if data.has("reliquia"):
+		_row(grid, "Uso", "vale na hora, até você morrer")
+	elif data.has("damage"):
 		_weapon_rows(grid, data)
 	else:
 		_item_rows(grid, id, data)
@@ -61,7 +64,7 @@ static func _weapon_rows(grid: GridContainer, data: Dictionary) -> void:
 	var style: String = str(data.get("style", "slash"))
 	if data.has("proficiencias"):
 		_row(grid, "Família", ProficiencyTree.path_text(data["proficiencias"]))
-	_row(grid, "Empunhadura", "Duas mãos" if int(data.get("maos", 1)) == 2 else "Uma mão")
+	_row(grid, "Empunhadura", "Uma em cada mão" if data.get("duplas", false) else "Duas mãos" if int(data.get("maos", 1)) == 2 else "Uma mão")
 	if sheet != null and sheet.enabled and data.has("proficiencias"):
 		var path: Array = data["proficiencias"]
 		_row(grid, "Domínio", "nível %d (+%d%% de dano, −%d%% de fôlego)" % [sheet.mastery(path), roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)])

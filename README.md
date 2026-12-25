@@ -29,12 +29,12 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 - Barris, caixotes, vasos e urnas quebram e às vezes guardam alguma coisa.
 
 **Relíquias**
-- 22 relíquias que valem até a morte. O guarda deixa três para você escolher uma; o altar oferece duas em troca de vida máxima.
+- 30 relíquias que valem até a morte, também no mercador, em baús e em monstros. O guarda deixa três para você escolher uma; o altar oferece duas em troca de vida máxima.
 
 **Sobrevivência**
 - Fome, fôlego, carga da mochila e ferimentos que sangram até você tratar com bandagens ou unguento.
 - O abrigo do 1º andar é o único lugar seguro. O jogo salva sozinho a cada escada, e você salva quando quiser, menos com um monstro atrás de você.
-- 82 itens: comida, bebida que devolve fôlego, curativos, armaduras leves e pesadas, gazuas, chave-mestra, mapa do andar e tesouros para vender.
+- 92 itens: comida, bebida que devolve fôlego, curativos, armaduras leves e pesadas, gazuas, chave-mestra, mapa do andar e tesouros para vender.
 
 **Combate**
 - 36 armas, cada uma com seu jeito: espadas, sabre e alfanje cortam, lanças, pique, alabarda e tridente estocam em linha, maças, marretas e martelos esmagam (e furam armadura), machados e lâminas serrilhadas fazem sangrar, adagas matam quem não te viu, e arcos, bestas e funda atiram munição que dá para recolher (flechas de osso, de ponta larga, virotes pesados…).

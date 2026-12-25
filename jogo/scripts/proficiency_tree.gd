@@ -1,7 +1,7 @@
 extends RefCounted
 class_name ProficiencyTree
 ## Data from data/proficiencias.json: attributes, level curve, branches
-## (roots and specializations) and the perks each branch unlocks.
+## and the perks each one unlocks. Weapons have one branch per basic weapon.
 
 const PATH := "res://data/proficiencias.json"
 static var RAW: Dictionary = _load()
@@ -21,7 +21,7 @@ static func display_name(id: String) -> String:
 static func attribute_name(id: String) -> String:
 	return str(ATTRIBUTES.get(id, {}).get("name", id))
 
-## "Espadas › Katana" for a weapon's path.
+## Name of the branch a weapon trains.
 static func path_text(path: Array) -> String:
 	var names: PackedStringArray = []
 	for id in path:
@@ -38,6 +38,14 @@ static func group_of(id: String) -> String:
 	while node.has("parent"):
 		node = DATA.get(node["parent"], {})
 	return str(node.get("grupo", ""))
+
+## The basic weapons, one per weapon branch, in display order.
+static func basic_weapons() -> Array:
+	var out: Array = []
+	for id in DATA:
+		if DATA[id].has("arma"):
+			out.append(str(DATA[id]["arma"]))
+	return out
 
 static func roots() -> Array:
 	var out: Array = []

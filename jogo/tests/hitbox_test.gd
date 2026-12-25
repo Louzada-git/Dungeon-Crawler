@@ -124,7 +124,7 @@ func shapes() -> void:
 			continue
 		var list: Array = Hitbox.shape(id)
 		var edge: Array = list.filter(func(c): return not c[3])
-		var bladed: bool = "laminas" in Items.DATA[id]["proficiencias"]
+		var bladed: bool = Hitbox.bladed(id)
 		var box := AABB(edge[0][0], Vector3.ZERO)
 		for c in edge:
 			box = box.expand(c[0]).expand(c[1])

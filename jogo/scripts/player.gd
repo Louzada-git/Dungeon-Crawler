@@ -61,6 +61,10 @@ var armor_mount: Node3D
 var worn_model: Node3D
 var _worn_id: String = ""
 var held_weapon: Node3D
+## The one in the left hand, for weapons held in pairs ("duplas").
+var second_weapon: Node3D
+## Pose, string and arrow while a bow is in hand (systems/archer.gd).
+var archer: Archer
 ## Item whose model is in the hand now (refresh_weapon rebuilds only when it changes).
 var _held_id: String = ""
 var facing: Vector3 = Vector3(0,0,-1)
@@ -139,6 +143,11 @@ var _spin: float = 0.0
 var invulnerable: float = 0.0
 var walking: bool = false
 var sprinting: bool = false
+## Out of breath: no running again until WIND_BACK. Without this gap the hero
+## swaps run and walk at every step of the clock and the legs freeze.
+var winded: bool = false
+const WIND_OUT: float = 4.0
+const WIND_BACK: float = 25.0
 var aiming: bool = false
 ## Crouched and quiet (C): slower, harder to notice.
 var sneaking: bool = false
@@ -176,6 +185,7 @@ func _ready() -> void:
 		weapon_mount = mount(skel,"hand-right")
 		left_mount = mount(skel,"hand-left")
 		armor_mount = mount(skel,"spine")
+		MirrorAnim.add(animator,skel)
 	var listener = AudioListener3D.new()
 	add_child(listener)
 	listener.make_current()
@@ -243,6 +253,10 @@ func refresh_weapon() -> void:
 		for child in hand.get_children():
 			child.queue_free()
 	held_weapon = null
+	second_weapon = null
+	if is_instance_valid(archer):
+		archer.queue_free()
+	archer = null
 	if id == "":
 		return
 	var data: Dictionary = Items.info(id)
@@ -253,6 +267,13 @@ func refresh_weapon() -> void:
 	weapon.position = Vector3(0,0.035,0)
 	weapon.rotation_degrees = rest_rotation(data)
 	weapon.scale = hand_scale(id,data)
+	if data.get("duplas",false):
+		second_weapon = Visuals.item_model(id)
+		left_mount.add_child(second_weapon)
+		second_weapon.transform = weapon.transform
+	if str(data.get("porte","")) == "arco":
+		archer = Archer.make(self,weapon)
+		Visuals.skeleton(visual).add_child(archer)
 
 ## Shows the worn armor on the torso. Data "corpo": {"pos":[x,y,z], "escala":[x,y,z]}
 ## places it relative to the spine bone (models made for the rig use the defaults).
@@ -509,7 +530,11 @@ func _physics_process(delta: float) -> void:
 			aim_mouse()
 		elif walking:
 			facing = direction
-	sprinting = walking and (Input.is_action_pressed("sprint") or game.gamepad.running) and not aiming and stamina > 4 and loose and hurt_timer <= 0 and dodge_timer <= 0
+	if stamina <= WIND_OUT:
+		winded = true
+	elif stamina >= minf(WIND_BACK, max_stamina * 0.5):
+		winded = false
+	sprinting = walking and (Input.is_action_pressed("sprint") or game.gamepad.running) and not aiming and not winded and loose and hurt_timer <= 0 and dodge_timer <= 0
 	if sprinting:
 		sneaking = false
 		attack_timer = 0

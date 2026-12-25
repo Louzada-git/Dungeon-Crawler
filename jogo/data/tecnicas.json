@@ -72,7 +72,7 @@
    ],
    "recarga": 4.0,
    "requer": {
-    "laminas": 4
+    "espada": 4
    },
    "texto": "Gira com a lâmina esticada. Pega dos lados e atrás.",
    "golpes": [
@@ -111,7 +111,7 @@
    ],
    "recarga": 5.0,
    "requer": {
-    "hastes": 4
+    "lanca": 4
    },
    "texto": "Corre 3,2 m com a ponta na frente e fere quem ela tocar.",
    "golpes": [
@@ -146,10 +146,13 @@
     "smash",
     "punhos"
    ],
-   "ramo_arma": "contundentes",
+   "ramo_arma": [
+    "martelo",
+    "machado"
+   ],
    "recarga": 5.0,
    "requer": {
-    "contundentes": 4
+    "martelo": 4
    },
    "texto": "Golpe de cima, lento. Derruba.",
    "golpes": [
@@ -181,7 +184,7 @@
    ],
    "recarga": 3.0,
    "requer": {
-    "pontaria": 4
+    "arco": 4
    },
    "texto": "Demora a sair. Mais dano e atravessa um a mais.",
    "golpes": [
@@ -211,7 +214,7 @@
    ],
    "recarga": 3.0,
    "requer": {
-    "desarmado": 4
+    "martelo": 5
    },
    "texto": "Dois socos e um direto que joga longe.",
    "golpes": [
@@ -253,10 +256,13 @@
     "slash",
     "smash"
    ],
-   "ramo_arma": "contundentes",
+   "ramo_arma": [
+    "martelo",
+    "machado"
+   ],
    "recarga": 7.0,
    "requer": {
-    "contundentes": 7
+    "machado": 10
    },
    "texto": "Salta 2,4 m para a frente e bate na queda. Derruba.",
    "golpes": [
@@ -287,10 +293,13 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "espadas",
+   "ramo_arma": [
+    "adaga",
+    "espada"
+   ],
    "recarga": 3.0,
    "requer": {
-    "espadas": 5
+    "adaga": 7
    },
    "texto": "Corta e recua 1,8 m cortando de novo.",
    "golpes": [
@@ -360,10 +369,10 @@
    "estilos": [
     "thrust"
    ],
-   "ramo_arma": "hastes",
+   "ramo_arma": "lanca",
    "recarga": 4.5,
    "requer": {
-    "lanca": 5
+    "lanca": 6
    },
    "texto": "Três estocadas seguidas no mesmo lugar. A última é a mais forte.",
    "golpes": [
@@ -408,11 +417,11 @@
    ],
    "ramo_arma": [
     "foice",
-    "alabarda"
+    "lanca"
    ],
    "recarga": 6.0,
    "requer": {
-    "hastes": 6
+    "foice": 4
    },
    "texto": "Puxa o inimigo 2 m para perto e bate enquanto ele está tonto.",
    "golpes": [
@@ -448,10 +457,13 @@
     "thrust",
     "slash"
    ],
-   "ramo_arma": "hastes",
+   "ramo_arma": [
+    "lanca",
+    "foice"
+   ],
    "recarga": 6.0,
    "requer": {
-    "alabarda": 4
+    "lanca": 9
    },
    "texto": "Passa a haste rente ao chão. Pouco dano, mas derruba.",
    "golpes": [
@@ -488,7 +500,7 @@
    "ramo_arma": "foice",
    "recarga": 7.0,
    "requer": {
-    "foice": 5
+    "foice": 7
    },
    "texto": "Volta inteira que puxa quem pegar, e um corte em todos.",
    "golpes": [
@@ -532,10 +544,10 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "espadas",
+   "ramo_arma": "espada",
    "recarga": 4.0,
    "requer": {
-    "espada_reta": 5
+    "espada": 6
    },
    "texto": "Batida curta com o cabo. Abre a guarda.",
    "golpes": [
@@ -572,10 +584,10 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "montante",
+   "ramo_arma": "espada",
    "recarga": 8.0,
    "requer": {
-    "montante": 5
+    "espada": 12
    },
    "texto": "Três voltas andando para a frente. Não dá para virar no meio.",
    "golpes": [
@@ -632,10 +644,10 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "katana",
+   "ramo_arma": "espada",
    "recarga": 5.0,
    "requer": {
-    "katana": 5
+    "espada": 9
    },
    "texto": "Avança 2,6 m cortando. Dano extra em quem não te viu.",
    "golpes": [
@@ -668,10 +680,10 @@
    "estilos": [
     "thrust"
    ],
-   "ramo_arma": "florete",
+   "ramo_arma": "rapieira",
    "recarga": 4.0,
    "requer": {
-    "florete": 5
+    "rapieira": 5
    },
    "texto": "Recua 0,9 m e volta 2 m com a ponta.",
    "golpes": [
@@ -706,12 +718,12 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "adagas",
+   "ramo_arma": "adaga",
    "recarga": 1.5,
    "requer": {
-    "adagas": 4
+    "adaga": 4
    },
-   "texto": "Joga a arma. Ela fica no chão ou no inimigo até você pegar.",
+   "texto": "Joga o par. Ele fica no chão ou no inimigo até você pegar.",
    "golpes": [
     {
      "animacao": "arremesso",
@@ -755,10 +767,10 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "machados",
+   "ramo_arma": "machado",
    "recarga": 2.0,
    "requer": {
-    "machados": 5
+    "machado": 4
    },
    "texto": "Joga o machado girando. Derruba. Você fica sem ele até pegar de volta.",
    "golpes": [
@@ -804,12 +816,13 @@
    "name": "Quebra-joelho",
    "icone": "pancada",
    "estilos": [
-    "slash"
+    "slash",
+    "smash"
    ],
-   "ramo_arma": "maca",
+   "ramo_arma": "martelo",
    "recarga": 6.0,
    "requer": {
-    "maca": 5
+    "martelo": 7
    },
    "texto": "Pancada na perna que derruba e outra por cima.",
    "golpes": [
@@ -847,7 +860,7 @@
    "ramo_arma": "martelo",
    "recarga": 7.0,
    "requer": {
-    "martelo": 5
+    "martelo": 10
    },
    "texto": "Três pancadas no lugar, cada uma mais forte.",
    "golpes": [
@@ -887,10 +900,10 @@
    "estilos": [
     "slash"
    ],
-   "ramo_arma": "picareta",
+   "ramo_arma": "machado",
    "recarga": 5.0,
    "requer": {
-    "picareta": 4
+    "machado": 7
    },
    "texto": "Tira a armadura do inimigo por 4 s. O segundo golpe já pega sem ela.",
    "golpes": [
@@ -930,10 +943,10 @@
    "estilos": [
     "shoot"
    ],
-   "ramo_arma": "arcos",
+   "ramo_arma": "arco",
    "recarga": 6.0,
    "requer": {
-    "arcos": 5
+    "arco": 7
    },
    "texto": "Salta 1,5 m para trás e atira cinco flechas em leque.",
    "golpes": [
@@ -967,10 +980,10 @@
    "estilos": [
     "shoot"
    ],
-   "ramo_arma": "bestas",
+   "ramo_arma": "arco",
    "recarga": 6.0,
    "requer": {
-    "bestas": 5
+    "arco": 10
    },
    "texto": "Tiro de 3 m de alcance que joga longe e derruba.",
    "golpes": [
@@ -1001,7 +1014,7 @@
   "afiada": {
    "name": "Lâmina afiada",
    "requer": {
-    "laminas": 3
+    "espada": 3
    },
    "texto": "Faz sangrar 3 por segundo durante 4 s. Não serve em pancada nem soco.",
    "efeitos": [
@@ -1032,7 +1045,7 @@
   "forca": {
    "name": "Força",
    "requer": {
-    "contundentes": 3
+    "martelo": 3
    },
    "texto": "+30% de dano, contando o sangramento que vier antes. Mais fôlego e preparo mais lento.",
    "efeitos": [
@@ -1062,7 +1075,7 @@
   "alcance": {
    "name": "Braço longo",
    "requer": {
-    "hastes": 3
+    "lanca": 3
    },
    "texto": "+0,3 m de alcance (+3 m em tiros). Preparo um pouco mais lento.",
    "efeitos": [
@@ -1199,7 +1212,7 @@
   "duplo": {
    "name": "Golpe duplo",
    "requer": {
-    "espadas": 4
+    "espada": 5
    },
    "texto": "Repete o último golpe com 65% do dano.",
    "efeitos": [
@@ -1215,14 +1228,14 @@
     }
    ],
    "copias": [
-    4,
+    5,
     12
    ]
   },
   "perfurante": {
    "name": "Perfurante",
    "requer": {
-    "pontaria": 3
+    "arco": 3
    },
    "texto": "Perde menos força a cada corpo que atravessa. Tiros atravessam um a mais.",
    "efeitos": [
@@ -1249,7 +1262,7 @@
   "equilibrio": {
    "name": "Equilíbrio",
    "requer": {
-    "espada_reta": 4
+    "espada": 7
    },
    "texto": "+10% de dano e −10% de fôlego no golpe.",
    "efeitos": [
@@ -1263,14 +1276,14 @@
     }
    ],
    "copias": [
-    4,
-    12
+    7,
+    14
    ]
   },
   "saque": {
    "name": "Bote",
    "requer": {
-    "katana": 4
+    "espada": 9
    },
    "texto": "Preparo 0,06 s mais curto. Se a Rapidez vier depois, ela corta o resto.",
    "efeitos": [
@@ -1280,14 +1293,14 @@
     }
    ],
    "copias": [
-    4,
-    12
+    9,
+    16
    ]
   },
   "passo": {
    "name": "Passo à frente",
    "requer": {
-    "florete": 4
+    "rapieira": 4
    },
    "texto": "Cada golpe avança 0,3 m a mais e dá 10% mais dano. Não serve em tiros.",
    "efeitos": [
@@ -1319,7 +1332,7 @@
   "varredura": {
    "name": "Meia-lua",
    "requer": {
-    "montante": 4
+    "espada": 11
    },
    "texto": "Cada golpe varre 45° a mais. Não serve em tiros.",
    "efeitos": [
@@ -1340,14 +1353,14 @@
     "punhos"
    ],
    "copias": [
-    4,
-    12
+    11,
+    18
    ]
   },
   "ponto_vital": {
    "name": "Ponto vital",
    "requer": {
-    "adagas": 4
+    "adaga": 4
    },
    "texto": "+4 de dano fixo. Rende mais antes da Força.",
    "efeitos": [
@@ -1364,7 +1377,7 @@
   "cravos": {
    "name": "Cravos",
    "requer": {
-    "maca": 4
+    "martelo": 5
    },
    "texto": "Sangra 2 por segundo durante 3 s e atordoa 0,2 s a mais. Não serve em tiros.",
    "efeitos": [
@@ -1392,14 +1405,14 @@
     "punhos"
    ],
    "copias": [
-    4,
+    5,
     12
    ]
   },
   "tremor": {
    "name": "Estrondo",
    "requer": {
-    "martelo": 4
+    "martelo": 7
    },
    "texto": "Golpe 0,1 m mais largo de cada lado, e o último derruba por 0,5 s a mais. Só em pancadas.",
    "efeitos": [
@@ -1421,14 +1434,14 @@
     "smash"
    ],
    "copias": [
-    4,
-    12
+    7,
+    14
    ]
   },
   "talho": {
    "name": "Talho fundo",
    "requer": {
-    "machados": 4
+    "machado": 4
    },
    "texto": "Sangramento ×1,6. Tem que vir depois do que faz sangrar.",
    "efeitos": [
@@ -1449,7 +1462,7 @@
   "bico": {
    "name": "Bico de corvo",
    "requer": {
-    "picareta": 4
+    "machado": 7
    },
    "texto": "Atordoa 0,4 s a mais e sangra 2 por segundo durante 3 s. Não serve em tiros.",
    "efeitos": [
@@ -1477,14 +1490,14 @@
     "punhos"
    ],
    "copias": [
-    4,
-    12
+    7,
+    14
    ]
   },
   "ponta_rapida": {
    "name": "Ponta rápida",
    "requer": {
-    "lanca": 4
+    "lanca": 5
    },
    "texto": "Recuperação depois do golpe 25% mais curta.",
    "efeitos": [
@@ -1494,14 +1507,14 @@
     }
    ],
    "copias": [
-    4,
+    5,
     12
    ]
   },
   "gancho": {
    "name": "Gancho",
    "requer": {
-    "alabarda": 4
+    "foice": 7
    },
    "texto": "O último golpe puxa 0,9 m e atordoa mais. Não serve em tiros.",
    "efeitos": [
@@ -1520,8 +1533,8 @@
     }
    ],
    "copias": [
-    4,
-    12
+    7,
+    14
    ],
    "estilos": [
     "slash",
@@ -1565,7 +1578,7 @@
   "soco_ingles": {
    "name": "Soco-inglês",
    "requer": {
-    "desarmado": 4
+    "martelo": 9
    },
    "texto": "+5 de dano fixo e atordoa 0,2 s a mais.",
    "efeitos": [
@@ -1579,8 +1592,8 @@
     }
    ],
    "copias": [
-    4,
-    12
+    9,
+    16
    ]
   },
   "ombrada": {
@@ -1611,7 +1624,7 @@
   "saraivada": {
    "name": "Saraivada",
    "requer": {
-    "arcos": 4
+    "arco": 5
    },
    "texto": "Mais dois projéteis, cada um com 50% do dano. Gasta uma munição por projétil.",
    "efeitos": [
@@ -1628,14 +1641,14 @@
     "shoot"
    ],
    "copias": [
-    4,
+    5,
     12
    ]
   },
   "disparo_pesado": {
    "name": "Disparo pesado",
    "requer": {
-    "bestas": 4
+    "arco": 8
    },
    "texto": "Dano ×1,4 e o tiro empurra; prepara 0,15 s mais devagar.",
    "efeitos": [
@@ -1656,8 +1669,8 @@
     "shoot"
    ],
    "copias": [
-    4,
-    12
+    8,
+    15
    ]
   },
   "leveza": {

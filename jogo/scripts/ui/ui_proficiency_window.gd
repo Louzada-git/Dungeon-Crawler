@@ -116,7 +116,7 @@ func refresh() -> void:
 		var level: int = sheet.mastery(path)
 		var top: int = sheet.mastery_cap(path)
 		weapon_title.text = "%s, nível %d de %d" % [Items.info(weapon).get("name", weapon) if weapon != "" else "Punhos", level, top]
-		weapon_path.text = ProficiencyTree.path_text(path) + "   (" + "  +  ".join(path.map(func(b): return "%s %d" % [ProficiencyTree.display_name(b), sheet.level(b)])) + ")"
+		weapon_path.text = "Treina %s" % ProficiencyTree.path_text(path)
 		weapon_bonus.text = "+%d%% de dano, −%d%% de fôlego" % [roundi((sheet.damage_mult(path) - 1.0) * 100), roundi((1.0 - sheet.cost_mult(path)) * 100)]
 		var low: float = ProficiencyTree.xp_for_level(level)
 		var high: float = ProficiencyTree.xp_for_level(level + 1)

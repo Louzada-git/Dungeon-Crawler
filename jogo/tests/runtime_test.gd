@@ -763,7 +763,7 @@ func test_weapons() -> void:
 		p.refresh_weapon()
 		check(is_instance_valid(p.held_weapon),"Personagem segura a arma: "+id)
 		inv.remove(id)
-	check(ProficiencyTree.path_text(Items.info("katana")["proficiencias"]) == "Lâminas › Espadas › Sabre","Arma indica o ramo de proficiência que treina")
+	check(ProficiencyTree.path_text(Items.info("katana")["proficiencias"]) == "Espada","Arma indica a proficiência que treina")
 	# Eating or shooting changes the backpack, not the weapon: the model in hand stays.
 	inv.add("sword")
 	inv.equip("sword")
@@ -866,12 +866,12 @@ func test_weapons() -> void:
 	var hammer_left: float = e0.maximum_health-float(Items.info("martelo")["damage"])
 	var hammer_hurt: Array = [e0.maximum_health-e0.health,e1.maximum_health-e1.health]
 	hammer_hurt.sort()
-	check(is_equal_approx(hammer_hurt[1],e0.maximum_health-hammer_left) and hammer_hurt[0] > hammer_hurt[1]*0.6,"Marreta acerta todos que a cabeça toca ao descer, o segundo com um pouco menos")
-	check(is_equal_approx(e2.health,e2.maximum_health),"Marreta não acerta quem está atrás")
+	check(is_equal_approx(hammer_hurt[1],e0.maximum_health-hammer_left) and hammer_hurt[0] > hammer_hurt[1]*0.6,"Martelo acerta todos que a cabeça toca ao descer, o segundo com um pouco menos")
+	check(is_equal_approx(e2.health,e2.maximum_health),"Martelo não acerta quem está atrás")
 	fresh(e0,at+Vector3(1.2,0,1.7))
 	fresh(e1,at+Vector3(2.9,0,0))
 	swing("martelo",Vector3.RIGHT)
-	check(is_equal_approx(e0.health,e0.maximum_health) and is_equal_approx(e1.health,e1.maximum_health),"Marreta não acerta longe da cabeça (sem área em volta)")
+	check(is_equal_approx(e0.health,e0.maximum_health) and is_equal_approx(e1.health,e1.maximum_health),"Martelo não acerta longe da cabeça (sem área em volta)")
 	inv.remove("martelo")
 	# Halberd: goes through whoever is on the line of its head, losing force.
 	fresh(e0,at+Vector3(1.3,0,0))
@@ -943,7 +943,7 @@ func test_weapons() -> void:
 	for node in tip.find_children("*","Label",true,false):
 		texts.append(node.text)
 	var joined: String = " | ".join(texts)
-	check(joined.contains("Contundentes › Marreta") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica da marreta mostra família, golpe e empunhadura")
+	check(joined.contains("Martelo") and joined.contains("Pancada") and joined.contains("Duas mãos"),"Dica do martelo mostra família, golpe e empunhadura")
 	check(joined.contains("Pesado") and joined.contains("Sequência") and joined.contains("Delay depois do último") and joined.contains("esquiva em %s s" % UiStyle.fmt(0.625*DungeonPlayer.DODGE_AFTER,2)) and joined.contains("inclui 0,65 s do peso") and joined.contains("13,5"),"Dica do martelo mostra o peso, a sequência, o delay depois do último golpe (com 0,65 s do peso), quando a esquiva volta e o fôlego")
 	tip.free()
 	await test_hitbox(at,e0,e1,e2)
@@ -1116,17 +1116,16 @@ func test_proficiencies() -> void:
 	sheet.enabled = true
 	sheet.reset()
 	# Split without double counting; equal pace for one or two branches.
-	var added: float = sheet.award_path(["espadas","katana"],100.0)
-	check(is_equal_approx(added,100.0) and is_equal_approx(sheet.path_xp(["espadas","katana"]),100.0),"Experiência se divide entre os ramos sem contar duas vezes")
-	var one := CharacterSheet.new()
-	var two := CharacterSheet.new()
-	for i in 12:
-		one.award_path(["adagas"],300.0)
-		two.award_path(["espadas","katana"],300.0)
-		check(one.mastery(["adagas"]) == two.mastery(["espadas","katana"]),"Mesmo esforço, mesmo domínio com um ou dois ramos (rodada %d)" % (i+1))
+	var added: float = sheet.award_path(["espada"],100.0)
+	check(is_equal_approx(added,100.0) and is_equal_approx(sheet.path_xp(["espada"]),100.0),"A experiência do golpe vai toda para a proficiência da arma")
+	# One branch per basic weapon; every other weapon goes into one of them.
+	var basics: Array = ProficiencyTree.basic_weapons()
+	check(basics == ["sword","florete","adaga","martelo","machado","spear","foice","arco"],"Oito armas básicas: espada, rapieira, adagas, martelo, machado, lança, foice e arco")
+	var strays: Array = Items.DATA.keys().filter(func(id): return Items.DATA[id].has("style") and (CharacterSheet.path_of(id).size() != 1 or not ProficiencyTree.DATA.get(CharacterSheet.path_of(id)[0],{}).has("arma")))
+	check(strays.is_empty() and ProficiencyTree.DATA.values().all(func(b): return not b.has("parent")),"Toda arma treina uma das oito, sem subcategoria" + ("" if strays.is_empty() else ": " + ", ".join(strays)))
 	var cross := CharacterSheet.new()
-	cross.award_path(["espadas","espada_reta"],2000.0)
-	check(cross.mastery(["espadas","katana"]) > 1 and cross.mastery(["espadas","katana"]) < cross.mastery(["espadas","espada_reta"]),"Praticar espada reta ajuda a katana pela raiz Espadas")
+	cross.award_path(CharacterSheet.path_of("sword"),2000.0)
+	check(cross.mastery(CharacterSheet.path_of("montante")) == cross.mastery(CharacterSheet.path_of("sword")) and cross.mastery(CharacterSheet.path_of("florete")) == 1,"Praticar com a espada vale para o montante e não para a rapieira")
 	# Attributes: potential and cap.
 	var strong := CharacterSheet.new()
 	strong.reset({"forca":9,"vigor":4,"agilidade":4,"destreza":3})
@@ -1135,29 +1134,23 @@ func test_proficiencies() -> void:
 	check(strong.level("martelo") == 46 and is_equal_approx(float(strong.xp["martelo"]),ProficiencyTree.xp_for_level(46)),"Ramo para no nível máximo do atributo")
 	# Anti-repetition: weak monsters teach little to a master.
 	var master := CharacterSheet.new()
-	master.award_path(["adagas"],ProficiencyTree.xp_for_level(16))
+	master.award_path(["adaga"],ProficiencyTree.xp_for_level(16))
 	var e_weak = game.enemies[0]
-	var gained: float = master.award_damage(e_weak,e_weak.maximum_health,["adagas"])
+	var gained: float = master.award_damage(e_weak,e_weak.maximum_health,["adaga"])
 	check(gained < 30.0*0.1,"Monstro do 1º andar quase não ensina a quem já domina (ganhou %s)" % UiStyle.fmt(gained,2))
 	# Perks and mastery change the weapon.
 	var base: Dictionary = Items.info("sword")
-	check(is_equal_approx(sheet.weapon_stats("sword")["damage"],base["damage"]) or sheet.mastery(["espadas","espada_reta"]) > 1,"Sem domínio, arma com números base")
+	check(is_equal_approx(sheet.weapon_stats("sword")["damage"],base["damage"]) or sheet.mastery(["espada"]) > 1,"Sem domínio, arma com números base")
 	var veteran := CharacterSheet.new()
-	veteran.award_path(["espadas","katana"],ProficiencyTree.xp_for_level(14)*2.0)
+	veteran.award_path(["espada"],ProficiencyTree.xp_for_level(12)*1.1)
 	var kat: Dictionary = veteran.weapon_stats("katana")
-	check(is_equal_approx(kat["corte"],float(Items.info("katana")["corte"])+0.08) and is_equal_approx(kat["windup"],Items.info("katana")["windup"]-0.04),"Habilidades desbloqueadas mudam a arma (Corte amplo, Saque rápido)")
-	# Weapons of a kind of their own train their own branch (foice, picareta, florete).
-	for kind in [["foice","foice","hastes"],["picareta","picareta","contundentes"],["florete","florete","espadas"]]:
-		var path: Array = CharacterSheet.path_of(kind[0])
-		check(path[-1] == kind[1] and ProficiencyTree.DATA[kind[1]]["parent"] == kind[2] and Techniques.OBJECTS.values().any(func(o): return o["requer"].has(kind[1])),"%s treina o ramo próprio (%s), que dá um objeto" % [Items.info(kind[0])["name"],ProficiencyTree.DATA[kind[1]]["name"]])
+	check(is_equal_approx(kat["corte"],float(Items.info("katana")["corte"])+0.08) and kat["damage"] > (float(Items.info("katana")["damage"])+2.0)*1.2,"Talentos da Espada valem no sabre (Fio afiado, Corte amplo)")
 	var reaper := CharacterSheet.new()
-	reaper.award_path(["hastes","foice"],ProficiencyTree.xp_for_level(8)*2.0)
-	var pick := CharacterSheet.new()
-	pick.award_path(["contundentes","picareta"],ProficiencyTree.xp_for_level(8)*2.0)
+	reaper.award_path(["foice"],ProficiencyTree.xp_for_level(9)*1.5)
 	var fencer := CharacterSheet.new()
-	fencer.award_path(["espadas","florete"],ProficiencyTree.xp_for_level(8)*2.0)
-	check(is_equal_approx(float(reaper.weapon_stats("foice")["golpes"][-1]["puxa"]),float(Items.info("foice")["golpes"][-1]["puxa"])+0.5) and is_equal_approx(float(pick.weapon_stats("picareta")["crush"]),float(Items.info("picareta")["crush"])+0.3) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Talentos dos ramos novos: Ceifar, Fura-couraça e Fintar")
-	check(is_equal_approx(float(reaper.weapon_stats("alabarda")["corte"]),float(Items.info("alabarda")["corte"])),"Treinar a foice não dá o talento da alabarda")
+	fencer.award_path(["rapieira"],ProficiencyTree.xp_for_level(5)*1.5)
+	check(is_equal_approx(float(reaper.weapon_stats("foice")["golpes"][-1]["puxa"]),float(Items.info("foice")["golpes"][-1]["puxa"])+0.5) and is_equal_approx(float(fencer.weapon_stats("florete")["windup"]),float(Items.info("florete")["windup"])-0.03),"Ceifar na foice e Fintar na rapieira")
+	check(is_equal_approx(float(reaper.weapon_stats("alabarda")["corte"]),float(Items.info("alabarda")["corte"])),"Treinar a foice não dá talento de lança")
 	check(kat["damage"] > Items.info("katana")["damage"] and kat["cost"] < Items.info("katana")["cost"],"Domínio aumenta o dano e reduz o fôlego do golpe")
 	# Practice in play: hits, bleeding, dodges, treatment.
 	sheet.reset()
@@ -1169,13 +1162,13 @@ func test_proficiencies() -> void:
 	e0.aggro = true
 	swing("sword",Vector3.RIGHT)
 	var expected: float = 30.0*float(Items.info("sword")["damage"])/e0.maximum_health
-	check(is_equal_approx(e0.health,e0.maximum_health-float(Items.info("sword")["damage"])) and is_equal_approx(float(sheet.xp.get("laminas",0)),expected*0.4) and is_equal_approx(float(sheet.xp.get("espadas",0)),expected*0.35) and is_equal_approx(float(sheet.xp.get("espada_reta",0)),expected*0.25),"Golpe ensina Lâminas, Espadas e Espada reta pelo dano causado")
+	check(is_equal_approx(e0.health,e0.maximum_health-float(Items.info("sword")["damage"])) and is_equal_approx(float(sheet.xp.get("espada",0)),expected),"Golpe ensina Espada pelo dano causado")
 	fresh(e0,p.position+Vector3(1.2,0,0))
 	e0.aggro = true
 	swing("machado",Vector3.RIGHT)
-	var axe_before: float = float(sheet.xp.get("machados",0))
+	var axe_before: float = float(sheet.xp.get("machado",0))
 	e0.tick_bleed(2.0)
-	check(float(sheet.xp.get("machados",0)) > axe_before,"Sangramento do machado também ensina Machados")
+	check(float(sheet.xp.get("machado",0)) > axe_before,"Sangramento do machado também ensina Machado")
 	inv.remove("machado")
 	p.stamina = p.max_stamina
 	p.dodge_timer = 0
@@ -1199,7 +1192,7 @@ func test_proficiencies() -> void:
 	check(is_equal_approx(float(sheet.xp.get("tratamento",0)),healed_xp),"Curativo sem ferimento não ensina nada")
 	# Level-up notice
 	game.ui.level_banner.queue.clear()
-	sheet.award("adagas",500.0)
+	sheet.award("adaga",500.0)
 	check(not game.ui.level_banner.queue.is_empty() or game.ui.level_banner.card.visible,"Subir de nível mostra aviso na tela")
 	# Attributes change the body and the backpack.
 	sheet.reset({"forca":9,"vigor":4,"agilidade":4,"destreza":3})
@@ -1208,7 +1201,7 @@ func test_proficiencies() -> void:
 	check(is_equal_approx(p.max_health,94.0) and is_equal_approx(p.max_stamina,95.0) and is_equal_approx(p.dodge_cost(),13.0),"Vigor e Agilidade 4: vida 94, fôlego 95, esquiva custa 13")
 	inv.add("ore",12)
 	check(inv.weight() > 18.0,"Com Força 9 cabe mais de 18 kg")
-	sheet.award_path(["espadas","espada_reta"],777.0)
+	sheet.award_path(["espada"],777.0)
 	var xp_before: Dictionary = sheet.xp.duplicate()
 	game.ui.close_all()
 	check(game.save_game(false),"Save com atributos e proficiências é gravado")
@@ -1224,7 +1217,7 @@ func test_proficiencies() -> void:
 	check(window.visible and window.rows.size() == ProficiencyTree.DATA.size(),"Janela de proficiências lista todos os ramos")
 	inv.equip("sword")
 	window.refresh()
-	check(window.weapon_title.text.contains("nível") and window.rows["espada_reta"].active,"Janela destaca o caminho da arma em mãos")
+	check(window.weapon_title.text.contains("nível") and window.rows["espada"].active,"Janela destaca a proficiência da arma em mãos")
 	game.ui.toggle_proficiencies()
 	var tip: Control = UiItemTooltip.build("sword")
 	var texts: Array = []
@@ -1249,27 +1242,29 @@ func test_proficiencies() -> void:
 	check(panel.values["forca"] == 9,"Atributo não passa do máximo")
 	panel._change("agilidade",-1)
 	check(panel.start_button.disabled,"Criação exige gastar todos os pontos")
-	# Starting weapon: any weapon, or the fists.
-	var weapon_count: int = 0
-	for id in Items.DATA:
-		if Items.DATA[id].has("style"):
-			weapon_count += 1
-	check(weapon_count >= 31 and UiCreationPanel.weapon_ids().size() == weapon_count + 1 and panel.weapon == "sword" and panel.weapon_buttons["sword"].button_pressed,"Criação oferece todas as %d armas e os punhos, com a espada marcada" % weapon_count)
+	# Starting weapon: one of the basic ones.
+	check(UiCreationPanel.weapon_ids() == ProficiencyTree.basic_weapons() and panel.weapon_buttons.size() == 8 and panel.weapon == "sword" and panel.weapon_buttons["sword"].button_pressed,"Criação oferece só as oito armas básicas, com a espada marcada")
 	panel.pick_weapon("katana")
-	check(panel.choice()["arma"] == "katana" and panel.weapon_buttons["katana"].button_pressed and not panel.weapon_buttons["sword"].button_pressed and panel.weapon_label.text.contains("Sabre"),"Escolher a katana marca só ela e mostra o que ela treina")
+	check(panel.weapon == "sword","Arma que só se acha no labirinto não dá para escolher")
+	panel.pick_weapon("adaga")
+	check(panel.choice()["arma"] == "adaga" and panel.weapon_buttons["adaga"].button_pressed and not panel.weapon_buttons["sword"].button_pressed and panel.weapon_label.text.contains("Adagas"),"Escolher as adagas marca só elas e mostra o que treinam")
 	panel.pick_weapon("arco")
 	check(panel.weapon_label.text.contains("20 flechas"),"Arco avisa que vem com flechas")
 	panel.reset()
 	game.choosing_character = true
 	game.ui.show_creation()
 	check(get_tree().paused and panel.visible and panel.weapon == "sword","Criação de personagem pausa e aparece")
-	panel.confirmed.emit({"forca":8,"vigor":7,"agilidade":5,"destreza":5,"arma":"katana"})
+	panel.confirmed.emit({"forca":8,"vigor":7,"agilidade":5,"destreza":5,"arma":"adaga"})
 	check(not get_tree().paused and not game.choosing_character and sheet.attr("forca") == 8 and sheet.attr("vigor") == 7 and sheet.xp.is_empty(),"Começar expedição aplica os atributos e zera a experiência")
-	check(inv.equipped == "katana" and inv.count("sword") == 0 and inv.count("katana") == 1,"Começa com a arma escolhida em mãos, no lugar da espada")
+	check(inv.equipped == "adaga" and inv.count("sword") == 0 and inv.count("adaga") == 1 and is_instance_valid(p.held_weapon) and is_instance_valid(p.second_weapon),"Começa com as adagas, uma em cada mão, no lugar da espada")
+	var pair: Array = Techniques.steps(CharacterSheet.base_stats("adaga"))
+	var left: Swing = Swing.of_player(game,Techniques.step(CharacterSheet.base_stats("adaga"),1),"adaga",str(pair[1]["animacao"]),0.5,Vector3.BACK)
+	var right: Swing = Swing.of_player(game,Techniques.step(CharacterSheet.base_stats("adaga"),0),"adaga",str(pair[0]["animacao"]),0.5,Vector3.BACK)
+	check(p.animator.has_animation(str(pair[1]["animacao"])) and str(pair[1]["mao"]) == "esquerda" and absf(left.reach()-right.reach()) < 0.15 and left._grip != right._grip,"A segunda adaga corta com a mão esquerda e alcança o mesmo que a direita (%.2f e %.2f m)" % [left.reach(),right.reach()])
 	game.choose_weapon("besta")
 	check(inv.equipped == "besta" and inv.count("virote") == 20,"Besta escolhida vem com 20 virotes")
 	game.choose_weapon("")
-	check(inv.equipped == "" and CharacterSheet.path_of(inv.equipped) == ["contundentes","desarmado"],"Punhos: começa sem arma em mãos, treinando Contundentes › Desarmado")
+	check(inv.equipped == "" and CharacterSheet.path_of(inv.equipped) == ["martelo"] and not is_instance_valid(p.second_weapon),"Mãos vazias: o soco treina Martelo")
 	# Back to the fixed numbers for the rest of the suite.
 	sheet.reset()
 	sheet.enabled = false
@@ -1323,8 +1318,10 @@ func test_skills() -> void:
 		fresh(e,game.layout.to_world(Vector2i(28,7)))
 	var e0 = game.enemies[0]
 	# --- Tree
-	check(ProficiencyTree.path_text(CharacterSheet.path_of("adaga")) == "Lâminas › Adagas" and ProficiencyTree.path_text(CharacterSheet.path_of("besta")) == "Pontaria › Bestas" and CharacterSheet.path_of("machado") == ["contundentes","machados"],"Lâminas, Contundentes e Pontaria são raízes das armas")
-	check(ProficiencyTree.group_of("katana") == "combate" and ProficiencyTree.group_of("arcos") == "furtividade" and ProficiencyTree.group_of("arrombamento") == "furtividade" and ProficiencyTree.group_of("tratamento") == "sobrevivencia","Ramos agrupados em Combate, Furtividade e Sobrevivência")
+	check(ProficiencyTree.path_text(CharacterSheet.path_of("adaga")) == "Adaga" and ProficiencyTree.path_text(CharacterSheet.path_of("besta")) == "Arco" and CharacterSheet.path_of("picareta") == ["machado"] and CharacterSheet.path_of("maca") == ["martelo"] and CharacterSheet.path_of("alabarda") == ["lanca"],"Besta treina Arco, picareta Machado, maça Martelo e alabarda Lança")
+	check(ProficiencyTree.group_of("espada") == "armas" and ProficiencyTree.group_of("arco") == "armas" and ProficiencyTree.group_of("bloqueio") == "combate" and ProficiencyTree.group_of("arrombamento") == "furtividade" and ProficiencyTree.group_of("tratamento") == "sobrevivencia","Ramos agrupados em Armas, Combate, Furtividade e Sobrevivência")
+	var moved := CharacterSheet.new()
+	check(moved.restore({"attrs":{"forca":5,"vigor":5,"agilidade":5,"destreza":5},"xp":{"laminas":40.0,"espadas":35.0,"katana":25.0,"bestas":10.0,"desarmado":7.0}}) and is_equal_approx(float(moved.xp.get("espada",0)),100.0) and is_equal_approx(float(moved.xp.get("arco",0)),10.0) and is_equal_approx(float(moved.xp.get("martelo",0)),7.0),"Save antigo: a experiência dos ramos de antes vai para a arma básica")
 	var old := CharacterSheet.new()
 	check(old.restore({"attrs":{"forca":5,"vigor":5,"agilidade":5,"destreza":5},"xp":{"esquiva":120.0,"ramo_sumido":50.0}}) and is_equal_approx(float(old.xp.get("acrobacia",0)),120.0) and not old.xp.has("esquiva") and not old.xp.has("ramo_sumido"),"Save antigo: Esquiva vira Acrobacia, ramo desconhecido é descartado")
 	# --- Desarmado
@@ -1335,10 +1332,10 @@ func test_skills() -> void:
 	p.facing = Vector3.RIGHT
 	check(p.attack(),"Sem arma, o personagem soca")
 	game.resolve_player_attack()
-	check(is_equal_approx(e0.health,e0.maximum_health-float(CharacterSheet.base_stats("")["damage"])) and float(sheet.xp.get("desarmado",0)) > 0,"Soco tira o dano da ficha e ensina Desarmado")
+	check(is_equal_approx(e0.health,e0.maximum_health-float(CharacterSheet.base_stats("")["damage"])) and float(sheet.xp.get("martelo",0)) > 0,"Soco tira o dano da ficha e ensina Martelo")
 	var brawler := CharacterSheet.new()
-	brawler.award("desarmado",ProficiencyTree.xp_for_level(5)+1.0)
-	check(brawler.weapon_stats("")["damage"] > float(CharacterSheet.base_stats("")["damage"])+4.0,"Desarmado nível 5: soco mais forte (%s)" % UiStyle.fmt(brawler.weapon_stats("")["damage"],1))
+	brawler.award("martelo",ProficiencyTree.xp_for_level(5)+1.0)
+	check(brawler.weapon_stats("")["damage"] > float(CharacterSheet.base_stats("")["damage"]) and brawler.weapon_stats("")["stagger"] > float(CharacterSheet.base_stats("")["stagger"]),"Martelo nível 5: soco mais forte e que atordoa mais")
 	# --- Bloqueio
 	inv.add("sword")
 	inv.equip("sword")
@@ -1613,23 +1610,22 @@ func test_techniques() -> void:
 	var base: Dictionary = sheet.weapon_stats("sword")
 	var s0: Dictionary = Techniques.stats(sheet,"corte",[],"sword")
 	check(Techniques.problem(sheet,book,"corte","sword") == "" and is_equal_approx(s0["damage"],base["damage"]) and is_equal_approx(s0["cost"],base["cost"]*3.0*0.8) and Techniques.steps(s0).size() == 3 and is_equal_approx(s0["recarga"],1.5),"Corte sem objetos é a sequência da espada, com o dano dela e 80% do fôlego dos três golpes")
-	check(Techniques.problem(sheet,book,"corte_giratorio","sword").contains("Lâminas nível 4"),"Habilidade trancada diz o que falta")
+	check(Techniques.problem(sheet,book,"corte_giratorio","sword").contains("Espada nível 4"),"Habilidade trancada diz o que falta")
 	check(Techniques.copies(sheet,"forca") == 0 and Techniques.problem(sheet,book,"estocada","sword").contains("não serve"),"Sem proficiência não há objetos; habilidade de outra arma é recusada")
 	# Copies by level.
-	teach(sheet,"contundentes",3)
-	check(Techniques.copies(sheet,"forca") == 1 and Techniques.next_copy_level(sheet,"forca") == 9,"Contundentes 3: uma cópia de Força; a próxima no nível 9")
-	teach(sheet,"contundentes",9)
-	check(Techniques.copies(sheet,"forca") == 2,"Contundentes 9: duas cópias de Força")
+	teach(sheet,"martelo",3)
+	check(Techniques.copies(sheet,"forca") == 1 and Techniques.next_copy_level(sheet,"forca") == 9,"Martelo 3: uma cópia de Força; a próxima no nível 9")
+	teach(sheet,"martelo",9)
+	check(Techniques.copies(sheet,"forca") == 2,"Martelo 9: duas cópias de Força")
 	# Slots: basic by weapon mastery, unlocked ones by their branch.
 	check(Techniques.open_slots(sheet,"corte","sword") == 1,"Corte começa com 1 slot")
 	sheet.award_path(CharacterSheet.path_of("sword"),ProficiencyTree.xp_for_level(11)*3.0)
 	check(Techniques.open_slots(sheet,"corte","sword") == 3,"Domínio 11 na espada: Corte com 3 slots")
-	teach(sheet,"laminas",4)
-	var lam: int = sheet.level("laminas")
-	check(Techniques.form_unlocked(sheet,"corte_giratorio") and Techniques.open_slots(sheet,"corte_giratorio","sword") == mini(2,1 + floori((lam-4)/4.0)),"Corte giratório destrava e ganha slots pelo nível de Lâminas")
-	teach(sheet,"laminas",3)
+	teach(sheet,"espada",11)
+	var lam: int = sheet.level("espada")
+	check(Techniques.form_unlocked(sheet,"corte_giratorio") and Techniques.open_slots(sheet,"corte_giratorio","sword") == mini(2,1 + floori((lam-4)/4.0)),"Corte giratório destrava e ganha slots pelo nível de Espada")
 	teach(sheet,"acrobacia",3)
-	teach(sheet,"hastes",3)
+	teach(sheet,"lanca",3)
 	# Order: each objeto acts on what is to its left.
 	var a: Dictionary = Techniques.stats(sheet,"corte",["afiada","forca"],"sword")
 	var b: Dictionary = Techniques.stats(sheet,"corte",["forca","afiada"],"sword")
@@ -1648,9 +1644,9 @@ func test_techniques() -> void:
 	check(book.in_use("forca") == 1 and Techniques.problem(sheet,book,"corte","sword") == "","Corte com Lâmina afiada e Força")
 	book.set_objects("corte_giratorio",["forca"])
 	check(book.in_use("forca") == 2 and Techniques.problem(sheet,book,"corte_giratorio","sword") == "","Segunda cópia de Força no Corte giratório")
-	sheet.xp["contundentes"] = ProficiencyTree.xp_for_level(3)
+	sheet.xp["martelo"] = ProficiencyTree.xp_for_level(3)
 	check(Techniques.problem(sheet,book,"corte","sword").contains("usa 2"),"Com uma cópia só, usar Força em duas habilidades é recusado")
-	teach(sheet,"contundentes",9)
+	teach(sheet,"martelo",9)
 	book.set_objects("corte_giratorio",[])
 	# Bar and use.
 	book.assign(0,"corte")
@@ -1666,14 +1662,14 @@ func test_techniques() -> void:
 	p.facing = Vector3.RIGHT
 	var expected: float = a["damage"]
 	e0.health = 900.0
-	var xp_before: float = float(sheet.xp.get("contundentes",0))
+	var xp_before: float = float(sheet.xp.get("martelo",0))
 	check(p.use_technique(0,false),"Tecla 4 usa a habilidade")
 	game.resolve_player_attack()
 	# The whole sequence once the player plays every step; the first blow until then.
 	var whole: float = expected*(1.0+0.85+1.35)
 	var dealt: float = 900.0-e0.health
 	check((absf(dealt-whole) < 0.1 or absf(dealt-expected) < 0.1) and e0.bleed_time > 0 and is_equal_approx(e0.bleed_dps,3.9),"Corte com objetos: dano montado e sangramento de 3,9/s")
-	check(book.remaining("corte") > 2.9 and float(sheet.xp.get("contundentes",0)) > xp_before,"Usar inicia a recarga e treina o ramo de cada objeto")
+	check(book.remaining("corte") > 2.9 and float(sheet.xp.get("martelo",0)) > xp_before,"Usar inicia a recarga e treina o ramo de cada objeto")
 	ready_player(p)
 	check(not p.use_technique(0,false),"Habilidade recarregando não sai")
 	book.tick(10.0)
@@ -1687,7 +1683,7 @@ func test_techniques() -> void:
 	game.resolve_player_attack()
 	check(e0.health < e0.maximum_health,"Corte giratório acerta quem está atrás")
 	# Double hit.
-	teach(sheet,"espadas",4)
+	teach(sheet,"espada",11)
 	book.set_objects("corte",["duplo"])
 	var duo: Dictionary = Techniques.stats(sheet,"corte",["duplo"],"sword")
 	fresh(e0,at+Vector3(1.2,0,0))
@@ -1700,7 +1696,7 @@ func test_techniques() -> void:
 	game.resolve_player_attack()
 	check(Techniques.steps(duo).size() == 4 and is_equal_approx(float(Techniques.step(duo,3)["damage"]),float(Techniques.step(duo,2)["damage"])*0.65) and e0.health < e0.maximum_health,"Golpe duplo repete o último golpe da sequência com 65% do dano dele")
 	# Dash with a spear.
-	teach(sheet,"hastes",4)
+	teach(sheet,"lanca",4)
 	inv.add("spear")
 	inv.equip("spear")
 	book.assign(3,"investida")
@@ -1737,9 +1733,9 @@ func test_techniques() -> void:
 	win.add_object("rapidez")
 	check(game.in_combat() and win.combat_label.visible and book.objects("corte_giratorio") == before,"Com monstro caçando, a janela não muda nada")
 	e0.aggro = false
-	win.select("sequencia")
+	win.select("finta")
 	win.assign(2)
-	check(book.at_slot(2) != "sequencia","Habilidade trancada não vai para a barra")
+	check(not Techniques.form_unlocked(sheet,"finta") and book.at_slot(2) != "finta","Habilidade trancada não vai para a barra")
 	game.ui.toggle_techniques()
 	# HUD bar.
 	book.start("corte",4.0)
@@ -1753,7 +1749,7 @@ func test_techniques() -> void:
 	book.recharge.clear()
 	# Level-up notices.
 	game.ui.level_banner.queue.clear()
-	game.ui.on_level_up("pontaria",4)
+	game.ui.on_level_up("arco",4)
 	var texts: Array = game.ui.level_banner.queue.map(func(q): return str(q))
 	check(" ".join(texts).contains("Nova habilidade: Tiro mirado"),"Subir de nível avisa habilidade nova")
 	game.ui.level_banner.queue.clear()
@@ -1940,17 +1936,17 @@ func test_balance() -> void:
 	fresh(foe,p.position+Vector3(1.0,0,0))
 	foe.visible = true
 	# Fists are blunt.
-	check(ProficiencyTree.DATA["desarmado"].get("parent","") == "contundentes" and CharacterSheet.path_of("") == ["contundentes","desarmado"] and ProficiencyTree.group_of("desarmado") == "combate","Soco é contundente: Desarmado fica dentro de Contundentes")
+	check(CharacterSheet.path_of("") == ["martelo"],"Soco treina Martelo")
 	sheet.award_path(CharacterSheet.path_of(""),100.0)
-	check(float(sheet.xp.get("contundentes",0)) > 0 and float(sheet.xp.get("desarmado",0)) > 0,"Socar treina Contundentes e Desarmado")
-	teach(sheet,"contundentes",5)
-	check(float(sheet.weapon_stats("")["stagger"]) >= float(ProficiencyTree.section("punhos")["stagger"])+0.3,"Talento de Contundentes (Atordoar) vale no soco")
+	check(float(sheet.xp.get("martelo",0)) > 0,"Socar dá experiência de Martelo")
+	teach(sheet,"martelo",5)
+	check(float(sheet.weapon_stats("")["stagger"]) >= float(ProficiencyTree.section("punhos")["stagger"])+0.3,"Talento de Martelo (Atordoar) vale no soco")
 	check(Techniques.form_fits("golpe_esmagador","") and Techniques.form_unlocked(sheet,"golpe_esmagador") and Techniques.problem(sheet,game.techniques,"golpe_esmagador","") == "","Golpe esmagador serve com os punhos")
 	# One objeto per branch.
 	var with_object: Dictionary = {}
 	for id in Techniques.OBJECTS:
 		with_object[Techniques.object_branch(id)] = true
-	check(ProficiencyTree.DATA.keys().all(func(b): return with_object.has(b)) and Techniques.OBJECTS.size() == ProficiencyTree.DATA.size(),"Todo ramo de proficiência dá um objeto (%d)" % Techniques.OBJECTS.size())
+	check(ProficiencyTree.DATA.keys().all(func(b): return with_object.has(b)),"Todo ramo de proficiência dá pelo menos um objeto (%d objetos)" % Techniques.OBJECTS.size())
 	var base: Dictionary = sheet.weapon_stats("sword")
 	var s1: Dictionary = Techniques.stats(sheet,"corte",["ponto_vital","forca"],"sword")
 	var s2: Dictionary = Techniques.stats(sheet,"corte",["forca","ponto_vital"],"sword")
@@ -1960,7 +1956,7 @@ func test_balance() -> void:
 	var dry: Dictionary = Techniques.stats(sheet,"corte",["talho"],"sword")
 	check(not dry.has("bleed"),"Talho fundo sem nada sangrando antes não faz nada")
 	var hammer: Dictionary = Techniques.stats(sheet,"pancada",["tremor"],"martelo")
-	check(is_equal_approx(hammer["forma"]["largura"],0.1) and not Techniques.object_fits("tremor","sword"),"Estrondo alarga a cabeça da marreta e só serve em pancadas")
+	check(is_equal_approx(hammer["forma"]["largura"],0.1) and not Techniques.object_fits("tremor","sword"),"Estrondo alarga a cabeça do martelo e só serve em pancadas")
 	check(is_equal_approx(Techniques.stats(sheet,"corte",["fresta"],"sword")["crush"],1.4),"Fresta: a espada passa a valer ×1,4 em blindado")
 	var volley: Dictionary = Techniques.stats(sheet,"disparo",["saraivada"],"arco")
 	check(int(volley["hits"]) == 3 and is_equal_approx(volley["damage"],float(sheet.weapon_stats("arco")["damage"])*0.5) and not Techniques.object_fits("saraivada","sword"),"Saraivada: três projéteis com metade do dano, só em disparos")
@@ -2039,7 +2035,7 @@ func test_balance() -> void:
 	# Stamina: costs halved, regeneration ×1,3.
 	check(is_equal_approx(float(Items.info("sword")["cost"]),5.0) and is_equal_approx(float(Items.info("martelo")["cost"]),13.5) and is_equal_approx(float(ProficiencyTree.section("punhos")["cost"]),2.5),"Fôlego por golpe da sequência (espada 5, martelo 13,5, soco 2,5)")
 	check(is_equal_approx(sheet.dodge_cost(),12.5) and is_equal_approx(sheet.block_cost(20.0),10.0) and is_equal_approx(sheet.block_cost(1.0),2.0) and is_equal_approx(sheet.stamina_rule("corrida",0),8.0),"Esquiva 12,5, guarda metade do dano segurado (mínimo 2), corrida 8 por segundo")
-	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada_reta"]["perks"][0]["mods"]["cost"]),-0.8),"Fôlego dos objetos e talentos pela metade")
+	check(is_equal_approx(Techniques.OBJECTS["forca"]["efeitos"][2]["soma"],2.0) and is_equal_approx(float(ProficiencyTree.DATA["espada"]["perks"][2]["mods"]["cost"]),-0.8),"Fôlego dos objetos e talentos pela metade")
 	ready_player(p)
 	p.stamina = 40.0
 	p.food = 80.0

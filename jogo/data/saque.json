@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "_sobre": "Tabelas de saque. Cada entrada: [item, peso, mínimo, máximo, andar mínimo]. 'rolls' = sorteios por recipiente.",
+ "_sobre": "Tabelas de saque. Cada entrada: [item, peso, mínimo, máximo, andar mínimo]. 'rolls' = sorteios por recipiente. 'mais': sorteios à parte, [tabela, chance, andar mínimo], com gerador próprio para não mudar o mapa da semente; 'reliquias' sorteia de reliquias.json. 'monstros': chance de cada tabela quando o monstro morre, por porte, e quanto os vinténs dele crescem por andar. As armas comuns de cada monstro estão em 'solta' (inimigos.json).",
  "tabelas": {
   "abrigo": {
    "rolls": [
@@ -217,6 +217,13 @@
      1,
      1
     ]
+   ],
+   "mais": [
+    [
+     "achados",
+     0.6,
+     1
+    ]
    ]
   },
   "combate": {
@@ -349,6 +356,23 @@
      1,
      1,
      1,
+     1
+    ]
+   ],
+   "mais": [
+    [
+     "armas",
+     0.15,
+     1
+    ],
+    [
+     "especiais",
+     0.03,
+     1
+    ],
+    [
+     "reliquias",
+     0.04,
      1
     ]
    ]
@@ -737,6 +761,23 @@
      1,
      4
     ]
+   ],
+   "mais": [
+    [
+     "armas",
+     0.6,
+     1
+    ],
+    [
+     "especiais",
+     0.18,
+     1
+    ],
+    [
+     "reliquias",
+     0.22,
+     1
+    ]
    ]
   },
   "covil": {
@@ -904,6 +945,23 @@
      1,
      3,
      6,
+     1
+    ]
+   ],
+   "mais": [
+    [
+     "armas",
+     0.3,
+     1
+    ],
+    [
+     "especiais",
+     0.08,
+     1
+    ],
+    [
+     "reliquias",
+     0.12,
      1
     ]
    ]
@@ -1113,7 +1171,409 @@
      1,
      1
     ]
+   ],
+   "mais": [
+    [
+     "armas",
+     0.6,
+     1
+    ],
+    [
+     "especiais",
+     0.3,
+     1
+    ]
+   ]
+  },
+  "armas": {
+   "rolls": [
+    1,
+    1
+   ],
+   "entries": [
+    [
+     "espada_curta",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "alfanje",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "espada_guarda",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "faca",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "punhal",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "maca",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "maca_cravos",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "picareta",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "funda",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "lanca_longa",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "katana",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "espada_larga",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "montante",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "martelo_guerra",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "alabarda",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "tridente",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "arco_longo",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "besta",
+     2,
+     1,
+     1,
+     2
+    ],
+    [
+     "estrela",
+     2,
+     1,
+     1,
+     3
+    ],
+    [
+     "espadao",
+     2,
+     1,
+     1,
+     3
+    ],
+    [
+     "machado_duplo",
+     2,
+     1,
+     1,
+     3
+    ],
+    [
+     "besta_pesada",
+     2,
+     1,
+     1,
+     3
+    ],
+    [
+     "malho",
+     2,
+     1,
+     1,
+     4
+    ]
+   ]
+  },
+  "especiais": {
+   "rolls": [
+    1,
+    1
+   ],
+   "entries": [
+    [
+     "sabre_geada",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "espada_serrilhada",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "rapieira_duelista",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "presas",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "estrela_sino",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "machado_trovao",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "tridente_brasa",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "foice_coveiro",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "arco_tempestade",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "besta_forneiro",
+     1,
+     1,
+     1,
+     1
+    ]
+   ]
+  },
+  "achados": {
+   "rolls": [
+    1,
+    1
+   ],
+   "entries": [
+    [
+     "coin",
+     5,
+     2,
+     6,
+     1
+    ],
+    [
+     "ration",
+     3,
+     1,
+     1,
+     1
+    ],
+    [
+     "bandage",
+     3,
+     1,
+     1,
+     1
+    ],
+    [
+     "erva",
+     3,
+     1,
+     1,
+     1
+    ],
+    [
+     "pao",
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     "flecha",
+     3,
+     4,
+     8,
+     1
+    ],
+    [
+     "virote",
+     1,
+     3,
+     6,
+     2
+    ],
+    [
+     "pedra",
+     1,
+     4,
+     8,
+     1
+    ],
+    [
+     "gazua",
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     "tonico",
+     2,
+     1,
+     1,
+     1
+    ],
+    [
+     "unguento",
+     1,
+     1,
+     1,
+     2
+    ],
+    [
+     "flecha_larga",
+     1,
+     3,
+     6,
+     2
+    ],
+    [
+     "gema",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "anel_prata",
+     1,
+     1,
+     1,
+     1
+    ],
+    [
+     "garrafada",
+     1,
+     1,
+     1,
+     3
+    ],
+    [
+     "mapa",
+     1,
+     1,
+     1,
+     1
+    ]
    ]
   }
+ },
+ "monstros": {
+  "comum": {
+   "achados": 0.3,
+   "especiais": 0.008,
+   "reliquias": 0.015
+  },
+  "elite": {
+   "achados": 1.0,
+   "especiais": 0.08,
+   "reliquias": 0.12
+  },
+  "mimico": {
+   "achados": 1.0,
+   "especiais": 0.35,
+   "reliquias": 0.35
+  },
+  "chefe": {
+   "achados": 1.0,
+   "especiais": 0.1,
+   "reliquias": 0.0
+  },
+  "vintens_por_andar": 0.15
  }
 }

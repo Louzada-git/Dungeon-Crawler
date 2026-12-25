@@ -25,6 +25,7 @@ const SHADOW := Color(0, 0, 0, 0.85)
 ## Category id -> [label, color, sort order]
 const CATEGORIES := {
 	"ARMA": ["Arma", Color("dc9f80"), 0],
+	"RELIQUIA": ["Relíquia", Color("c9a2e0"), -1],
 	"MUNICAO": ["Munição", Color("d2b48a"), 1],
 	"ARMADURA": ["Armadura", Color("9fb4c8"), 1],
 	"FERRAMENTA": ["Ferramenta", Color("b7a98f"), 4],

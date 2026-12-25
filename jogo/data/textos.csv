@@ -1,7 +1,7 @@
 keys,pt_BR
-ITEM_SWORD_NOME,Espada de soldado
+ITEM_SWORD_NOME,Espada
 ITEM_SWORD_DESC,"Espada comum, de uma mão. Equilibrada em tudo."
-ITEM_SPEAR_NOME,Lança de guarda
+ITEM_SPEAR_NOME,Lança
 ITEM_SPEAR_DESC,"Estocada em linha reta, com alcance maior que o da espada."
 ITEM_RATION_NOME,Pão e carne seca
 ITEM_RATION_DESC,Mata a fome.
@@ -28,7 +28,7 @@ RECIPIENTE_RELICARIO,Cofre da câmara
 RECIPIENTE_PERTENCES,Restos
 RECIPIENTE_DEIXADOS,Coisas no chão
 ITEM_ESPADA_GUARDA_NOME,Espada de oficial
-ITEM_ESPADA_GUARDA_DESC,"Mais dano que a espada de soldado, um pouco mais pesada."
+ITEM_ESPADA_GUARDA_DESC,"Mais dano que a espada comum, um pouco mais pesada."
 ITEM_LANCA_LONGA_NOME,Pique
 ITEM_LANCA_LONGA_DESC,A haste mais comprida do jogo. Ruim em corredor.
 ITEM_UNGUENTO_NOME,Unguento
@@ -44,8 +44,8 @@ MUNDO_LABIRINTO_NOME,O Labirinto
 RECIPIENTE_BAU,Baú
 RECIPIENTE_BAU_CHEFE,Cofre do guarda
 RECIPIENTE_DESPOJOS,Despojos
-ITEM_ADAGA_NOME,Adaga
-ITEM_ADAGA_DESC,Muito rápida e muito curta. Dano alto em quem ainda não te viu.
+ITEM_ADAGA_NOME,Adagas
+ITEM_ADAGA_DESC,"Uma em cada mão. Muito rápidas e muito curtas. Dano alto em quem ainda não te viu."
 ITEM_KATANA_NOME,Sabre
 ITEM_KATANA_DESC,"Lâmina curva, rápida. Alcance curto."
 ITEM_MONTANTE_NOME,Montante
@@ -54,11 +54,11 @@ ITEM_MACHADO_NOME,Machado
 ITEM_MACHADO_DESC,O corte sangra por mais tempo.
 ITEM_MACA_NOME,Maça
 ITEM_MACA_DESC,Boa contra armadura. Atordoa.
-ITEM_MARTELO_NOME,Marreta
+ITEM_MARTELO_NOME,Martelo
 ITEM_MARTELO_DESC,Lenta. Derruba quem acerta.
 ITEM_ALABARDA_NOME,Alabarda
 ITEM_ALABARDA_DESC,Corta e fura de longe. Atravessa mais de um.
-ITEM_ARCO_NOME,Arco curto
+ITEM_ARCO_NOME,Arco
 ITEM_ARCO_DESC,"Tiro rápido, dano médio."
 ITEM_BESTA_NOME,Besta
 ITEM_BESTA_DESC,Demora a recarregar. O virote atravessa dois.
@@ -89,16 +89,16 @@ ITEM_ESPADA_CURTA_NOME,Espada curta
 ITEM_ESPADA_CURTA_DESC,"Leve e rápida, com menos alcance."
 ITEM_ESPADA_LARGA_NOME,Espada larga
 ITEM_ESPADA_LARGA_DESC,Lâmina pesada. Perde pouca força ao atravessar um corpo.
-ITEM_FLORETE_NOME,Florete
+ITEM_FLORETE_NOME,Rapieira
 ITEM_FLORETE_DESC,"Só estocada, muito rápida. Dano extra em quem não te viu."
 ITEM_ALFANJE_NOME,Alfanje
 ITEM_ALFANJE_DESC,"Curvo e pesado na ponta. Corte largo, faz sangrar."
 ITEM_ESPADAO_NOME,Espadão
 ITEM_ESPADAO_DESC,Duas mãos. A espada de maior dano.
-ITEM_FACA_NOME,Faca
-ITEM_FACA_DESC,Faca de cozinha. Quebra um galho no começo.
-ITEM_PUNHAL_NOME,Punhal
-ITEM_PUNHAL_DESC,Feito para atacar pelas costas.
+ITEM_FACA_NOME,Facas
+ITEM_FACA_DESC,Par de facas de cozinha. Quebra um galho no começo.
+ITEM_PUNHAL_NOME,Punhais
+ITEM_PUNHAL_DESC,Par feito para atacar pelas costas.
 ITEM_MACA_CRAVOS_NOME,Maça de cravos
 ITEM_MACA_CRAVOS_DESC,Maça que também faz sangrar.
 ITEM_ESTRELA_NOME,Estrela-da-manhã
@@ -106,7 +106,7 @@ ITEM_ESTRELA_DESC,"Bola de pontas em cabo curto. Pesada, derruba fácil."
 ITEM_MALHO_NOME,Malho
 ITEM_MALHO_DESC,"Pedra amarrada num pau. Muito lento, dano enorme."
 ITEM_MARTELO_GUERRA_NOME,Martelo de guerra
-ITEM_MARTELO_GUERRA_DESC,Mais leve que a marreta. Também derruba.
+ITEM_MARTELO_GUERRA_DESC,Mais leve que o martelo comum. Também derruba.
 ITEM_MACHADO_DUPLO_NOME,Machado de duas lâminas
 ITEM_MACHADO_DUPLO_DESC,Duas mãos. Sangramento forte.
 ITEM_PICARETA_NOME,Picareta de guerra
@@ -116,7 +116,7 @@ ITEM_TRIDENTE_DESC,Três pontas. Pega dois em fila.
 ITEM_FOICE_NOME,Foice
 ITEM_FOICE_DESC,Corte muito largo que puxa quem acerta. Demora a voltar.
 ITEM_ARCO_LONGO_NOME,Arco longo
-ITEM_ARCO_LONGO_DESC,Mais dano e alcance que o arco curto. Mais lento.
+ITEM_ARCO_LONGO_DESC,Mais dano e alcance que o arco comum. Mais lento.
 ITEM_BESTA_PESADA_NOME,Besta pesada
 ITEM_BESTA_PESADA_DESC,A recarga mais lenta. O virote atravessa três.
 ITEM_FUNDA_NOME,Funda
@@ -206,3 +206,23 @@ ITEM_FOICE_PRIORESA_NOME,Foice da Prioresa
 ITEM_FOICE_PRIORESA_DESC,Cada corte salta para até dois inimigos perto.
 ITEM_MARTELO_FORNALHA_NOME,Martelo da primeira fornalha
 ITEM_MARTELO_FORNALHA_DESC,Põe fogo no que acerta. Quem morre queimando explode.
+ITEM_SABRE_GEADA_NOME,Sabre da geada
+ITEM_SABRE_GEADA_DESC,"Cada corte deixa o inimigo 40% mais lento por 2 s."
+ITEM_ESPADA_SERRILHADA_NOME,Espada serrilhada
+ITEM_ESPADA_SERRILHADA_DESC,"Faz sangrar. Dá 40% mais dano em quem já está sangrando."
+ITEM_RAPIEIRA_DUELISTA_NOME,Rapieira do duelista
+ITEM_RAPIEIRA_DUELISTA_DESC,"Dá 60% mais dano em quem tem menos de 30% da vida."
+ITEM_PRESAS_NOME,Presas gêmeas
+ITEM_PRESAS_DESC,"Cada acerto cura 1 de vida."
+ITEM_ESTRELA_SINO_NOME,Estrela do sineiro
+ITEM_ESTRELA_SINO_DESC,"A cada quatro acertos o chão treme e derruba quem estiver em volta."
+ITEM_MACHADO_TROVAO_NOME,Machado do trovão
+ITEM_MACHADO_TROVAO_DESC,"1 em cada 3 acertos solta um raio em outro inimigo perto."
+ITEM_TRIDENTE_BRASA_NOME,Tridente em brasa
+ITEM_TRIDENTE_BRASA_DESC,"Põe fogo no que acerta."
+ITEM_FOICE_COVEIRO_NOME,Foice do coveiro
+ITEM_FOICE_COVEIRO_DESC,"Cada morte cura 5. Morto-vivo que cai não levanta mais."
+ITEM_ARCO_TEMPESTADE_NOME,Arco da tempestade
+ITEM_ARCO_TEMPESTADE_DESC,"1 em cada 3 flechas solta um raio em outro inimigo perto."
+ITEM_BESTA_FORNEIRO_NOME,Besta do forneiro
+ITEM_BESTA_FORNEIRO_DESC,"Põe fogo no que acerta. Quem morre queimando explode."

@@ -189,6 +189,8 @@ static func _shoot_one(game: DungeonGame, weapon: Dictionary, spread: float) -> 
 	shot.pierce = int(weapon.get("pierce", 1)) + int(game.relics.sum("perfura"))
 	var from: Vector3 = player.position + Vector3(0, Projectile.HEIGHT, 0) + shot.direction * 0.45
 	shot.direction = Projectile.aimed(game, from, shot.direction, shot.max_distance)
+	if player.archer != null:
+		shot.lift = Archer.SHOT_HEIGHT - Projectile.HEIGHT
 	game.add_child(shot)
 	shot.global_position = from
 	game.sound.play_at("swing", player.global_position, 0.5)

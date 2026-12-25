@@ -81,8 +81,9 @@ static func apply_region(game: DungeonGame, region: Dictionary) -> void:
 ## What shows where there is nothing: darkness from above; in third person the
 ## fog itself, or a gap at the end of a hall would be a black hole.
 static func backdrop(env: Environment, region: Dictionary, third: bool) -> void:
-	# With the glow on, the renderer converts this colour once more.
-	env.background_color = Regions.color(region["neblina" if third else "fundo"]).srgb_to_linear()
+	# The fog goes in as it is, to match the far walls: converted, it came out
+	# pure black at the end of a hall.
+	env.background_color = Regions.color(region["neblina"]) if third else Regions.color(region["fundo"]).srgb_to_linear()
 
 ## Removes the current floor: scene, containers and monsters.
 static func clear(game: DungeonGame) -> void:
@@ -160,12 +161,19 @@ static func _batch(world: Node3D, id: String, transforms: Array, model: String =
 	world.add_child(instance)
 	return instance
 
+## Doorways grow in third person, where the camera passes under them. In the
+## isometric view they keep the low size, so they do not hide the hero.
+const ARCH_TALL: float = 1.45
+
 ## Front walls: cut low for the isometric camera (so the room shows), whole in
 ## third person (the camera is down among them).
 static func apply_view(world: Node3D, third_person: bool) -> void:
 	if not is_instance_valid(world):
 		return
+	world.set_meta("terceira", third_person)
 	for node in world.get_children():
+		if node.has_meta("arco"):
+			node.scale.y = ARCH_TALL if third_person else 1.0
 		if node.has_meta("frente"):
 			node.visible = (node.get_meta("frente") == "alta") == third_person
 
@@ -322,7 +330,9 @@ static func room_turn(layout, cell: Vector2i) -> float:
 static func _arch(world: Node3D, layout, cell: Vector2i, dir: Vector2i) -> void:
 	var along := Vector3(absi(dir.y), 0, absi(dir.x))
 	var at: Vector3 = layout.to_world(cell) + along + Vector3(dir.x, 0, dir.y)
-	prop(world, "arco", at, PI / 2 if dir.x != 0 else 0.0)
+	var arch := prop(world, "arco", at, PI / 2 if dir.x != 0 else 0.0)
+	arch.set_meta("arco", true)
+	arch.scale.y = ARCH_TALL if world.get_meta("terceira", false) else 1.0
 	for side in [-1.0, 1.0]:
 		Visuals.post(world, 0.2, 2.2, at + along * 1.86 * side + Vector3(0, 1.1, 0))
 

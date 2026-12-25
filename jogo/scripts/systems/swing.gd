@@ -144,8 +144,10 @@ func _find_hand(visual: Node3D, share: float) -> void:
 	if sk == null:
 		return
 	if item != "":
-		_track = Hitbox.track(visual, sk, attacker.animator, anim, DungeonPlayer.MOUNTS[Hitbox.hand_mount(item)][0], false)
-		_grip = Hitbox.grip(item)
+		# A pair strikes with one hand or the other ("mao" of the step).
+		var hand: String = "hand-left" if by_player() and str(weapon.get("mao", "")) == "esquerda" else Hitbox.hand_mount(item)
+		_track = Hitbox.track(visual, sk, attacker.animator, anim, DungeonPlayer.MOUNTS[hand][0], false)
+		_grip = Hitbox.grip(item, hand)
 		if not by_player():
 			# The fist that holds it comes along: it strikes too.
 			_fist = Hitbox.track(visual, sk, attacker.animator, anim, DungeonPlayer.MOUNTS[Hitbox.hand_mount(item)][0], true)
@@ -153,13 +155,13 @@ func _find_hand(visual: Node3D, share: float) -> void:
 	# Fists and claws: the hand that is farthest forward at the impact.
 	var best: float = -INF
 	for side in ["mixamorig_RightHand", "mixamorig_LeftHand"]:
-		var hand: Hitbox.Track = Hitbox.track(visual, sk, attacker.animator, anim, side, true)
-		if hand == null:
+		var fist: Hitbox.Track = Hitbox.track(visual, sk, attacker.animator, anim, side, true)
+		if fist == null:
 			continue
-		var ahead: float = hand.at(share * hand.length).origin.z
+		var ahead: float = fist.at(share * fist.length).origin.z
 		if ahead > best + (0.08 if _track else 0.0):
 			best = ahead
-			_track = hand
+			_track = fist
 
 # --- the window that cuts --------------------------------------------------------
 

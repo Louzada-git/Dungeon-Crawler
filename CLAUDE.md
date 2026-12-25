@@ -34,6 +34,8 @@ Pedidos dele, valem para qualquer mudança:
 - **Modelos e texturas caprichados.** Ele pediu isso mais de uma vez.
 - **Tudo funciona no controle.** Janela, botão ou dica nova tem que funcionar sem mouse. Veja a seção Controle.
 - **Um commit por leva de mudanças.** Ele não quer mais um commit por arquivo. Mensagem em inglês, no jeito do repositório: `Update combat.gd: No slow motion`, `Create CLAUDE.md: Guide for Claude Code`.
+- **Oito armas básicas:** espada, rapieira, adagas (par), martelo, machado, lança, foice e arco. Só elas aparecem na criação; de arma comum, o mercador só vende essas. As outras vêm de baú e de inimigo e treinam a proficiência da básica mais parecida, sem subcategoria.
+- **Raridades:** dez armas especiais (`especial` em `itens.json`) e as relíquias vêm do mercador, de baú e de monstro. Os números ficam em `saque.json` (`mais`, `monstros`) e em `loja.json` (`raros`).
 
 Decisões dele que estão no `ESCOPO_V1.md`: sempre single player; ao morrer, recomeça do zero na mesma semente, mas o mapa explorado e a montagem das habilidades ficam; habilidades são só físicas por enquanto, a magia vem depois.
 
@@ -112,6 +114,8 @@ Todo sistema recebe `game: DungeonGame`, que é o `main.gd`. Os números ficam e
 | Andares, regiões, cores, quem aparece onde | `data/regioes.json`, `systems/regions.gd` |
 | Forma das salas, armadilhas, emboscadas | `systems/labyrinth_generator.gd`, `systems/encounters.gd` |
 | Golpe do jogador | `scripts/player.gd`, `systems/combat.gd`, `systems/swing.gd`, `systems/hitbox.gd`, `systems/combo.gd` |
+| Armas em par (golpe da mão esquerda) | `duplas` em `data/itens.json`, `systems/mirror_anim.gd` |
+| Pose, corda e flecha do arco na mão | `systems/archer.gd` (só visual) |
 | Habilidades e objetos | `data/tecnicas.json`, `systems/techniques.gd`, `systems/technique_moves.gd` |
 | Relíquias | `data/reliquias.json`, `systems/relics.gd` |
 | Proficiências e fôlego | `data/proficiencias.json`, `scripts/character_sheet.gd` |
@@ -128,7 +132,7 @@ Alguns ids não batem com o nome que aparece no jogo:
 - **Monstros:** `corrompido` é o Afogado, `espreitador` o Carniçal, `brutamontes` o Inchado, `guardiao` o Carcereiro, `chefe` o Capataz, `mimico` o Baú faminto, `caranguejo` o Casca-funda.
 - **Armas:** `sword` é a Espada de soldado, `spear` a Lança de guarda, `espada_guarda` a Espada de oficial, `katana` o Sabre, `martelo` a Marreta, `lanca_longa` o Pique.
 
-Conteúdo atual: 82 itens (36 armas e 10 armaduras), 23 monstros contando os chefes, 28 habilidades, 28 objetos, 22 relíquias.
+Conteúdo atual: 92 itens (46 armas e 10 armaduras), 23 monstros contando os chefes, 28 habilidades, 28 objetos, 30 relíquias.
 
 | Região | Andares | Guardas |
 |---|---|---|

@@ -57,7 +57,10 @@ static func _grow(player, step: Dictionary, length: float) -> void:
 	var wide: float = 1.0 + float(shape.get("largura", 0.0)) / maxf(0.03, size.size.x * 0.5)
 	var by := Vector3(wide, 1.0 + float(shape.get("comprimento", 0.0)) / maxf(0.2, size.end.y), wide)
 	# The parts, not the mount: the player rewrites the mount's scale every frame.
-	for part in player.held_weapon.get_children():
+	var parts: Array = player.held_weapon.get_children()
+	if is_instance_valid(player.second_weapon):
+		parts.append_array(player.second_weapon.get_children())
+	for part in parts:
 		if not part is Node3D:
 			continue
 		var rest: Transform3D = part.get_meta("repouso", part.transform)

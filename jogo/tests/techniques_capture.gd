@@ -30,14 +30,14 @@ func run() -> void:
 	for e in game.enemies:
 		e.set_physics_process(false)
 	var sheet = game.sheet
-	teach("laminas", 5)
-	teach("contundentes", 3)
+	teach("espada", 5)
+	teach("martelo", 3)
 	teach("acrobacia", 3)
 	teach("atletismo", 3)
 	sheet.award_path(CharacterSheet.path_of("sword"), ProficiencyTree.xp_for_level(7) * 3.0)
 	game.ui.level_banner.queue.clear()
 	var book = game.techniques
-	teach("hastes", 3)
+	teach("lanca", 3)
 	book.set_objects("corte", ["afiada", "forca", "alcance"])
 	book.set_objects("corte_giratorio", ["rapidez"])
 	book.assign(0, "corte")

@@ -1,6 +1,6 @@
 {
- "versao": 3,
- "_sobre": "Atributos, curva de nível e ramos de proficiência. A experiência de uma ação se divide entre os ramos do caminho da arma (sem contar duas vezes); o domínio da arma vem da soma da experiência desses ramos, então armas com um ou dois ramos evoluem no mesmo ritmo. O atributo de cada ramo define a velocidade de aprendizado e o nível máximo. Versão 3: grupos (Combate, Furtividade, Sobrevivência), Lâminas como raiz de Espadas e Adagas, Contundentes com machados, Pontaria como raiz de Arcos e Bestas, e os ramos Desarmado, Bloqueio, Armaduras, Atletismo, Furtividade, Acrobacia (antiga Esquiva) e Arrombamento.",
+ "versao": 4,
+ "_sobre": "Atributos, curva de nível e ramos de proficiência. Versão 4 (24/12/2026): cada arma básica tem um ramo só, sem subdivisões, e toda outra arma treina o ramo da básica mais parecida ('proficiencias' em itens.json). 'arma': a arma básica do ramo, oferecida na criação do personagem, na ordem em que os ramos aparecem aqui. O atributo de cada ramo define a velocidade de aprendizado e o nível máximo. 'migracao': para onde vai a experiência dos ramos antigos em saves de antes.",
  "atributos": {
   "forca": {
    "name": "Força",
@@ -89,74 +89,39 @@
   ]
  },
  "ramos": {
-  "laminas": {
-   "name": "Lâminas",
-   "grupo": "combate",
+  "espada": {
+   "name": "Espada",
+   "grupo": "armas",
    "atributo": "destreza",
-   "text": "Espadas, florete e adagas.",
+   "arma": "sword",
+   "text": "Espadas, sabres e montantes.",
    "perks": [
     {
      "nivel": 5,
      "name": "Fio afiado",
-     "text": "+2 de dano com lâminas",
+     "text": "+2 de dano com espadas",
      "mods": {
       "damage": 2
      }
-    }
-   ]
-  },
-  "espadas": {
-   "name": "Espadas",
-   "parent": "laminas",
-   "atributo": "destreza",
-   "perks": [
+    },
     {
-     "nivel": 5,
+     "nivel": 8,
      "name": "Corte amplo",
      "text": "a lâmina perde menos força em cada corpo que atravessa",
      "mods": {
       "corte": 0.08
      }
-    }
-   ]
-  },
-  "espada_reta": {
-   "name": "Espada reta",
-   "parent": "espadas",
-   "atributo": "destreza",
-   "perks": [
+    },
     {
-     "nivel": 6,
+     "nivel": 12,
      "name": "Fio confiável",
      "text": "−0,8 de fôlego por golpe",
      "mods": {
       "cost": -0.8
      }
-    }
-   ]
-  },
-  "katana": {
-   "name": "Sabre",
-   "parent": "espadas",
-   "atributo": "agilidade",
-   "perks": [
+    },
     {
-     "nivel": 6,
-     "name": "Saque rápido",
-     "text": "preparação 0,04 s mais curta",
-     "mods": {
-      "windup": -0.04
-     }
-    }
-   ]
-  },
-  "montante": {
-   "name": "Montante",
-   "parent": "espadas",
-   "atributo": "forca",
-   "perks": [
-    {
-     "nivel": 6,
+     "nivel": 16,
      "name": "Arremate",
      "text": "o último golpe da sequência bate 15% mais",
      "mods": {
@@ -165,42 +130,63 @@
     }
    ]
   },
-  "florete": {
-   "name": "Florete",
-   "parent": "espadas",
+  "rapieira": {
+   "name": "Rapieira",
+   "grupo": "armas",
    "atributo": "agilidade",
+   "arma": "florete",
+   "text": "Estocada rápida com lâmina fina.",
    "perks": [
     {
-     "nivel": 6,
+     "nivel": 5,
      "name": "Fintar",
      "text": "preparação 0,03 s mais curta e −0,5 de fôlego por golpe",
      "mods": {
       "windup": -0.03,
       "cost": -0.5
      }
+    },
+    {
+     "nivel": 10,
+     "name": "Ponta afiada",
+     "text": "+2 de dano com rapieiras",
+     "mods": {
+      "damage": 2
+     }
     }
    ]
   },
-  "adagas": {
-   "name": "Adagas",
-   "parent": "laminas",
+  "adaga": {
+   "name": "Adaga",
+   "grupo": "armas",
    "atributo": "agilidade",
+   "arma": "adaga",
+   "text": "Pares de adagas, facas e punhais.",
    "perks": [
     {
      "nivel": 5,
+     "name": "Fio afiado",
+     "text": "+2 de dano com adagas",
+     "mods": {
+      "damage": 2
+     }
+    },
+    {
+     "nivel": 9,
      "name": "Golpe na nuca",
-     "text": "furtivo da adaga ×3,0 em vez de ×2,5",
+     "text": "+0,5 no multiplicador do ataque furtivo",
      "mods": {
       "sneak_mult": 0.5
      }
     }
    ]
   },
-  "contundentes": {
-   "name": "Contundentes",
-   "grupo": "combate",
+  "martelo": {
+   "name": "Martelo",
+   "grupo": "armas",
    "atributo": "forca",
-   "text": "Maças, marretas, machados, picaretas e socos.",
+   "arma": "martelo",
+   "text": "Martelos, malhos, maças e socos.",
    "perks": [
     {
      "nivel": 5,
@@ -209,31 +195,17 @@
      "mods": {
       "stagger": 0.3
      }
-    }
-   ]
-  },
-  "maca": {
-   "name": "Maça",
-   "parent": "contundentes",
-   "atributo": "forca",
-   "perks": [
+    },
     {
-     "nivel": 6,
+     "nivel": 8,
      "name": "Quebra-armadura",
-     "text": "esmagar ×1,75 em vez de ×1,5",
+     "text": "+0,25 no multiplicador contra blindado",
      "mods": {
       "crush": 0.25
      }
-    }
-   ]
-  },
-  "martelo": {
-   "name": "Marreta",
-   "parent": "contundentes",
-   "atributo": "forca",
-   "perks": [
+    },
     {
-     "nivel": 6,
+     "nivel": 12,
      "name": "Tremor",
      "text": "o último golpe da sequência derruba por 0,5 s a mais",
      "mods": {
@@ -242,41 +214,37 @@
     }
    ]
   },
-  "machados": {
-   "name": "Machados",
-   "parent": "contundentes",
+  "machado": {
+   "name": "Machado",
+   "grupo": "armas",
    "atributo": "forca",
+   "arma": "machado",
+   "text": "Machados e picareta de guerra.",
    "perks": [
     {
-     "nivel": 6,
+     "nivel": 5,
      "name": "Ferida funda",
      "text": "sangramento +2 por segundo",
      "mods": {
       "bleed.dps": 2
      }
-    }
-   ]
-  },
-  "picareta": {
-   "name": "Picareta",
-   "parent": "contundentes",
-   "atributo": "forca",
-   "perks": [
+    },
     {
-     "nivel": 6,
-     "name": "Fura-couraça",
-     "text": "esmagar ×2,1 em vez de ×1,8",
+     "nivel": 9,
+     "name": "Corte pesado",
+     "text": "o machado perde menos força em cada corpo que atravessa",
      "mods": {
-      "crush": 0.3
+      "corte": 0.1
      }
     }
    ]
   },
-  "hastes": {
-   "name": "Hastes",
-   "grupo": "combate",
-   "atributo": "forca",
-   "text": "Lanças, alabardas e foices.",
+  "lanca": {
+   "name": "Lança",
+   "grupo": "armas",
+   "atributo": "destreza",
+   "arma": "spear",
+   "text": "Lanças, pique, tridente e alabarda.",
    "perks": [
     {
      "nivel": 5,
@@ -285,31 +253,17 @@
      "mods": {
       "todos.passo": 0.15
      }
-    }
-   ]
-  },
-  "lanca": {
-   "name": "Lança",
-   "parent": "hastes",
-   "atributo": "destreza",
-   "perks": [
+    },
     {
-     "nivel": 6,
+     "nivel": 8,
      "name": "Estocada rápida",
      "text": "recuperação 0,08 s mais curta",
      "mods": {
       "cooldown": -0.08
      }
-    }
-   ]
-  },
-  "alabarda": {
-   "name": "Alabarda",
-   "parent": "hastes",
-   "atributo": "forca",
-   "perks": [
+    },
     {
-     "nivel": 6,
+     "nivel": 12,
      "name": "Atravessar",
      "text": "a haste perde menos força em cada corpo que atravessa",
      "mods": {
@@ -320,11 +274,21 @@
   },
   "foice": {
    "name": "Foice",
-   "parent": "hastes",
+   "grupo": "armas",
    "atributo": "forca",
+   "arma": "foice",
+   "text": "Foices.",
    "perks": [
     {
-     "nivel": 6,
+     "nivel": 5,
+     "name": "Passo largo",
+     "text": "cada golpe da sequência avança 0,15 m a mais",
+     "mods": {
+      "todos.passo": 0.15
+     }
+    },
+    {
+     "nivel": 9,
      "name": "Ceifar",
      "text": "o último golpe da sequência puxa 0,5 m a mais",
      "mods": {
@@ -333,26 +297,35 @@
     }
    ]
   },
-  "desarmado": {
-   "name": "Desarmado",
-   "parent": "contundentes",
-   "atributo": "forca",
-   "text": "Bater com os punhos.",
+  "arco": {
+   "name": "Arco",
+   "grupo": "armas",
+   "atributo": "destreza",
+   "arma": "arco",
+   "text": "Arcos, bestas e funda.",
    "perks": [
     {
      "nivel": 5,
-     "name": "Punhos de ferro",
-     "text": "+4 de dano nos socos",
+     "name": "Mira firme",
+     "text": "+2 de dano nos disparos",
      "mods": {
-      "damage": 4
+      "damage": 2
      }
     },
     {
-     "nivel": 10,
-     "name": "Nocaute",
-     "text": "atordoamento 0,4 s mais longo",
+     "nivel": 8,
+     "name": "Recolher flechas",
+     "text": "75% das flechas que erram ficam no chão",
      "mods": {
-      "stagger": 0.4
+      "recover_bonus": 0.25
+     }
+    },
+    {
+     "nivel": 12,
+     "name": "Recarga treinada",
+     "text": "recarga 0,1 s mais curta",
+     "mods": {
+      "cooldown": -0.1
      }
     }
    ]
@@ -445,52 +418,6 @@
     }
    ]
   },
-  "pontaria": {
-   "name": "Pontaria",
-   "grupo": "furtividade",
-   "atributo": "destreza",
-   "text": "Arcos e bestas.",
-   "perks": [
-    {
-     "nivel": 5,
-     "name": "Mira firme",
-     "text": "+2 de dano nos disparos",
-     "mods": {
-      "damage": 2
-     }
-    }
-   ]
-  },
-  "arcos": {
-   "name": "Arcos",
-   "parent": "pontaria",
-   "atributo": "destreza",
-   "perks": [
-    {
-     "nivel": 6,
-     "name": "Recolher flechas",
-     "text": "75% das flechas que erram ficam no chão",
-     "mods": {
-      "recover_bonus": 0.25
-     }
-    }
-   ]
-  },
-  "bestas": {
-   "name": "Bestas",
-   "parent": "pontaria",
-   "atributo": "destreza",
-   "perks": [
-    {
-     "nivel": 6,
-     "name": "Recarga treinada",
-     "text": "recarga 0,3 s mais curta",
-     "mods": {
-      "cooldown": -0.3
-     }
-    }
-   ]
-  },
   "armadura_leve": {
    "name": "Armadura leve",
    "grupo": "furtividade",
@@ -567,6 +494,10 @@
  },
  "grupos": [
   {
+   "id": "armas",
+   "name": "Armas"
+  },
+  {
    "id": "combate",
    "name": "Combate"
   },
@@ -580,7 +511,7 @@
   }
  ],
  "punhos": {
-  "_sobre": "Golpe de mãos vazias (sem arma equipada). O soco é contundente: treina Contundentes › Desarmado. 'weight' serve só para o delay entre golpes (0,1 s por kg).",
+  "_sobre": "Golpe de mãos vazias (sem arma equipada). Treina Martelo. 'weight' serve só para o delay entre golpes (0,1 s por kg).",
   "name": "Punhos",
   "tag": "ARMA",
   "damage": 6.0,
@@ -595,8 +526,7 @@
   "stagger": 0.35,
   "knockback": 3.5,
   "proficiencias": [
-   "contundentes",
-   "desarmado"
+   "martelo"
   ],
   "animacao": "soco",
   "corte": 0.6,
@@ -631,6 +561,23 @@
   ]
  },
  "migracao": {
-  "esquiva": "acrobacia"
+  "esquiva": "acrobacia",
+  "laminas": "espada",
+  "espadas": "espada",
+  "espada_reta": "espada",
+  "katana": "espada",
+  "montante": "espada",
+  "florete": "rapieira",
+  "adagas": "adaga",
+  "contundentes": "martelo",
+  "maca": "martelo",
+  "desarmado": "martelo",
+  "machados": "machado",
+  "picareta": "machado",
+  "hastes": "lanca",
+  "alabarda": "lanca",
+  "pontaria": "arco",
+  "arcos": "arco",
+  "bestas": "arco"
  }
 }

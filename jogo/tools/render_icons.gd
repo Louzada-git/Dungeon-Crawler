@@ -22,6 +22,7 @@ const FRAMING = {
 	"lanca_longa": [Vector3(0, 0, -45), 1.06, 35.0, 0.32],
 	"alabarda": [Vector3(0, 0, -45), 1.06, 35.0, 0.34],
 	"tridente": [Vector3(0, 0, -45), 1.06, 35.0, 0.45],
+	"tridente_brasa": [Vector3(0, 0, -45), 1.06, 35.0, 0.45],
 	"bau": [Vector3(0, 30, 0), 1.18, 30.0],
 	"saco": [Vector3(0, 20, 0), 1.25, 30.0],
 }
@@ -65,6 +66,9 @@ func render_all() -> void:
 	for item in entries():
 		var id: String = item[0]
 		if not only.is_empty() and not id in only:
+			continue
+		if Items.relic_of(id) != "":
+			await relic_icon(id)
 			continue
 		var framing: Array = item[2]
 		var entry: Array = [item[1], framing[0], framing[1], framing[2]]
@@ -138,6 +142,24 @@ func render_all() -> void:
 		print("ICON ", id)
 		viewport.queue_free()
 	quit()
+
+## Relics keep the cut stone of the strip and of the reliquary (UiRelicIcon).
+func relic_icon(id: String) -> void:
+	var viewport := SubViewport.new()
+	viewport.size = Vector2i(SIZE, SIZE)
+	viewport.transparent_bg = true
+	viewport.msaa_2d = Viewport.MSAA_4X
+	viewport.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	root.add_child(viewport)
+	var stone := UiRelicIcon.new(Items.relic_of(id), SIZE)
+	stone.size = Vector2(SIZE, SIZE)
+	viewport.add_child(stone)
+	for i in 4:
+		await process_frame
+	await RenderingServer.frame_post_draw
+	viewport.get_texture().get_image().save_png(ProjectSettings.globalize_path("%s/%s.png" % [OUT, id]))
+	print("ICON ", id)
+	viewport.queue_free()
 
 func outline(image: Image, radius: int, color: Color) -> void:
 	var w: int = image.get_width()

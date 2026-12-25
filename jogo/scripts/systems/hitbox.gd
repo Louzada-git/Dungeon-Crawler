@@ -22,7 +22,7 @@ const CLAW := [[Vector3(0, -0.10, 0), Vector3(0, 0.32, 0), 0.14, false]]
 ## It shoves whoever got inside the reach of the head.
 const SHAFT_DAMAGE := 0.4
 ## Weapons that cut from guard to tip; the others have a shaft and a head.
-const BLADED := "laminas"
+const BLADED := ["espada", "rapieira", "adaga"]
 ## How thick the edge usually is, by style (for models that grow with "forma").
 const RADIUS := {"slash": 0.06, "thrust": 0.06, "smash": 0.13, "punhos": 0.11}
 ## Bodies that are not a standing person, by model, in the monster's space
@@ -226,11 +226,14 @@ static func _surface(item: String) -> PackedVector3Array:
 	model.free()
 	return out
 
+static func bladed(item: String) -> bool:
+	return Items.DATA[item].get("proficiencias", []).any(func(b): return b in BLADED)
+
 static func _measure(item: String) -> Array:
 	var points: PackedVector3Array = _surface(item)
 	if points.size() < 8:
 		return [[Vector3.ZERO, Vector3(0, 0.8, 0), 0.06, false]]
-	return _blade(points) if BLADED in Items.DATA[item].get("proficiencias", []) else _headed(points)
+	return _blade(points) if bladed(item) else _headed(points)
 
 const BINS := 32
 
@@ -466,9 +469,9 @@ static func track(visual: Node3D, sk: Skeleton3D, player: AnimationPlayer, anim:
 
 ## The weapon in the frame of the hand bone (same grip as DungeonPlayer.mount
 ## and refresh_weapon; monsters hold theirs the same way).
-static func grip(item: String) -> Transform3D:
+static func grip(item: String, hand: String = "") -> Transform3D:
 	var data: Dictionary = Items.info(item)
-	var entry: Array = DungeonPlayer.MOUNTS[hand_mount(item)]
+	var entry: Array = DungeonPlayer.MOUNTS[hand if hand != "" else hand_mount(item)]
 	var turned: Array = data.get("rotacao_mao", [0, 0, 0])
 	var held := Transform3D(Basis.from_euler(Vector3(turned[0], turned[1], turned[2]) * PI / 180.0), Vector3(0, 0.035, 0))
 	return Transform3D(Basis(entry[1]), entry[2]) * held

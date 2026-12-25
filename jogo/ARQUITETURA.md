@@ -28,11 +28,11 @@ O que mudou por cima do que está descrito abaixo:
 
 | Arquivo | Conteúdo |
 | --- | --- |
-| `itens.json` | Catálogo de itens (77): categoria, peso, `valor` em vinténs, modelo, números de combate e efeitos de consumo. `name`/`description` são chaves de texto. |
+| `itens.json` | Catálogo de itens (92): categoria, peso, `valor` em vinténs, modelo, números de combate e efeitos de consumo. `name`/`description` são chaves de texto. |
 | `inimigos.json` | Tipos de monstro: vida, dano, preparo do golpe, velocidade, recuo, escala, modelo, espólio, `firmeza` (tempo sem poder ser atordoado de novo depois de um atordoamento), `reach` (a que distância decide atacar) e `lunge` (quanto se joga para a frente com a garra). |
 | `mundos/cisternas.json` | Descrição do mundo atual: salas, corredores, bloqueios, mobília, recipientes, monstros, início e abrigo. Cada recipiente e monstro tem `id` fixo. |
 | `textos.csv` | Textos de conteúdo por chave (coluna `pt_BR`). Outro idioma = nova coluna. |
-| `saque.json` | Tabelas de saque por tipo de sala: `[item, peso, mínimo, máximo, andar mínimo]`. |
+| `saque.json` | Tabelas de saque por tipo de sala: `[item, peso, mínimo, máximo, andar mínimo]`. `mais` são sorteios à parte (achados, armas, especiais, relíquias) e `monstros` a chance de cada tabela por porte do monstro (`systems/drops.gd`). |
 | `salas.json` | Nomes de sala por tipo, com gênero, e complementos. |
 | `tecnicas.json` | Habilidades e objetos: efeitos, requisitos por proficiência, cópias, slots, recarga e barra. |
 | `efeitos.json` | Efeitos visuais: folha, tamanho, velocidade, cor, brilho, mistura aditiva, se fica em pé, se repete, se sobe e se desvanece. |
@@ -119,6 +119,7 @@ Desde 24/12/2026 (`systems/swing.gd` e `systems/hitbox.gd`):
 
 - **Mercador** na sala de entrada de cada andar, encostado numa parede, fora do caminho (`ShopSystem.merchant_cell`); a célula dele é sólida para os monstros. Modelo `assets/originais/mercador.glb`.
 - **Estoque** sorteado por (semente, andar) a partir de `loja.json` (`ShopSystem.roll_stock`); guardado por andar (`floor_states["shop"]`) e no save (`loja`).
+- **Raridades** (`Drops.shop`): uma relíquia por andar, duas a partir do 4º, sempre das que o jogador não tem, e às vezes uma arma especial. Relíquia à venda, em baú ou em monstro é o item `reliquia_<id>`, criado por `Items` a partir de `reliquias.json`; ao ser pega, `main.take_relic` aplica na hora, e a repetida vira vinténs.
 - **Preços:** compra = `valor` × (1 + `compra` × (andar − 1)), arredondado para cima, mínimo 1; venda = `valor` × `venda`, arredondado para baixo (0 = ele não compra). A arma em mãos e a armadura vestida não aparecem para vender. O dinheiro é o vintém (`coin`, peso 0). Ferro e ametista só servem para vender.
 - **Janela** (E perto do mercador): estoque e mochila lado a lado, com preço, botões e arrastar entre as listas. O jogo pausa enquanto ela está aberta.
 
@@ -141,18 +142,18 @@ Desde 24/12/2026 (`systems/swing.gd` e `systems/hitbox.gd`):
 
 - **Atributos** (Força, Vigor, Agilidade, Destreza) são escolhidos no início de cada run (painel "Novo personagem"): 25 pontos (`criacao.pontos`), começando em 5 cada, ou seja, 5 livres; de 2 a 9 por atributo. Mudam carga, vida, fôlego, esquiva e passo, e definem o potencial de cada ramo: velocidade de aprendizado (0,6 + 0,08 × atributo) e nível máximo (10 + 4 × atributo).
 - **Fôlego** (`folego` em `proficiencias.json`): recuperação 20,8/s (7,8 com fome), corrida 8/s, esquiva 12,5 (−0,5 por Agilidade acima de 5, −0,3 por nível de Acrobacia, mínimo 5), guarda metade do dano segurado (mínimo 2). Gastos pela metade e recuperação ×1,3 em 15/10/2026, junto com os custos das armas, dos objetos e dos talentos.
-- **Arma inicial:** o mesmo painel deixa escolher qualquer arma de `itens.json` (as que têm `style`) ou os punhos; `main.choose_weapon` troca a espada pela escolhida. Arco e besta vêm com `criacao.municao_inicial` (20) flechas ou virotes.
-- **Árvore** (`proficiencias.json`, versão 3), inspirada nas perícias de Oblivion e agrupada em três `grupos`:
-  - *Combate:* Lâminas › (Espadas › Espada reta, Sabre (`katana`), Montante, Florete; Adagas), Contundentes › (Maça, Marreta (`martelo`), Machados, Picareta, Desarmado), Hastes › (Lança, Alabarda, Foice), Bloqueio, Armadura pesada, Atletismo. Florete, Picareta e Foice entraram em 16/10/2026: as armas de tipo novo treinam o próprio ramo; variações do mesmo tipo (espada curta, punhal, malho, arco longo…) treinam o ramo do tipo.
-  - *Furtividade:* Furtividade, Pontaria › (Arcos, Bestas), Armadura leve, Acrobacia, Arrombamento.
+- **Arma inicial:** o mesmo painel oferece só as oito armas básicas (`arma` de cada ramo em `proficiencias.json`, lidas por `ProficiencyTree.basic_weapons`); `main.choose_weapon` troca a espada pela escolhida. O arco vem com `criacao.municao_inicial` (20) flechas. De arma comum o mercador só vende as básicas; as outras vêm de baú (`saque.json`) e de monstro (`solta` em `inimigos.json`).
+- **Ramos** (`proficiencias.json`, versão 4), sem subcategorias, em quatro `grupos`:
+  - *Armas:* Espada, Rapieira, Adaga, Martelo, Machado, Lança, Foice e Arco. Toda outra arma treina um deles (`proficiencias` em `itens.json`): sabre e montante treinam Espada, maça e soco treinam Martelo, picareta treina Machado, alabarda e tridente treinam Lança, besta e funda treinam Arco.
+  - *Combate:* Bloqueio, Armadura pesada, Atletismo.
+  - *Furtividade:* Furtividade, Armadura leve, Acrobacia, Arrombamento.
   - *Sobrevivência:* Tratamento.
   - Fora por enquanto: magia, Alquimia, Reparo (precisa de durabilidade por item), Comércio e Oratória (o mercador chegou em 16/10/2026, mas o preço ainda não depende de perícia).
 - **Experiência** vem do que o personagem faz:
 
 | Ramo | Treina com |
 | --- | --- |
-| Caminho da arma | dano causado (o monstro inteiro vale o seu `xp` em `inimigos.json`, +25% por andar); sangramento também conta |
-| Contundentes › Desarmado | socos (sem arma equipada; perfil `punhos` em `proficiencias.json`). Desde 15/10/2026 o soco é contundente: treina e usa os talentos de Contundentes, como a maça e o martelo |
+| Ramo da arma | dano causado (o monstro inteiro vale o seu `xp` em `inimigos.json`, +25% por andar); sangramento também conta. Socos treinam Martelo (perfil `punhos` em `proficiencias.json`) |
 | Bloqueio | dano segurado pela guarda (botão direito com arma corpo a corpo ou punhos, golpe de frente) |
 | Armadura leve / pesada | dano absorvido pela armadura vestida |
 | Atletismo | metros corridos fora do abrigo; ×5 quando algum monstro está te perseguindo |
@@ -188,7 +189,8 @@ Decisões de 15/10/2026: só físicas por enquanto (a magia vem depois); montar 
 - **Números:** `Techniques.stats` parte de `CharacterSheet.weapon_stats` da arma em mãos, aplica os efeitos da habilidade e depois os de cada objeto **na ordem dos slots**. `multiplica` escala o valor atual, inclusive o que objetos anteriores somaram; `soma` acrescenta (`disparo` dá outro valor em armas de disparo); `minimo` garante um piso; `define` troca o valor.
 - **Habilidades básicas** (Corte, Estocada, Pancada, Disparo, Soco) tocam a sequência inteira da arma num aperto; slots pelo domínio da arma (1 + (domínio − 1) / 5, até 3). As **destraváveis** têm movimentos próprios (`golpes` em `tecnicas.json`: giro de 360°, corrida, salto, recuo, puxão, arremesso) e todo ramo de arma destrava pelo menos uma; slots pelo nível do ramo: 1 + (nível − nível de destrave) / 4, até 2.
 - **Objetos nos passos:** além dos números da arma, um efeito pode mexer no primeiro, no último ou em todos os passos, ou repetir o último.
-- **Objetos e cópias:** um por ramo de proficiência (28). Raízes e ramos sem arma: Lâmina afiada (Lâminas 3/9/15), Força (Contundentes 3/9/15), Alcance (Hastes 3/9), Rapidez (Acrobacia 3/9), Impacto (Bloqueio 3/9), Avanço (Atletismo 3/10), Emboscada (Furtividade 3/10), Perfurante (Pontaria 3/10), Ombrada (Armadura pesada 3/9), Leveza (Armadura leve 3/9), Fresta (Arrombamento 3/9), Bálsamo (Tratamento 3/9). Especializações, nos níveis 4 e 12: Golpe duplo (Espadas), Equilíbrio (Espada reta), Saque rápido (Katana), Varredura (Montante), Ponto vital (Adagas), Cravos (Maça), Tremor (Martelo, só pancada), Talho fundo (Machados), Ponta rápida (Lança), Gancho (Alabarda), Passo à frente (Florete), Bico de corvo (Picareta), Gume curvo (Foice, só cortes), Soco-inglês (Desarmado), Saraivada (Arcos, só disparo), Disparo pesado (Bestas, só disparo). Campo novo `cura` (vida por acerto, em `Combat.apply_hit`). A janela mostra primeiro os objetos que o aventureiro tem e rola o resto. Cópias em uso acima das que o aventureiro tem tornam a habilidade inválida, com o motivo (acontece depois da morte).
+- **Objetos e cópias:** 28 objetos; cada um vem de um ramo (`requer`) e ganha cópias nos níveis de `copias`. Todo ramo dá pelo menos um. Campo `cura`: vida por acerto, em `Combat.apply_hit`. A janela mostra primeiro os objetos que o aventureiro tem e rola o resto. Cópias em uso acima das que o aventureiro tem tornam a habilidade inválida, com o motivo (acontece depois da morte).
+- **Armas em par** (`duplas` em `itens.json`: adagas, facas e punhais): uma em cada mão. O passo com `mao: esquerda` usa a cópia espelhada da animação (`systems/mirror_anim.gd`, sufixo `_canhota`), e a hitbox segue essa mão.
 - **Recarga:** a da habilidade + 0,75 s por objeto. **Treino:** golpes treinam o caminho da arma; cada objeto usado dá 1,5 de experiência ao ramo que o dá.
 - **Execução:** `DungeonPlayer.use_technique(slot)` valida (`Techniques.problem`), mira no cursor e toca os passos da habilidade; o fôlego é cobrado uma vez, no começo.
 - **Fora de combate:** `main.in_combat()`; com monstro caçando, a janela mostra o aviso e não muda nada; a barra continua livre.

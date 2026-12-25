@@ -124,6 +124,7 @@ func _ready() -> void:
 	sound.set_region(str(region()["id"]))
 	WorldBuilder.environment(self)
 	WorldBuilder.build(self)
+	inventory.on_relic = take_relic
 	inventory.add("sword")
 	inventory.add("ration", 3)
 	inventory.add("bandage", 3)
@@ -594,7 +595,7 @@ func setup_content() -> void:
 ## (a saved stock replaces it afterwards, in apply_floor_state or the save).
 func place_merchant() -> void:
 	merchant = null
-	shop_stock = ShopSystem.roll_stock(labyrinth_seed, current_floor)
+	shop_stock = ShopSystem.roll_stock(labyrinth_seed, current_floor, relics.owned)
 	var cell: Vector2i = ShopSystem.merchant_cell(self)
 	if cell.x < 0:
 		return
@@ -983,6 +984,24 @@ func camera_impact(strength: float, direction: Vector3 = Vector3.ZERO) -> void:
 	camera_rig.impact(strength, direction)
 	gamepad.rumble(strength * 3.0, strength * 4.0, 0.09 + strength * 0.4)
 
+## A relic taken from a chest, a monster or the merchant works at once; one
+## already carried turns into coins.
+func take_relic(id: String, amount: int = 1) -> void:
+	var extra: int = amount
+	if relics.add(id):
+		extra -= 1
+		var before: float = player.max_health
+		apply_attributes(false)
+		# More maximum life comes already healed.
+		if player.max_health > before:
+			player.health += player.max_health - before
+		sound.play_at("reliquia", player.global_position, 0.8)
+		message("%s. %s" % [Relics.title(id), Relics.text(id)], 5)
+	if extra > 0:
+		var coins: int = extra * int(Relics.DATA.get("item", {}).get("repetida", 40))
+		inventory.add("coin", coins)
+		message("Você já tem %s. Virou %d vinténs." % [Relics.title(id), coins], 4)
+
 func enemy_defeated(enemy: DungeonEnemy) -> void:
 	kills += 1
 	relics.on_kill(self, enemy)
@@ -996,6 +1015,8 @@ func enemy_defeated(enemy: DungeonEnemy) -> void:
 	if prize != "" and not marks.has("unico_" + prize):
 		marks["unico_" + prize] = true
 		items[prize] = 1
+	if generated:
+		Drops.monster(self, enemy, items)
 	for ammo in enemy.stuck:
 		items[ammo] = int(items.get(ammo, 0)) + int(enemy.stuck[ammo])
 	enemy.stuck.clear()

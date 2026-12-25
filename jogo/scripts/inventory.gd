@@ -11,6 +11,8 @@ var stacks: Dictionary = {}
 var equipped: String = ""
 ## Armor worn on the body ("" = none).
 var armor: String = ""
+## Called with (relic id, amount) when a relic is taken; it does not go in the backpack.
+var on_relic: Callable = Callable()
 
 func weight() -> float:
 	var total: float = 0.0
@@ -24,6 +26,12 @@ func count(id: String) -> int:
 func add(id: String, amount: int = 1) -> int:
 	if not Items.DATA.has(id) or amount <= 0:
 		return 0
+	var relic: String = Items.relic_of(id)
+	if relic != "":
+		if not on_relic.is_valid():
+			return 0
+		on_relic.call(relic, amount)
+		return amount
 	var unit: float = Items.info(id)["weight"]
 	# Weightless items (coins) always fit.
 	var fit: int = amount if unit <= 0.0 else maxi(0, int(floor((capacity - weight() + 0.0001) / unit)))

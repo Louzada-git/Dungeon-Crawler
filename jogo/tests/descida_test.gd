@@ -70,6 +70,8 @@ func run() -> void:
 	await monsters()
 	await newcomers()
 	await uniques()
+	await specials()
+	rare_loot()
 	await pools_and_traps()
 	await breakables()
 	relics()
@@ -251,6 +253,102 @@ func newcomers() -> void:
 	for x in get_nodes_in_group("perigos"):
 		x.queue_free()
 	await frames(3)
+
+## The special weapons of the merchant, chests and monsters.
+func specials() -> void:
+	var ids: Array = Items.DATA.keys().filter(func(id): return Items.DATA[id].has("especial"))
+	var tables: Dictionary = LabyrinthGenerator.loot_tables()
+	check(ids.size() == 10 and tables["especiais"]["entries"].map(func(e): return e[0]) == ids and ids.all(func(id): return not Uniques.of(id).is_empty() and UiStyle.item_icon(id) != null), "Dez armas especiais, todas com efeito, ícone e lugar no saque")
+	for table_id in tables:
+		check(tables[table_id].get("entries", []).all(func(e): return Items.DATA.has(e[0])) and tables[table_id].get("mais", []).all(func(e): return e[0] == "reliquias" or tables.has(e[0])), "Tabela de saque usa itens e tabelas que existem: " + table_id)
+	calm()
+	game.relics.restore([])
+	var a := summon("guardiao", 1.5)
+	a.set_physics_process(false)
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("sabre_geada"), Vector3.RIGHT, 5.0)
+	check(a.slow_time > 0.0 and is_equal_approx(a.slow_share, 0.4), "Sabre da geada deixa lento")
+	var blade: Dictionary = CharacterSheet.base_stats("rapieira_duelista")
+	a.health = a.maximum_health
+	var whole: float = Uniques.before_hit(a, blade, 10.0)
+	a.health = a.maximum_health * 0.2
+	check(is_equal_approx(whole, 10.0) and is_equal_approx(Uniques.before_hit(a, blade, 10.0), 16.0), "Rapieira do duelista bate mais em quem está no fim")
+	a.health = a.maximum_health
+	p.health = 20.0
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("presas"), Vector3.RIGHT, 5.0)
+	check(is_equal_approx(p.health, 21.0), "Presas gêmeas curam a cada acerto")
+	Combat.apply_hit(game, a, CharacterSheet.base_stats("tridente_brasa"), Vector3.RIGHT, 5.0)
+	check(a.burn_time > 0.0, "Tridente em brasa põe fogo")
+	var b: DungeonEnemy = game.spawn_enemy("guardiao", a.position + Vector3(0, 0, 1.6), 1)
+	b.set_physics_process(false)
+	for i in 60:
+		a.health = a.maximum_health
+		Combat.apply_hit(game, a, CharacterSheet.base_stats("machado_trovao"), Vector3.RIGHT, 5.0)
+	check(b.health < b.maximum_health, "Machado do trovão: o raio salta para o outro")
+	calm()
+	heal()
+
+## Relics as items, and the draws of chests, monsters and merchant.
+func rare_loot() -> void:
+	var r: Relics = game.relics
+	var bag = game.inventory
+	r.restore([])
+	bag.capacity = 90
+	var top: float = p.max_health
+	var chest: Dictionary = {"reliquia_pele": 1}
+	bag.transfer_from(chest, "reliquia_pele", 1)
+	check(r.has("pele") and chest.is_empty() and bag.count("reliquia_pele") == 0 and p.max_health == top + 30, "Relíquia do baú vale na hora e não ocupa a mochila")
+	var coins: int = bag.count("coin")
+	bag.add("reliquia_pele")
+	check(r.owned.size() == 1 and bag.count("coin") == coins + 40, "Relíquia repetida vira vinténs")
+	for n in [1, 5]:
+		var stock: Dictionary = ShopSystem.roll_stock(777, n, r.owned)
+		var found: Array = stock.keys().filter(func(id): return Items.relic_of(id) != "")
+		check(found.size() == (1 if n == 1 else 2) and not "reliquia_pele" in found and stock == ShopSystem.roll_stock(777, n, r.owned), "Mercador do andar %d traz relíquia que você não tem" % n)
+	var special: int = 0
+	for seed_id in 40:
+		special += ShopSystem.roll_stock(seed_id, 3).keys().filter(func(id): return Items.DATA[id].has("especial")).size()
+	check(special > 15 and special < 40, "O mercador às vezes traz arma especial (%d de 40)" % special)
+	var was: Dictionary = game.shop_stock
+	game.shop_stock = {"reliquia_vela": 1, "reliquia_pele": 1}
+	var price: int = ShopSystem.price(game, "reliquia_vela")
+	bag.remove("coin", bag.count("coin"))
+	check(ShopSystem.buy(game, "reliquia_vela") == 0 and not r.has("vela"), "Sem vinténs não leva a relíquia")
+	bag.add("coin", 1000)
+	check(ShopSystem.buy(game, "reliquia_pele") == 0 and bag.count("coin") == 1000, "Não vende a relíquia que você já tem")
+	check(ShopSystem.buy(game, "reliquia_vela") == 1 and r.has("vela") and bag.count("coin") == 1000 - price and not game.shop_stock.has("reliquia_vela"), "Compra a relíquia do mercador")
+	r.add("balanca")
+	check(ShopSystem.price(game, "sword") == ceili(ShopSystem.buy_price(game.current_floor, "sword") * 0.75), "Balança viciada: 25% mais barato")
+	bag.remove("coin", bag.count("coin"))
+	game.shop_stock = was
+	r.restore([])
+	r.add("olho"); r.add("anzol"); r.add("carrasco"); r.add("trofeu")
+	var e := summon("guardiao")
+	e.set_physics_process(false)
+	r._totals.erase("critico")
+	check(is_equal_approx(r.before_hit(game, e, 100.0), 125.0), "Troféu de caça bate mais nos fortes")
+	e.health = e.maximum_health * 0.2
+	check(is_equal_approx(r.before_hit(game, e, 100.0), 175.0), "Capuz do carrasco soma quando ele está no fim")
+	r.after_hit(game, e, 5.0)
+	check(e.bleed_time > 0.0, "Anzol faz sangrar")
+	r.restore([])
+	# Many deaths: the strong leave more, and everything they leave exists.
+	var totals: Dictionary = {}
+	for kind in ["corrompido", "mimico"]:
+		e = summon(kind)
+		e.set_physics_process(false)
+		var rare: int = 0
+		var good: bool = true
+		for i in 400:
+			var items: Dictionary = {}
+			Drops.monster(game, e, items)
+			good = good and items.keys().all(func(id): return Items.DATA.has(id))
+			rare += items.keys().filter(func(id): return Items.DATA[id].has("especial") or Items.relic_of(id) != "").size()
+		totals[kind] = rare
+		check(good, "O que %s deixa existe no catálogo" % kind)
+	check(totals["mimico"] > totals["corrompido"] * 5 and totals["corrompido"] > 0, "Mímico guarda muito mais raridade que monstro comum")
+	calm()
+	game.apply_attributes(false)
+	heal()
 
 ## The weapons the guards leave.
 func uniques() -> void:

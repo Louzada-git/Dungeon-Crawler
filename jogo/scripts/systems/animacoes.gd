@@ -12,4 +12,4 @@ static func _load() -> Dictionary:
 
 ## Fraction of the animation where the blow lands; "fallback" when unknown.
 static func impact(model: String, anim: String, fallback: float) -> float:
-	return float(DATA.get(model, {}).get(anim, fallback))
+	return float(DATA.get(model, {}).get(MirrorAnim.source(anim), fallback))

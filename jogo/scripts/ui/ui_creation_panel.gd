@@ -1,9 +1,9 @@
 extends UiWindow
 class_name UiCreationPanel
 ## "New adventurer": spends the attribute points and picks the starting weapon
-## (any weapon, or bare fists) at the start of every run (a death starts a new
+## (one of the basic ones) at the start of every run (a death starts a new
 ## adventurer in the same labyrinth). confirmed carries the attributes plus
-## "arma" (item id, "" for the fists).
+## "arma" (item id).
 
 signal confirmed(values: Dictionary)
 
@@ -14,7 +14,7 @@ var plus_buttons: Dictionary = {}
 var points_label: Label
 var start_button: Button
 var total: int = 25
-## Starting weapon ("" = fists) and its buttons.
+## Starting weapon and its buttons.
 var weapon: String = "sword"
 var weapon_buttons: Dictionary = {}
 var weapon_label: Label
@@ -106,34 +106,30 @@ func choice() -> Dictionary:
 	out["arma"] = weapon
 	return out
 
-## Every weapon in the item data, then the bare fists.
+## The basic weapons. The others are found in chests and on monsters.
 static func weapon_ids() -> Array:
-	var out: Array = []
-	for id in Items.DATA:
-		if Items.DATA[id].has("style"):
-			out.append(id)
-	out.append("")
-	return out
+	return ProficiencyTree.basic_weapons()
 
 func _build_weapons() -> void:
 	body.add_child(UiStyle.caps("Arma", 11, UiStyle.MUTED))
 	var grid := GridContainer.new()
-	grid.columns = 11
+	grid.columns = 8
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 4)
 	body.add_child(grid)
 	var group := ButtonGroup.new()
 	for id in weapon_ids():
-		var b := UiStyle.button("" if id != "" else "Punhos", pick_weapon.bind(id))
+		var b := UiStyle.button(_weapon_name(id), pick_weapon.bind(id))
 		b.toggle_mode = true
 		b.button_group = group
-		b.custom_minimum_size = Vector2(56, 50)
+		b.custom_minimum_size = Vector2(79, 84)
 		for entry in [["normal", "vao"], ["hover", "vao_claro"], ["pressed", "vao_uso"], ["hover_pressed", "vao_uso"]]:
 			b.add_theme_stylebox_override(entry[0], UiStyle.recess(entry[1], Vector4(7, 6, 7, 6)))
-		if id != "":
-			b.icon = UiStyle.item_icon(id)
-			b.expand_icon = true
-			b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.add_theme_font_size_override("font_size", UiStyle.fs(13))
+		b.icon = UiStyle.item_icon(id)
+		b.expand_icon = true
+		b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		b.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
 		b.tooltip_text = _weapon_name(id)
 		grid.add_child(b)
 		weapon_buttons[id] = b
@@ -143,7 +139,7 @@ func _build_weapons() -> void:
 	body.add_child(weapon_label)
 
 func _weapon_name(id: String) -> String:
-	return "Punhos (sem arma)" if id == "" else str(Items.info(id).get("name", id))
+	return str(Items.info(id).get("name", id))
 
 func pick_weapon(id: String) -> void:
 	if not weapon_buttons.has(id):

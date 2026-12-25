@@ -15,8 +15,9 @@ static func _load() -> Dictionary:
 
 ## Stock of a floor: everything in "sempre" plus the "sorteio" rolls allowed at
 ## that depth. Same labyrinth seed and floor, same stock.
-static func roll_stock(labyrinth_seed: int, floor_number: int) -> Dictionary:
+static func roll_stock(labyrinth_seed: int, floor_number: int, owned_relics: Array = []) -> Dictionary:
 	var stock: Dictionary = {}
+	Drops.shop(stock, floor_number, LabyrinthGenerator.floor_seed(labyrinth_seed, floor_number) ^ 86243, owned_relics)
 	for entry in DATA.get("sempre", []):
 		stock[str(entry[0])] = int(entry[1])
 	var table: Dictionary = DATA.get("sorteio", {})
@@ -55,6 +56,11 @@ static func buy_price(floor_number: int, id: String) -> int:
 		return 0
 	return maxi(1, ceili(value * (1.0 + float(DATA.get("compra", 0.1)) * (floor_number - 1))))
 
+## The price for this adventurer (a relic lowers it).
+static func price(game: DungeonGame, id: String) -> int:
+	var full: int = buy_price(game.current_floor, id)
+	return maxi(1, ceili(full * (1.0 - game.relics.sum("desconto")))) if full > 0 else 0
+
 ## What he pays: a fraction of the value (0 = he does not buy it).
 static func sell_price(id: String) -> int:
 	if id == "coin":
@@ -73,18 +79,18 @@ static func sellable(game: DungeonGame, id: String) -> int:
 
 ## Buys up to "amount"; returns how many came (stock, coins and backpack room permitting).
 static func buy(game: DungeonGame, id: String, amount: int = 1) -> int:
-	var price: int = buy_price(game.current_floor, id)
-	if price <= 0:
+	var cost: int = price(game, id)
+	if cost <= 0 or game.relics.has(Items.relic_of(id)):
 		return 0
 	var n: int = mini(amount, int(game.shop_stock.get(id, 0)))
 	@warning_ignore("integer_division")
-	n = mini(n, game.inventory.count("coin") / price)
+	n = mini(n, game.inventory.count("coin") / cost)
 	if n <= 0:
 		return 0
 	var got: int = game.inventory.add(id, n)
 	if got <= 0:
 		return 0
-	game.inventory.remove("coin", got * price)
+	game.inventory.remove("coin", got * cost)
 	game.shop_stock[id] = int(game.shop_stock[id]) - got
 	if int(game.shop_stock[id]) <= 0:
 		game.shop_stock.erase(id)

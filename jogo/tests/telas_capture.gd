@@ -65,7 +65,7 @@ func run() -> void:
 		boss.health = boss.maximum_health * 0.62
 		game.camera_rig.snap()
 		game.message("Guarda quebrada: sem fôlego para segurar o golpe.", 9)
-		ui.level_banner.push("Lâminas nível 5", "")
+		ui.level_banner.push("Espada nível 5", "")
 		for i in 40:
 			p.health = p.max_health * 0.46
 			await process_frame

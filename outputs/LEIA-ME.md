@@ -1,5 +1,24 @@
 # Fundo — guia e novidades
 
+## Fundo: saque melhor, relíquias e armas especiais (24/12/2026)
+
+- **Dez armas especiais**, cada uma com um efeito: Sabre da geada (deixa lento), Espada serrilhada (sangra), Rapieira do duelista (mais dano em quem está no fim), Presas gêmeas (curam ao acertar), Estrela do sineiro (treme o chão), Machado do trovão e Arco da tempestade (raio), Tridente em brasa e Besta do forneiro (fogo), Foice do coveiro (cura ao matar). O nome delas aparece em azul.
+- **Oito relíquias novas**, 30 no total.
+- **O mercador** traz uma relíquia por andar, duas a partir do 4º, e às vezes uma arma especial. São caras.
+- **Monstros** deixam achados, e de vez em quando uma relíquia ou arma especial. Os mais fortes e o mímico deixam bem mais. Os vinténs deles crescem a cada andar.
+- **Baús** também podem guardar relíquias e armas especiais. Os de tesouro são os melhores.
+- Relíquia pega vale na hora. Se você já tem, ela vira vinténs.
+
+## Fundo: oito armas básicas e arco novo (24/12/2026)
+
+- **Oito armas para começar:** espada, rapieira, adagas, martelo, machado, lança, foice e arco. De arma comum, o mercador só vende essas.
+- **As outras armas** vêm de baú e de inimigo. Monstro agora pode deixar uma arma ao morrer.
+- **Uma proficiência por arma básica**, sem subcategorias. Sabre e montante treinam Espada, maça e soco treinam Martelo, picareta treina Machado, alabarda treina Lança, besta e funda treinam Arco. Em save antigo, a experiência passa para a proficiência nova.
+- **Adagas, facas e punhais são pares**, uma em cada mão, e os golpes alternam as mãos.
+- Habilidades e objetos das proficiências antigas mudaram de nível e agora vêm das oito.
+- **Arco refeito:** reto, com corda que estica e flecha encaixada.
+- Corrigido: a corrida travava sem fôlego, a porta do corredor era baixa em terceira pessoa, o fundo ficava preto e a câmera falhava na pausa.
+
 ## Fundo: joga com controle (24/12/2026)
 
 - **Controle de verdade.** Dá para jogar tudo sem mouse: andar, mirar, lutar, usar a barra e mexer em todas as janelas. Ligue e aperte um botão; as dicas na tela mudam para os botões do seu controle (Xbox, PlayStation ou Nintendo).

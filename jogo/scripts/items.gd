@@ -6,11 +6,25 @@ class_name Items
 const PATH := "res://data/itens.json"
 ## Items taken out of the game. Old saves may still have them; SaveSystem drops them.
 const REMOVED := ["seal"]
+const RELIC := "reliquia_"
+## Colour of the stone by the group of the relic (same as Relics.GROUPS).
+const TINTS := {"ataque": "e07a5a", "corpo": "8fc97a", "passo": "7fb8e0", "sorte": "e2c06a"}
 static var DATA: Dictionary = _load()
 static var _resolved: Dictionary = {}
 
 static func _load() -> Dictionary:
-	return DataFile.read(PATH, "itens").get("itens", {})
+	var out: Dictionary = DataFile.read(PATH, "itens").get("itens", {})
+	# Each relic is also an item, so chests, monsters and the merchant can have
+	# it. It never stays in the backpack: taking it applies it (InventoryData.add).
+	var relics: Dictionary = DataFile.read("res://data/reliquias.json", "reliquias")
+	for id in relics.get("reliquias", {}):
+		var relic: Dictionary = relics["reliquias"][id]
+		out[RELIC + str(id)] = {"tag": "RELIQUIA", "reliquia": str(id), "weight": 0.1, "valor": int(relics.get("item", {}).get("valor", 130)), "model": "gema", "base": "gema", "tint": str(TINTS.get(relic.get("grupo", ""), "ffffff")), "name": str(relic["nome"]), "description": str(relic["texto"])}
+	return out
+
+## The relic of an item id ("" when it is not one).
+static func relic_of(id: String) -> String:
+	return str(DATA.get(id, {}).get("reliquia", ""))
 
 ## Item data with text already translated. Treat the result as read-only.
 static func info(id: String) -> Dictionary:

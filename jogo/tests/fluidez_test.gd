@@ -252,6 +252,25 @@ func steps() -> void:
 	await until(phase_is(DungeonPlayer.Blow.RECOVER))
 	Input.action_release("sprint")
 	check(rush > stride + 0.5 and p.position.x - from > stride + 0.5, "Correr e bater vira uma investida (%.2f m)" % (p.position.x - from))
+	# Out of breath: walks until the breath is back, without swapping run and walk.
+	await fresh()
+	p.max_stamina = 100
+	p.stamina = 12
+	Input.action_press("sprint")
+	p.test_direction = Vector2(0.5, 0.5)
+	var swaps: int = 0
+	var was_running: bool = false
+	var tired: bool = false
+	var again: bool = false
+	for i in 240:
+		p.position = spot
+		await physics_frame
+		swaps += int(p.sprinting != was_running)
+		was_running = p.sprinting
+		tired = tired or p.winded
+		again = again or (tired and p.sprinting)
+	Input.action_release("sprint")
+	check(tired and again and swaps <= 12, "Sem fôlego, anda até recuperar e volta a correr (%d trocas)" % swaps)
 	# The aim: open while preparing, less for heavy weapons, shut in the cut.
 	var turned: Dictionary = {}
 	for id in ["adaga", "martelo"]:

@@ -45,7 +45,7 @@ static func form_name(form_id: String) -> String:
 static func object_name(id: String) -> String:
 	return str(OBJECTS.get(id, {}).get("name", id))
 
-## "Lâminas nível 4" for a requirement dictionary; "" when there is none.
+## "Espada nível 4" for a requirement dictionary; "" when there is none.
 static func requirement_text(req: Dictionary) -> String:
 	var parts: PackedStringArray = []
 	for branch in req:
@@ -208,6 +208,9 @@ static func _named_steps(steps: Array, own: Array, base: String) -> Array:
 		elif wanted.begins_with("@"):
 			var at: int = own.size() - 1 if wanted == "@ultimo" else clampi(int(wanted.substr(1)) - 1, 0, own.size() - 1)
 			one["animacao"] = str(own[at].get("animacao", base))
+			# The blow of a pair says which hand it is.
+			if own[at].has("mao"):
+				one["mao"] = own[at]["mao"]
 	return out
 
 ## Steps of a weapon or habilidade, as written in the data (one plain step when

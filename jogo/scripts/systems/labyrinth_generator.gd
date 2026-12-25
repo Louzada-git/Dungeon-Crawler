@@ -34,6 +34,10 @@ static func loot_tables() -> Dictionary:
 		_loot = _data("res://data/saque.json").get("tabelas", {})
 	return _loot
 
+## Odds of what monsters leave, by size (saque.json "monstros").
+static func monster_loot() -> Dictionary:
+	return _data("res://data/saque.json").get("monstros", {})
+
 static func room_names() -> Dictionary:
 	if _names.is_empty():
 		_names = _data("res://data/salas.json")
@@ -550,7 +554,7 @@ static func _free_inside(rng: RandomNumberGenerator, r: Rect2i, occupied: Dictio
 			return c
 	return Vector2i(-1, -1)
 
-static func _roll_loot(rng: RandomNumberGenerator, table_id: String, floor_number: int) -> Dictionary:
+static func roll_loot(rng: RandomNumberGenerator, table_id: String, floor_number: int) -> Dictionary:
 	var table: Dictionary = loot_tables().get(table_id, {})
 	var items: Dictionary = {}
 	for key in table.get("fixed", {}):
@@ -655,7 +659,8 @@ static func _fill_room(rng: RandomNumberGenerator, desc: Dictionary, index: int,
 		if occupied.has(cell):
 			continue
 		occupied[cell] = true
-		var entry := {"id": "%s_bau_%d" % [tag, n], "name": chest[1], "cell": [cell.x, cell.y], "items": _roll_loot(rng, chest[0], floor_number), "chest": true}
+		var entry := {"id": "%s_bau_%d" % [tag, n], "name": chest[1], "cell": [cell.x, cell.y], "items": roll_loot(rng, chest[0], floor_number), "chest": true}
+		Drops.chest(entry["items"], chest[0], floor_number, floor_seed(int(desc["seed"]), floor_number) ^ (index * 6700417 + n * 15487469 + 71))
 		var lock: int = _roll_lock(int(desc["seed"]), floor_number, index, n, kind)
 		if lock > 0:
 			entry["lock"] = lock

@@ -88,6 +88,8 @@ func _draw() -> void:
 	var name_x: float = 38
 	var name_width: float = cols[0] - name_x - 6
 	var name_color: Color = UiStyle.TEXT if (selected or hovered) else Color("cbc0a8")
+	if data.has("unico") and not (selected or hovered):
+		name_color = Color("a9cfe0")
 	var tag_width: float = 0.0
 	if tag_text != "":
 		tag_width = medium.get_string_size(tag_text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(10)).x + 10

@@ -33,7 +33,7 @@ static func use(game: DungeonGame, id: String) -> bool:
 		player.food = minf(100, player.food + float(data["food"]))
 		player.stamina = minf(player.max_stamina, player.stamina + float(data.get("stamina_gain", 0.0)))
 		if data.has("heal"):
-			player.health = minf(player.max_health, player.health + float(data["heal"]) * sheet.heal_mult())
+			player.health = minf(player.max_health, player.health + float(data["heal"]) * sheet.heal_mult() * (1.0 + game.relics.sum("cura_item")))
 		player.health = minf(player.max_health, player.health + game.relics.sum("comida_cura"))
 	elif data.has("heal"):
 		if player.health >= player.max_health and not player.bleeding:
@@ -43,7 +43,7 @@ static func use(game: DungeonGame, id: String) -> bool:
 		if data.get("stops_bleeding", false):
 			player.bleeding = false
 		var before: float = player.health
-		player.health = minf(player.max_health, player.health + float(data["heal"]) * sheet.heal_mult())
+		player.health = minf(player.max_health, player.health + float(data["heal"]) * sheet.heal_mult() * (1.0 + game.relics.sum("cura_item")))
 		# Treating a real wound trains Tratamento.
 		sheet.award("tratamento", (player.health - before) * 0.5 + (8.0 if was_bleeding and not player.bleeding else 0.0))
 	elif data.get("revela_mapa", false):

@@ -6,7 +6,7 @@ extends SceneTree
 # hooks of technique_moves.gd, the body turn of Swing and the steps in player.gd).
 
 const OLD := ["angle", "area_radius", "area_offset", "targets", "width", "dash"]
-const STEP_FIELDS := ["animacao", "tempo", "depois", "dano", "passo", "giro", "empurra", "atordoa", "janela", "corre", "salto", "punho", "alinhar", "puxa", "derruba", "abre"]
+const STEP_FIELDS := ["mao", "animacao", "tempo", "depois", "dano", "passo", "giro", "empurra", "atordoa", "janela", "corre", "salto", "punho", "alinhar", "puxa", "derruba", "abre"]
 ## Animations the rig may still not have: the blow falls back to the weapon's own.
 const NEW_ANIMS := ["golpe_espada_2", "golpe_espada_3", "golpe_montante_2", "golpe_montante_3", "golpe_machado_2", "golpe_maca_2", "golpe_adaga_2", "golpe_adaga_3", "golpe_katana_2", "golpe_foice_2", "estocada_lanca_2", "estocada_alabarda_2", "pancada_martelo_2", "soco_2", "soco_3", "giro", "salto_golpe", "investida"]
 
@@ -279,7 +279,7 @@ func objects() -> void:
 func perks() -> void:
 	var veteran := CharacterSheet.new()
 	for branch in ProficiencyTree.DATA:
-		veteran.xp[branch] = ProficiencyTree.xp_for_level(12)
+		veteran.xp[branch] = ProficiencyTree.xp_for_level(16)
 	var fresh := CharacterSheet.new()
 	var last := func(sheet: CharacterSheet, id: String) -> Dictionary: return Techniques.steps(sheet.weapon_stats(id))[-1]
 	check(is_equal_approx(veteran.weapon_stats("sword")["corte"], 0.88) and is_equal_approx(fresh.weapon_stats("sword")["corte"], 0.8), "Corte amplo: a espada perde menos força a cada corpo")
@@ -490,7 +490,7 @@ func _on_ground(id: String) -> int:
 func played() -> void:
 	game.sheet.enabled = true
 	for branch in ProficiencyTree.DATA:
-		game.sheet.xp[branch] = ProficiencyTree.xp_for_level(9)
+		game.sheet.xp[branch] = ProficiencyTree.xp_for_level(12)
 	p.set_physics_process(true)
 	var e: DungeonEnemy = foe_at(-1.2)
 	await use("corte_giratorio", "sword")

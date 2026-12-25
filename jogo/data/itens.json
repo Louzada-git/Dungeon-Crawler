@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "_sobre": "Catálogo de itens. name/description são chaves de data/textos.csv. Armas: style slash|thrust|smash|shoot; efeitos opcionais sneak_mult, bleed, crush, stagger, knockback, pierce. 'blocks' é o modelo provisório de blocos; um arquivo assets/armas/<id>.glb substitui os blocos automaticamente. 'proficiencias' é o caminho de ramos que a arma treina. 'cooldown' é o golpe inteiro, do clique até poder golpear de novo, mais 0,1 s por kg de 'weight' (só para golpear de novo: sem lentidão, a esquiva fica livre); 'windup' é o preparo até acertar; a esquiva libera na metade do que vem depois do acerto. 'impacto' é a fração da animação do golpe em que ele acerta (a animação dura windup / impacto). 'classe' (leve, media, pesada) diz o peso do golpe: armas pesadas têm muito dano por golpe e delay alto. Balanço de 15/10/2026: tools/tabela_balanco.py. Sequência (24/12/2026): 'golpes' é o combo do ataque normal, um passo por clique. Cada passo tem 'animacao', 'tempo' (vezes o preparo), 'depois' (vezes a recuperação), 'dano', 'empurra' e 'atordoa' (vezes o da arma), 'passo' (metros que o corpo avança), 'giro' (graus que o corpo gira na janela do golpe) e efeitos de quem apanha: 'puxa' (m), 'derruba' (s no chão), 'abre' (s de guarda aberta). O último da lista é o finalizador; só depois dele o peso segura o próximo golpe. 'corte' é a parte do dano que sobra a cada corpo seguinte no mesmo golpe; sem ele vale o do estilo (CharacterSheet.CUT). Não há mais alvos nem área: acerta quem a arma toca. Acerto corpo a corpo (16/10/2026): o golpe acerta o que o modelo da arma toca no movimento da animação (scripts/systems/hitbox.gd); 'range' das armas corpo a corpo é esse alcance medido (tools/medir_alcance.gd). 'porte' (duas, haste, besta, arco) escolhe as animações de parado, andar, correr, guarda, agachado e bloqueio com a arma: duas mãos num cabo, haste com a mão esquerda à frente, besta na cintura, arco na mão esquerda; sem 'porte', arma de uma mão. Desde 17/10/2026 a arma fica na mão fechada, com o cabo atravessando o punho; 'rotacao_mao' gira a arma a partir dessa pega.",
+ "_sobre": "Catálogo de itens. name/description são chaves de data/textos.csv. Armas: style slash|thrust|smash|shoot; efeitos opcionais sneak_mult, bleed, crush, stagger, knockback, pierce. 'blocks' é o modelo provisório de blocos; um arquivo assets/armas/<id>.glb substitui os blocos automaticamente. 'proficiencias' é o caminho de ramos que a arma treina. 'cooldown' é o golpe inteiro, do clique até poder golpear de novo, mais 0,1 s por kg de 'weight' (só para golpear de novo: sem lentidão, a esquiva fica livre); 'windup' é o preparo até acertar; a esquiva libera na metade do que vem depois do acerto. 'impacto' é a fração da animação do golpe em que ele acerta (a animação dura windup / impacto). 'classe' (leve, media, pesada) diz o peso do golpe: armas pesadas têm muito dano por golpe e delay alto. Balanço de 15/10/2026: tools/tabela_balanco.py. Sequência (24/12/2026): 'golpes' é o combo do ataque normal, um passo por clique. Cada passo tem 'animacao', 'tempo' (vezes o preparo), 'depois' (vezes a recuperação), 'dano', 'empurra' e 'atordoa' (vezes o da arma), 'passo' (metros que o corpo avança), 'giro' (graus que o corpo gira na janela do golpe) e efeitos de quem apanha: 'puxa' (m), 'derruba' (s no chão), 'abre' (s de guarda aberta). O último da lista é o finalizador; só depois dele o peso segura o próximo golpe. 'corte' é a parte do dano que sobra a cada corpo seguinte no mesmo golpe; sem ele vale o do estilo (CharacterSheet.CUT). Não há mais alvos nem área: acerta quem a arma toca. Acerto corpo a corpo (16/10/2026): o golpe acerta o que o modelo da arma toca no movimento da animação (scripts/systems/hitbox.gd); 'range' das armas corpo a corpo é esse alcance medido (tools/medir_alcance.gd). 'porte' (duas, haste, besta, arco) escolhe as animações de parado, andar, correr, guarda, agachado e bloqueio com a arma: duas mãos num cabo, haste com a mão esquerda à frente, besta na cintura, arco na mão esquerda; sem 'porte', arma de uma mão. Desde 17/10/2026 a arma fica na mão fechada, com o cabo atravessando o punho; 'rotacao_mao' gira a arma a partir dessa pega. 'especial': arma com efeito próprio ('unico', lido por systems/uniques.gd) que vem do mercador, de baú ou de monstro.",
  "itens": {
   "sword": {
    "tag": "ARMA",
@@ -17,9 +17,7 @@
    "name": "ITEM_SWORD_NOME",
    "description": "ITEM_SWORD_DESC",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "espada_reta"
+    "espada"
    ],
    "maos": 1,
    "animacao": "golpe_espada",
@@ -61,7 +59,6 @@
    "name": "ITEM_SPEAR_NOME",
    "description": "ITEM_SPEAR_DESC",
    "proficiencias": [
-    "hastes",
     "lanca"
    ],
    "maos": 2,
@@ -143,9 +140,7 @@
    "name": "ITEM_ESPADA_GUARDA_NOME",
    "description": "ITEM_ESPADA_GUARDA_DESC",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "espada_reta"
+    "espada"
    ],
    "maos": 1,
    "animacao": "golpe_espada",
@@ -188,7 +183,6 @@
    "name": "ITEM_LANCA_LONGA_NOME",
    "description": "ITEM_LANCA_LONGA_DESC",
    "proficiencias": [
-    "hastes",
     "lanca"
    ],
    "maos": 2,
@@ -253,10 +247,9 @@
    "style": "slash",
    "sneak_mult": 2.5,
    "proficiencias": [
-    "laminas",
-    "adagas"
+    "adaga"
    ],
-   "maos": 1,
+   "maos": 2,
    "animacao": "golpe_adaga",
    "model": "adaga",
    "name": "ITEM_ADAGA_NOME",
@@ -268,6 +261,14 @@
      "passo": 0.25
     },
     {
+     "animacao": "golpe_adaga_canhota",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.2,
+     "mao": "esquerda"
+    },
+    {
      "animacao": "golpe_adaga_2",
      "tempo": 0.8,
      "depois": 0.7,
@@ -275,20 +276,15 @@
      "passo": 0.2
     },
     {
-     "animacao": "golpe_adaga",
-     "tempo": 0.8,
-     "depois": 0.7,
-     "dano": 0.8,
-     "passo": 0.2
-    },
-    {
-     "animacao": "golpe_adaga_3",
+     "animacao": "golpe_adaga_3_canhota",
      "tempo": 1.3,
      "depois": 1.9,
      "dano": 1.7,
-     "passo": 0.7
+     "passo": 0.7,
+     "mao": "esquerda"
     }
-   ]
+   ],
+   "duplas": true
   },
   "katana": {
    "tag": "ARMA",
@@ -302,9 +298,7 @@
    "classe": "leve",
    "style": "slash",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "katana"
+    "espada"
    ],
    "maos": 2,
    "animacao": "golpe_katana",
@@ -348,9 +342,7 @@
    "style": "slash",
    "knockback": 4.5,
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "montante"
+    "espada"
    ],
    "maos": 2,
    "animacao": "golpe_montante",
@@ -399,8 +391,7 @@
     "time": 5.0
    },
    "proficiencias": [
-    "contundentes",
-    "machados"
+    "machado"
    ],
    "maos": 1,
    "animacao": "golpe_machado",
@@ -447,8 +438,7 @@
    "stagger": 0.9,
    "knockback": 5.0,
    "proficiencias": [
-    "contundentes",
-    "maca"
+    "martelo"
    ],
    "maos": 1,
    "animacao": "golpe_maca",
@@ -495,7 +485,6 @@
    "stagger": 1.0,
    "knockback": 6.0,
    "proficiencias": [
-    "contundentes",
     "martelo"
    ],
    "maos": 2,
@@ -536,8 +525,7 @@
    "style": "thrust",
    "knockback": 3.0,
    "proficiencias": [
-    "hastes",
-    "alabarda"
+    "lanca"
    ],
    "maos": 2,
    "animacao": "estocada_alabarda",
@@ -591,8 +579,7 @@
    "projectile_speed": 22.0,
    "pierce": 1,
    "proficiencias": [
-    "pontaria",
-    "arcos"
+    "arco"
    ],
    "maos": 2,
    "animacao": "disparo_arco",
@@ -636,8 +623,7 @@
    "pierce": 2,
    "knockback": 3.0,
    "proficiencias": [
-    "pontaria",
-    "bestas"
+    "arco"
    ],
    "maos": 2,
    "animacao": "disparo_besta",
@@ -1284,9 +1270,7 @@
    "valor": 30,
    "classe": "media",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "espada_reta"
+    "espada"
    ],
    "maos": 1,
    "animacao": "golpe_espada",
@@ -1335,9 +1319,7 @@
    "valor": 70,
    "classe": "media",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "espada_reta"
+    "espada"
    ],
    "maos": 1,
    "animacao": "golpe_espada",
@@ -1382,9 +1364,7 @@
    "valor": 55,
    "classe": "leve",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "florete"
+    "rapieira"
    ],
    "maos": 1,
    "animacao": "estocada_florete",
@@ -1431,9 +1411,7 @@
    "valor": 45,
    "classe": "leve",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "katana"
+    "espada"
    ],
    "maos": 1,
    "animacao": "golpe_espada",
@@ -1477,9 +1455,7 @@
    "valor": 110,
    "classe": "pesada",
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "montante"
+    "espada"
    ],
    "maos": 2,
    "animacao": "golpe_montante",
@@ -1524,10 +1500,9 @@
    "valor": 10,
    "classe": "leve",
    "proficiencias": [
-    "laminas",
-    "adagas"
+    "adaga"
    ],
-   "maos": 1,
+   "maos": 2,
    "animacao": "golpe_adaga",
    "model": "faca",
    "name": "ITEM_FACA_NOME",
@@ -1538,6 +1513,14 @@
      "passo": 0.25
     },
     {
+     "animacao": "golpe_adaga_canhota",
+     "tempo": 0.8,
+     "depois": 0.65,
+     "dano": 0.8,
+     "passo": 0.25,
+     "mao": "esquerda"
+    },
+    {
      "animacao": "golpe_adaga_2",
      "tempo": 0.8,
      "depois": 0.65,
@@ -1545,20 +1528,15 @@
      "passo": 0.25
     },
     {
-     "animacao": "golpe_adaga",
-     "tempo": 0.8,
-     "depois": 0.65,
-     "dano": 0.8,
-     "passo": 0.25
-    },
-    {
-     "animacao": "golpe_adaga_3",
+     "animacao": "golpe_adaga_3_canhota",
      "tempo": 1.2,
      "depois": 1.8,
      "dano": 1.4,
-     "passo": 0.6
+     "passo": 0.6,
+     "mao": "esquerda"
     }
-   ]
+   ],
+   "duplas": true
   },
   "punhal": {
    "tag": "ARMA",
@@ -1578,10 +1556,9 @@
    "valor": 35,
    "classe": "leve",
    "proficiencias": [
-    "laminas",
-    "adagas"
+    "adaga"
    ],
-   "maos": 1,
+   "maos": 2,
    "animacao": "golpe_adaga",
    "model": "punhal",
    "name": "ITEM_PUNHAL_NOME",
@@ -1592,11 +1569,12 @@
      "passo": 0.25
     },
     {
-     "animacao": "golpe_adaga_2",
+     "animacao": "golpe_adaga_canhota",
      "tempo": 0.85,
      "depois": 0.8,
      "dano": 0.9,
-     "passo": 0.2
+     "passo": 0.2,
+     "mao": "esquerda"
     },
     {
      "animacao": "golpe_adaga_3",
@@ -1605,7 +1583,8 @@
      "dano": 1.9,
      "passo": 0.8
     }
-   ]
+   ],
+   "duplas": true
   },
   "maca_cravos": {
    "tag": "ARMA",
@@ -1627,8 +1606,7 @@
    "valor": 50,
    "classe": "media",
    "proficiencias": [
-    "contundentes",
-    "maca"
+    "martelo"
    ],
    "maos": 1,
    "animacao": "golpe_maca",
@@ -1675,8 +1653,7 @@
    "valor": 85,
    "classe": "pesada",
    "proficiencias": [
-    "contundentes",
-    "maca"
+    "martelo"
    ],
    "maos": 1,
    "animacao": "golpe_maca",
@@ -1716,7 +1693,6 @@
    "valor": 130,
    "classe": "pesada",
    "proficiencias": [
-    "contundentes",
     "martelo"
    ],
    "maos": 2,
@@ -1759,7 +1735,6 @@
    "valor": 75,
    "classe": "media",
    "proficiencias": [
-    "contundentes",
     "martelo"
    ],
    "maos": 2,
@@ -1811,8 +1786,7 @@
    "valor": 100,
    "classe": "pesada",
    "proficiencias": [
-    "contundentes",
-    "machados"
+    "machado"
    ],
    "maos": 2,
    "animacao": "golpe_montante",
@@ -1858,8 +1832,7 @@
    "valor": 45,
    "classe": "media",
    "proficiencias": [
-    "contundentes",
-    "picareta"
+    "machado"
    ],
    "maos": 1,
    "animacao": "golpe_machado",
@@ -1897,7 +1870,6 @@
    "valor": 65,
    "classe": "media",
    "proficiencias": [
-    "hastes",
     "lanca"
    ],
    "maos": 2,
@@ -1947,7 +1919,6 @@
    "valor": 80,
    "classe": "pesada",
    "proficiencias": [
-    "hastes",
     "foice"
    ],
    "maos": 2,
@@ -2017,8 +1988,7 @@
    "valor": 70,
    "classe": "media",
    "proficiencias": [
-    "pontaria",
-    "arcos"
+    "arco"
    ],
    "maos": 2,
    "animacao": "disparo_arco",
@@ -2050,8 +2020,7 @@
    "valor": 140,
    "classe": "pesada",
    "proficiencias": [
-    "pontaria",
-    "bestas"
+    "arco"
    ],
    "maos": 2,
    "animacao": "disparo_besta",
@@ -2105,7 +2074,7 @@
    ],
    "classe": "leve",
    "proficiencias": [
-    "pontaria"
+    "arco"
    ],
    "maos": 1,
    "animacao": "arremesso",
@@ -3415,8 +3384,7 @@
    "valor": 220,
    "classe": "media",
    "proficiencias": [
-    "contundentes",
-    "maca"
+    "martelo"
    ],
    "maos": 1,
    "animacao": "golpe_maca",
@@ -3473,7 +3441,6 @@
    "valor": 320,
    "classe": "pesada",
    "proficiencias": [
-    "contundentes",
     "martelo"
    ],
    "maos": 2,
@@ -3523,9 +3490,7 @@
    "style": "slash",
    "knockback": 4.5,
    "proficiencias": [
-    "laminas",
-    "espadas",
-    "montante"
+    "espada"
    ],
    "maos": 2,
    "animacao": "golpe_montante",
@@ -3587,7 +3552,6 @@
    "valor": 380,
    "classe": "pesada",
    "proficiencias": [
-    "hastes",
     "foice"
    ],
    "maos": 2,
@@ -3648,7 +3612,6 @@
    "valor": 420,
    "classe": "media",
    "proficiencias": [
-    "contundentes",
     "martelo"
    ],
    "maos": 2,
@@ -3692,6 +3655,509 @@
      "derruba": 1.0
     }
    ]
+  },
+  "sabre_geada": {
+   "tag": "ARMA",
+   "weight": 1.4,
+   "damage": 17.0,
+   "range": 1.5,
+   "cost": 4.0,
+   "cooldown": 0.34,
+   "windup": 0.16,
+   "impacto": 0.36,
+   "classe": "leve",
+   "style": "slash",
+   "proficiencias": [
+    "espada"
+   ],
+   "maos": 2,
+   "animacao": "golpe_katana",
+   "model": "katana",
+   "name": "ITEM_SABRE_GEADA_NOME",
+   "description": "ITEM_SABRE_GEADA_DESC",
+   "valor": 240,
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "golpe_katana",
+     "passo": 0.6
+    },
+    {
+     "animacao": "golpe_katana_2",
+     "tempo": 0.8,
+     "depois": 0.6,
+     "dano": 0.8,
+     "passo": 0.3
+    },
+    {
+     "animacao": "golpe_katana",
+     "tempo": 1.35,
+     "depois": 2.0,
+     "dano": 1.6,
+     "passo": 1.2,
+     "empurra": 1.4
+    }
+   ],
+   "unico": {
+    "lento": 0.4
+   },
+   "especial": true,
+   "tint": "9fd4ff",
+   "base": "katana"
+  },
+  "espada_serrilhada": {
+   "tag": "ARMA",
+   "weight": 3.4,
+   "damage": 22.0,
+   "range": 1.6,
+   "cost": 6.5,
+   "cooldown": 0.52,
+   "windup": 0.24,
+   "impacto": 0.39,
+   "style": "slash",
+   "valor": 250,
+   "classe": "media",
+   "proficiencias": [
+    "espada"
+   ],
+   "maos": 1,
+   "animacao": "golpe_espada",
+   "model": "espada_larga",
+   "name": "ITEM_ESPADA_SERRILHADA_NOME",
+   "description": "ITEM_ESPADA_SERRILHADA_DESC",
+   "corte": 0.85,
+   "golpes": [
+    {
+     "animacao": "golpe_espada",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_2",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.95,
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_espada_3",
+     "tempo": 1.35,
+     "depois": 1.6,
+     "dano": 1.55,
+     "passo": 0.5,
+     "empurra": 2.0,
+     "atordoa": 1.6
+    }
+   ],
+   "unico": {
+    "ferida": 0.4
+   },
+   "especial": true,
+   "tint": "d08a6a",
+   "base": "espada_larga",
+   "bleed": {
+    "dps": 4.0,
+    "time": 4.0
+   }
+  },
+  "rapieira_duelista": {
+   "tag": "ARMA",
+   "weight": 1.1,
+   "damage": 16.0,
+   "range": 1.8,
+   "cost": 3.5,
+   "cooldown": 0.34,
+   "windup": 0.16,
+   "impacto": 0.37,
+   "style": "thrust",
+   "sneak_mult": 1.6,
+   "valor": 240,
+   "classe": "leve",
+   "proficiencias": [
+    "rapieira"
+   ],
+   "maos": 1,
+   "animacao": "estocada_florete",
+   "model": "florete",
+   "name": "ITEM_RAPIEIRA_DUELISTA_NOME",
+   "description": "ITEM_RAPIEIRA_DUELISTA_DESC",
+   "corte": 0.5,
+   "golpes": [
+    {
+     "animacao": "estocada_florete",
+     "passo": 0.4
+    },
+    {
+     "animacao": "estocada_florete",
+     "tempo": 0.8,
+     "depois": 0.7,
+     "dano": 0.8,
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_florete",
+     "tempo": 1.4,
+     "depois": 1.9,
+     "dano": 1.7,
+     "passo": 1.1,
+     "empurra": 1.3
+    }
+   ],
+   "unico": {
+    "execucao": 0.6
+   },
+   "especial": true,
+   "tint": "ffe0a0",
+   "base": "florete"
+  },
+  "presas": {
+   "tag": "ARMA",
+   "weight": 0.7,
+   "damage": 11.0,
+   "range": 1.1,
+   "cost": 3.0,
+   "cooldown": 0.29,
+   "windup": 0.13,
+   "impacto": 0.37,
+   "style": "slash",
+   "sneak_mult": 3.0,
+   "bleed": {
+    "dps": 2.0,
+    "time": 3.0
+   },
+   "valor": 230,
+   "classe": "leve",
+   "proficiencias": [
+    "adaga"
+   ],
+   "maos": 2,
+   "animacao": "golpe_adaga",
+   "model": "punhal",
+   "name": "ITEM_PRESAS_NOME",
+   "description": "ITEM_PRESAS_DESC",
+   "golpes": [
+    {
+     "animacao": "golpe_adaga",
+     "passo": 0.25
+    },
+    {
+     "animacao": "golpe_adaga_canhota",
+     "tempo": 0.85,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.2,
+     "mao": "esquerda"
+    },
+    {
+     "animacao": "golpe_adaga_3",
+     "tempo": 1.35,
+     "depois": 2.0,
+     "dano": 1.9,
+     "passo": 0.8
+    }
+   ],
+   "duplas": true,
+   "unico": {
+    "drena": 1.0
+   },
+   "especial": true,
+   "tint": "e07070",
+   "base": "punhal"
+  },
+  "estrela_sino": {
+   "tag": "ARMA",
+   "weight": 4.3,
+   "damage": 25.0,
+   "range": 1.4,
+   "cost": 8.5,
+   "cooldown": 0.62,
+   "windup": 0.31,
+   "impacto": 0.41,
+   "style": "slash",
+   "crush": 1.5,
+   "stagger": 1.0,
+   "knockback": 5.5,
+   "valor": 270,
+   "classe": "pesada",
+   "proficiencias": [
+    "martelo"
+   ],
+   "maos": 1,
+   "animacao": "golpe_maca",
+   "model": "estrela",
+   "name": "ITEM_ESTRELA_SINO_NOME",
+   "description": "ITEM_ESTRELA_SINO_DESC",
+   "corte": 0.8,
+   "golpes": [
+    {
+     "animacao": "golpe_maca",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_maca_2",
+     "tempo": 1.2,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.45,
+     "empurra": 1.5,
+     "atordoa": 1.5
+    }
+   ],
+   "unico": {
+    "tremor": 4
+   },
+   "especial": true,
+   "tint": "e8c890",
+   "base": "estrela"
+  },
+  "machado_trovao": {
+   "tag": "ARMA",
+   "weight": 5.2,
+   "damage": 28.0,
+   "range": 1.6,
+   "cost": 8.0,
+   "cooldown": 0.78,
+   "windup": 0.38,
+   "impacto": 0.44,
+   "style": "slash",
+   "knockback": 4.0,
+   "bleed": {
+    "dps": 6.0,
+    "time": 5.0
+   },
+   "valor": 290,
+   "classe": "pesada",
+   "proficiencias": [
+    "machado"
+   ],
+   "maos": 2,
+   "animacao": "golpe_montante",
+   "model": "machado_duplo",
+   "name": "ITEM_MACHADO_TROVAO_NOME",
+   "description": "ITEM_MACHADO_TROVAO_DESC",
+   "porte": "duas",
+   "corte": 0.8,
+   "golpes": [
+    {
+     "animacao": "golpe_montante",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_montante_2",
+     "tempo": 0.8,
+     "depois": 0.85,
+     "passo": 0.4
+    },
+    {
+     "animacao": "golpe_montante_3",
+     "tempo": 1.25,
+     "depois": 1.4,
+     "dano": 1.5,
+     "passo": 0.5,
+     "empurra": 1.6,
+     "atordoa": 2.6
+    }
+   ],
+   "unico": {
+    "raio": 0.33
+   },
+   "especial": true,
+   "tint": "a8b8ff",
+   "base": "machado_duplo"
+  },
+  "tridente_brasa": {
+   "tag": "ARMA",
+   "weight": 3.4,
+   "damage": 21.0,
+   "range": 2.0,
+   "cost": 7.0,
+   "cooldown": 0.58,
+   "windup": 0.28,
+   "impacto": 0.39,
+   "style": "thrust",
+   "alinhar_ao_golpe": true,
+   "valor": 260,
+   "classe": "media",
+   "proficiencias": [
+    "lanca"
+   ],
+   "maos": 2,
+   "animacao": "estocada_lanca",
+   "model": "tridente",
+   "name": "ITEM_TRIDENTE_BRASA_NOME",
+   "description": "ITEM_TRIDENTE_BRASA_DESC",
+   "porte": "haste",
+   "corte": 0.75,
+   "golpes": [
+    {
+     "animacao": "estocada_lanca",
+     "passo": 0.35
+    },
+    {
+     "animacao": "estocada_lanca_2",
+     "tempo": 0.8,
+     "depois": 0.75,
+     "dano": 0.85,
+     "passo": 0.3
+    },
+    {
+     "animacao": "estocada_lanca",
+     "tempo": 1.3,
+     "depois": 1.5,
+     "dano": 1.4,
+     "passo": 0.6,
+     "atordoa": 2.4,
+     "puxa": 0.8
+    }
+   ],
+   "unico": {
+    "queima": 6.0
+   },
+   "especial": true,
+   "tint": "ff9a60",
+   "base": "tridente"
+  },
+  "foice_coveiro": {
+   "tag": "ARMA",
+   "weight": 4.0,
+   "damage": 29.0,
+   "range": 1.7,
+   "cost": 7.0,
+   "cooldown": 0.8,
+   "windup": 0.4,
+   "impacto": 0.44,
+   "style": "slash",
+   "bleed": {
+    "dps": 4.0,
+    "time": 3.0
+   },
+   "valor": 280,
+   "classe": "pesada",
+   "proficiencias": [
+    "foice"
+   ],
+   "maos": 2,
+   "animacao": "golpe_foice",
+   "model": "foice",
+   "name": "ITEM_FOICE_COVEIRO_NOME",
+   "description": "ITEM_FOICE_COVEIRO_DESC",
+   "porte": "haste",
+   "corte": 0.9,
+   "golpes": [
+    {
+     "animacao": "golpe_foice",
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_foice_2",
+     "tempo": 0.8,
+     "depois": 0.8,
+     "dano": 0.9,
+     "passo": 0.35
+    },
+    {
+     "animacao": "golpe_foice",
+     "tempo": 1.2,
+     "depois": 1.4,
+     "dano": 1.4,
+     "passo": 0.5,
+     "puxa": 0.7,
+     "atordoa": 1.6
+    }
+   ],
+   "unico": {
+    "vida": 5.0,
+    "sela": true
+   },
+   "especial": true,
+   "tint": "a8d8a0",
+   "base": "foice"
+  },
+  "arco_tempestade": {
+   "tag": "ARMA",
+   "weight": 1.2,
+   "damage": 21.0,
+   "range": 14.0,
+   "cost": 5.0,
+   "cooldown": 0.63,
+   "windup": 0.35,
+   "impacto": 0.52,
+   "classe": "media",
+   "style": "shoot",
+   "ammo": "flecha",
+   "ammo_extra": [
+    "flecha_larga",
+    "flecha_osso"
+   ],
+   "projectile_speed": 22.0,
+   "pierce": 1,
+   "proficiencias": [
+    "arco"
+   ],
+   "maos": 2,
+   "animacao": "disparo_arco",
+   "rotacao_mao": [
+    0,
+    0,
+    0
+   ],
+   "icon_view": {
+    "rot": [
+     0,
+     0,
+     -35
+    ],
+    "margin": 1.08,
+    "pitch": 30.0
+   },
+   "model": "arco",
+   "name": "ITEM_ARCO_TEMPESTADE_NOME",
+   "description": "ITEM_ARCO_TEMPESTADE_DESC",
+   "mao": "esquerda",
+   "valor": 270,
+   "porte": "arco",
+   "unico": {
+    "raio": 0.33
+   },
+   "especial": true,
+   "tint": "9fc0ff",
+   "base": "arco"
+  },
+  "besta_forneiro": {
+   "tag": "ARMA",
+   "weight": 4.0,
+   "damage": 45.0,
+   "range": 16.0,
+   "cost": 4.0,
+   "cooldown": 1.4,
+   "windup": 0.25,
+   "impacto": 0.17,
+   "classe": "pesada",
+   "style": "shoot",
+   "ammo": "virote",
+   "ammo_extra": [
+    "virote_pesado"
+   ],
+   "projectile_speed": 30.0,
+   "pierce": 2,
+   "knockback": 3.0,
+   "proficiencias": [
+    "arco"
+   ],
+   "maos": 2,
+   "animacao": "disparo_besta",
+   "alinhar_ao_golpe": true,
+   "model": "besta",
+   "name": "ITEM_BESTA_FORNEIRO_NOME",
+   "description": "ITEM_BESTA_FORNEIRO_DESC",
+   "valor": 300,
+   "porte": "besta",
+   "unico": {
+    "queima": 6.0,
+    "brasa": 18.0
+   },
+   "especial": true,
+   "tint": "ff9a60",
+   "base": "besta"
   }
  }
 }

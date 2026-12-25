@@ -45,28 +45,28 @@ func run() -> void:
 	panel._change("vigor", 1)
 	panel._change("destreza", 1)
 	panel._change("destreza", 1)
-	panel.pick_weapon("katana")
+	panel.pick_weapon("adaga")
 	await shot("01-novo-aventureiro")
 	panel.confirmed.emit(panel.choice())
 	await frames(5)
 	var sheet = game.sheet
-	sheet.award_path(["espadas", "espada_reta"], 1400.0)
-	sheet.award_path(["espadas", "katana"], 300.0)
-	sheet.award_path(["contundentes", "martelo"], 450.0)
+	sheet.award_path(["espada"], 1400.0)
+	sheet.award_path(["rapieira"], 300.0)
+	sheet.award_path(["martelo"], 450.0)
 	sheet.award("acrobacia", 120.0)
 	sheet.award("tratamento", 40.0)
-	sheet.award_path(["contundentes", "desarmado"], 200.0)
+	sheet.award_path(["machado"], 200.0)
 	game.ui.level_banner.queue.clear()
 	game.ui.level_banner._time = 0
 	game.ui.toggle_proficiencies()
 	await create_timer(0.3).timeout
-	var row = game.ui.prof_window.rows["espadas"]
+	var row = game.ui.prof_window.rows["espada"]
 	hover(row.get_global_rect().get_center())
 	await create_timer(0.8).timeout
 	await shot("02-proficiencias")
 	hover(Vector2(900, 600))
 	game.ui.toggle_proficiencies()
-	sheet.award("adagas", 400.0)
+	sheet.award("adaga", 400.0)
 	await create_timer(0.6).timeout
 	await shot("03-aviso-de-nivel")
 	quit()

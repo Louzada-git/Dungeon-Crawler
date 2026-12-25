@@ -1,13 +1,17 @@
 extends RefCounted
 class_name Uniques
-## The weapons the guards leave the first time they fall ("unico" of the item in
-## itens.json). Combat calls before_hit and after_hit for each blow that lands;
+## Weapons with an effect of their own ("unico" of the item in itens.json): the
+## ones the guards leave the first time they fall, and the special ones ("especial")
+## of the merchant, chests and monsters. Combat calls before_hit and after_hit for each blow that lands;
 ## DungeonGame calls on_kill.
 ##   ferida: more damage on who is bleeding   tremor: every Nth blow sends a wave along the ground (Tremor)
 ##   sela: skeletons stay down   vida: health per kill   ceifa: the cut flies on to two others (Crescent)
 ##   queima: sets on fire        brasa: who dies burning bursts
+##   lento: slows   execucao: more damage under 30% health   drena: health per hit   raio: chance of lightning
 
 static var _blows: int = 0
+## Share of the health under which "execucao" counts.
+const LOW := 0.3
 
 static func of(item: String) -> Dictionary:
 	return Items.info(item).get("unico", {})
@@ -16,6 +20,8 @@ static func before_hit(enemy, weapon: Dictionary, amount: float) -> float:
 	var effect: Dictionary = weapon.get("unico", {})
 	if effect.has("ferida") and enemy.bleed_time > 0.0:
 		amount *= 1.0 + float(effect["ferida"])
+	if effect.has("execucao") and enemy.health < enemy.maximum_health * LOW:
+		amount *= 1.0 + float(effect["execucao"])
 	return amount
 
 static func after_hit(game: DungeonGame, enemy, weapon: Dictionary, dealt: float, point: Variant = null) -> void:
@@ -25,6 +31,13 @@ static func after_hit(game: DungeonGame, enemy, weapon: Dictionary, dealt: float
 	var at: Vector3 = enemy.global_position
 	if effect.has("queima") and enemy.alive:
 		enemy.apply_burn(float(effect["queima"]), 3.5)
+	if effect.has("lento") and enemy.alive:
+		enemy.slow_time = 2.0
+		enemy.slow_share = float(effect["lento"])
+	if effect.has("drena") and game.player.health > 0.0:
+		game.player.health = minf(game.player.max_health, game.player.health + float(effect["drena"]))
+	if effect.has("raio") and randf() < float(effect["raio"]):
+		Relics.spark(game, enemy, dealt)
 	if effect.has("tremor"):
 		_blows += 1
 		if _blows >= int(effect["tremor"]):

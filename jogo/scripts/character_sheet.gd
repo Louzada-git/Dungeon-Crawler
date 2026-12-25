@@ -4,11 +4,9 @@ class_name CharacterSheet
 ## per proficiency branch (practice). Numbers live in data/proficiencias.json.
 ##
 ## Rules
-## - An action's experience is split among the branches of its path
-##   (Espadas › Katana) with shares that sum to 1: nothing is counted twice.
-## - A weapon's mastery comes from the summed experience of its path, so a
-##   weapon with one branch and a weapon with two grow at the same pace for
-##   the same effort, and practice with one sword helps every sword.
+## - Each basic weapon has one branch, and every other weapon trains the branch
+##   of the basic one it looks like: practice with one sword helps every sword.
+## - A weapon's mastery is the level of its branch.
 ## - The attribute of each branch sets how fast it learns and its top level.
 ## - Experience fades when mastery is far above the monster's floor
 ##   (beating weak monsters does not keep teaching).

@@ -49,6 +49,10 @@ static func rooms(floor_number: int) -> int:
 static func monsters(floor_number: int) -> Dictionary:
 	return of(floor_number)["monstros"][step(floor_number)]
 
+## The strong monsters, one of each region.
+static func elites() -> Array:
+	return LIST.map(func(r): return str(r.get("elite", "guardiao")))
+
 ## Who holds the stairs of this floor.
 static func guard(floor_number: int) -> String:
 	return str(of(floor_number)["guardas"][step(floor_number)])

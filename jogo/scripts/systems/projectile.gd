@@ -22,6 +22,11 @@ var max_distance: float = 14.0
 var pierce: int = 1
 var traveled: float = 0.0
 var _hit: Dictionary = {}
+## The picture leaves from the bow, at the height of the jaw, and joins the real
+## line of the shot within SETTLE metres. What hurts is always the real line.
+var lift: float = 0.0
+const SETTLE := 3.0
+var _model: Node3D
 
 ## The line of the shot raised or lowered to the first thing standing in it:
 ## the archer looks at the leech on the ground. The side is still the player's:
@@ -59,7 +64,11 @@ func _ready() -> void:
 	if side.length() < 0.5:
 		side = Vector3.RIGHT
 	model.basis = Basis(side, direction, side.cross(direction))
-	model.position = -direction * 0.55
+	_model = model
+	_place_model()
+
+func _place_model() -> void:
+	_model.position = -direction * 0.55 + Vector3.UP * lift * (1.0 - smoothstep(0.0, SETTLE, traveled))
 
 ## The shot as a capsule: its point and the stretch of shaft behind it.
 func capsule() -> Array:
@@ -112,6 +121,7 @@ func _physics_process(delta: float) -> void:
 		return
 	global_position = end
 	traveled += step
+	_place_model()
 	if not wall.is_empty() or traveled >= max_distance:
 		if not wall.is_empty():
 			Vfx.burst(game, "impacto", end, 0.5)

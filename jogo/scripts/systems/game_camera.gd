@@ -64,6 +64,9 @@ func _ready() -> void:
 	yaw_node.add_child(pitch_node)
 	arm = SpringArm3D.new()
 	arm.name = "Braco"
+	# The view can change in the pause menu: the arm must reach its length there,
+	# or the camera stays inside the head.
+	arm.process_mode = Node.PROCESS_MODE_ALWAYS
 	arm.collision_mask = 1
 	arm.margin = 0.25
 	var probe := SphereShape3D.new()

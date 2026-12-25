@@ -122,7 +122,7 @@ func run() -> void:
 	await shot("proficiencias-topo")
 	var window = game.ui.prof_window
 	var scroll: ScrollContainer = window.find_children("*", "ScrollContainer", true, false)[0]
-	scroll.scroll_vertical = int(window.rows["hastes"].position.y)
+	scroll.scroll_vertical = int(window.rows["bloqueio"].position.y)
 	await frames(4)
 	await shot("proficiencias-meio")
 	scroll.scroll_vertical = 100000

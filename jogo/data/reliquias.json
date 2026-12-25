@@ -1,6 +1,6 @@
 {
  "versao": 1,
- "_sobre": "Relíquias: valem até a morte e se somam. 'efeito' traz os números lidos por systems/relics.gd. O guardião de cada andar deixa três para escolher uma; altares de sangue oferecem duas em troca de vida máxima.",
+ "_sobre": "Relíquias: valem até a morte e se somam. 'efeito' traz os números lidos por systems/relics.gd. O guardião de cada andar deixa três para escolher uma; altares de sangue oferecem duas em troca de vida máxima. Também aparecem no mercador, em baús e em monstros, como o item 'reliquia_<id>': pegar já aplica. 'item.valor' é o preço de base e 'item.repetida' os vinténs que vêm no lugar de uma que você já tem.",
  "altar": {
   "custo": 0.18,
   "ofertas": 2
@@ -187,6 +187,74 @@
     "sombra": 0.3,
     "furtivo": 0.6
    }
+  },
+  "anzol": {
+   "nome": "Anzol enferrujado",
+   "grupo": "ataque",
+   "texto": "Seus golpes fazem sangrar: 3 de dano por segundo, por 3 s.",
+   "efeito": {
+    "sangra": 3
+   }
+  },
+  "olho": {
+   "nome": "Olho de vidro",
+   "grupo": "ataque",
+   "texto": "1 em cada 8 acertos dá o dobro de dano.",
+   "efeito": {
+    "critico": 0.125
+   }
+  },
+  "carrasco": {
+   "nome": "Capuz do carrasco",
+   "grupo": "ataque",
+   "texto": "+40% de dano em quem tem menos de 30% da vida.",
+   "efeito": {
+    "execucao": 0.4
+   }
+  },
+  "trofeu": {
+   "nome": "Troféu de caça",
+   "grupo": "ataque",
+   "texto": "+25% de dano em chefes e nos monstros mais fortes.",
+   "efeito": {
+    "grandes": 0.25
+   }
+  },
+  "ferradura": {
+   "nome": "Ferradura torta",
+   "grupo": "passo",
+   "texto": "+12% de velocidade.",
+   "efeito": {
+    "velocidade": 0.12
+   }
+  },
+  "frasco": {
+   "nome": "Frasco sem rolha",
+   "grupo": "corpo",
+   "texto": "Curativos e remédios curam 50% a mais.",
+   "efeito": {
+    "cura_item": 0.5
+   }
+  },
+  "coelho": {
+   "nome": "Pé de coelho",
+   "grupo": "sorte",
+   "texto": "Dobra a chance de monstro deixar arma, relíquia e outros achados.",
+   "efeito": {
+    "achado": 1
+   }
+  },
+  "balanca": {
+   "nome": "Balança viciada",
+   "grupo": "sorte",
+   "texto": "O mercador cobra 25% menos.",
+   "efeito": {
+    "desconto": 0.25
+   }
   }
+ },
+ "item": {
+  "valor": 130,
+  "repetida": 40
  }
 }
