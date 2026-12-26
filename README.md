@@ -163,11 +163,12 @@ Engine: [Godot](https://godotengine.org/) (MIT). Fontes: Grenze, Jacquard 24, um
 | Asset | Autor | Licença |
 |---|---|---|
 | Esqueleto e proporções do aventureiro e dos cinco monstros das Cisternas (Characters PSX) | [Elbolilloduro](https://elbolilloduro.itch.io/characters-psx) | CC0 |
-| Animações de andar, correr e parar (Universal Animation Library) | [Quaternius](https://quaternius.com) | CC0 |
+| Animações do aventureiro (Universal Animation Library) | [Quaternius](https://quaternius.com) | CC0 |
+| Animações do aventureiro (Sword and Shield Pack) | [Mixamo](https://www.mixamo.com), Adobe | termos do Mixamo |
 | Rig dos personagens e parte de um golpe antigo | [Mixamo](https://www.mixamo.com/) (Adobe) | Termos do Mixamo |
 | Efeitos visuais (Brackeys VFX Bundle) | Brackeys, com texturas de CodeManu e Thomas Iché | CC0 |
 
-Personagens, monstros, armas, armaduras, itens, cenário, texturas, animações de golpe e sons são arte própria, feita por código em `arte/fontes/forja/` e `arte/fontes/gerar_audio.py`. A lista completa, com o modelo de origem de cada item, está em `jogo/ASSETS.md`.
+Personagens, monstros, armas, armaduras, itens, cenário, texturas, parte das animações de golpe e sons são arte própria, feita por código em `arte/fontes/forja/` e `arte/fontes/gerar_audio.py`. A lista completa, com o modelo de origem de cada item, está em `jogo/ASSETS.md`.
 
 ## Licença
 

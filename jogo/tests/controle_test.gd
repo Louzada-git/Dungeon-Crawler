@@ -332,6 +332,10 @@ func run() -> void:
 
 	# --- merchant, relic, pause
 	game.inventory.add("coin", 400)
+	# A relic is used at once and never gets to the backpack.
+	for id in game.shop_stock.keys():
+		if Items.relic_of(id) != "":
+			game.shop_stock.erase(id)
 	ui.open_shop()
 	await frames()
 	check((await lost()).is_empty(), "Loja: dá para chegar em tudo: %s" % str(await lost()))

@@ -61,7 +61,16 @@ static func environment(game: DungeonGame) -> void:
 	sun.rotation_degrees = Vector3(-58, -35, 0)
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 70
+	sun.directional_shadow_split_1 = 0.2
 	game.add_child(sun)
+
+## Slices of the shadow from above: each one draws the walls again. From above
+## everything is at about the same distance, so one is enough; third person
+## needs a fine one near the camera.
+static func slice_shadow(game: DungeonGame, third: bool) -> void:
+	var sun = game.get_node_or_null("LuzDeCima")
+	if sun:
+		sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS if third else DirectionalLight3D.SHADOW_ORTHOGONAL
 
 ## Colours of the region the floor belongs to.
 static func apply_region(game: DungeonGame, region: Dictionary) -> void:
@@ -158,8 +167,72 @@ static func _batch(world: Node3D, id: String, transforms: Array, model: String =
 	instance.set_meta("area", area)
 	if tile["material"]:
 		instance.material_override = tile["material"]
+	# What casts the shadow of the walls is another batch (_shadows); floors and
+	# ceilings have nothing under them to darken.
+	instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	world.add_child(instance)
 	return instance
+
+## The shadow of the walls comes from its own batches: the same walls, without
+## paint, joined over larger areas. A light draws every caster again for each
+## slice of its shadow, and wall by wall that was nine tenths of the frame.
+const SHADOW_CHUNK := 8
+static var _shadow_meshes: Dictionary = {}
+static var _shadow_material: StandardMaterial3D
+
+## The shape of a piece alone: one surface, positions only.
+static func _shadow_mesh(path: String) -> Mesh:
+	if not _shadow_meshes.has(path):
+		var source: Mesh = _tile_mesh(path)["mesh"]
+		var points := PackedVector3Array()
+		var indices := PackedInt32Array()
+		var known: Dictionary = {}
+		for v in source.get_faces():
+			if not known.has(v):
+				known[v] = points.size()
+				points.append(v)
+			indices.append(known[v])
+		var arrays: Array = []
+		arrays.resize(Mesh.ARRAY_MAX)
+		arrays[Mesh.ARRAY_VERTEX] = points
+		arrays[Mesh.ARRAY_INDEX] = indices
+		var shape := ArrayMesh.new()
+		shape.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
+		if _shadow_material == null:
+			_shadow_material = StandardMaterial3D.new()
+		shape.surface_set_material(0, _shadow_material)
+		_shadow_meshes[path] = shape
+	return _shadow_meshes[path]
+
+## Shadow batches of one set of walls (piece -> area -> transforms). `front`
+## says in which view they stand, as in apply_view ("" = both).
+static func _shadows(world: Node3D, pieces: Dictionary, front: String = "") -> void:
+	for id in pieces:
+		if not id.begins_with("parede"):
+			continue
+		var path: String = Regions.piece_path(str(world.get_meta("region", "cisternas")), id)
+		if _tile_mesh(path).is_empty():
+			continue
+		var areas: Dictionary = {}
+		for area in pieces[id]:
+			var wide := Vector2i(floori(area.x * CHUNK / float(SHADOW_CHUNK)), floori(area.y * CHUNK / float(SHADOW_CHUNK)))
+			if not areas.has(wide):
+				areas[wide] = []
+			areas[wide].append_array(pieces[id][area])
+		for area in areas:
+			var multimesh := MultiMesh.new()
+			multimesh.transform_format = MultiMesh.TRANSFORM_3D
+			multimesh.mesh = _shadow_mesh(path)
+			multimesh.instance_count = areas[area].size()
+			for i in areas[area].size():
+				multimesh.set_instance_transform(i, areas[area][i] * _tile_mesh(path)["local"])
+			var instance := MultiMeshInstance3D.new()
+			instance.multimesh = multimesh
+			instance.name = "Sombra_%s%s_%d_%d" % [front, id, area.x, area.y]
+			instance.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_SHADOWS_ONLY
+			if front != "":
+				instance.set_meta("frente", front)
+			world.add_child(instance)
 
 ## Doorways grow in third person, where the camera passes under them. In the
 ## isometric view they keep the low size, so they do not hide the hero.
@@ -256,6 +329,9 @@ static func build(game: DungeonGame) -> void:
 	for id in front_tall:
 		for area in front_tall[id]:
 			_batch(world, "frente_alta_" + id, front_tall[id][area], id, area).set_meta("frente", "alta")
+	_shadows(world, tiles)
+	_shadows(world, front_low, "baixa")
+	_shadows(world, front_tall, "alta")
 	apply_view(world, game.camera_rig != null and game.camera_rig.third_person())
 	_wall_colliders(world, walls)
 	Liquids.build(world, layout)

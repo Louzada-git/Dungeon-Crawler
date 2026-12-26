@@ -306,7 +306,8 @@ def gravar_no_glb(b, nome, tempos, TT, QQ):
         canais.append({"sampler": len(amostras) - 1, "target": {"node": no, "path": tipo}})
     poe(b.no["Hips"], "translation", TT, "VEC3")
     dedos = [f"{l}HandIndex{j}" for l in ("Left", "Right") for j in (1, 2, 3)]
-    for n in USADOS + dedos:
+    pano = [n for n in b.no if "Cape" in n or "Skirt" in n or n.endswith("Twist")]   # ossos de acabamento.py
+    for n in USADOS + dedos + pano:
         poe(b.no[n], "rotation", QQ[:, b.no[n]], "VEC4")
     nova = {"name": nome, "channels": canais, "samplers": amostras}
     for i, a in enumerate(g["animations"]):

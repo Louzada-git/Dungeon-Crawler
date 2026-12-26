@@ -1,6 +1,7 @@
 """Esqueletos (Mixamo) e animações dos monstros, sem pele: base/<nome>.glb.
 Os bichos de bichos.py andam, golpeiam e morrem com os do afogado; os de
-originais.py, cada um com os seus.
+originais.py, cada um com os seus. As animações do jogo vêm depois, de
+monstros_mixamo.py: rode-o sempre que refizer um monstro.
 """
 import numpy as np
 

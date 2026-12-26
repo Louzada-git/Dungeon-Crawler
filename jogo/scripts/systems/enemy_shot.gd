@@ -133,18 +133,21 @@ class Wave extends Node3D:
 		wave.global_position = Vector3(pos.x, 0.03, pos.z)
 		return wave
 
+	static func material() -> StandardMaterial3D:
+		var mat := StandardMaterial3D.new()
+		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mat.vertex_color_use_as_albedo = true
+		return mat
+
 	func _ready() -> void:
 		add_to_group("perigos")
 		_alive.resize(SEGMENTS)
 		_alive.fill(true)
 		var ring := MeshInstance3D.new()
 		ring.mesh = _mesh
-		var mat := StandardMaterial3D.new()
-		mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-		mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-		mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-		mat.vertex_color_use_as_albedo = true
-		ring.material_override = mat
+		ring.material_override = material()
 		ring.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 		add_child(ring)
 

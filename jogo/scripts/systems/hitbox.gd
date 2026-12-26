@@ -111,6 +111,42 @@ static func enemy_body(enemy) -> Array:
 		out.append([at + turned * Vector3(c[0], c[1], c[2]) * size, at + turned * Vector3(c[3], c[4], c[5]) * size, float(c[6]) * size])
 	return out
 
+## A body lower than this (m) is easier to hit from above: its capsules also
+## count LOW_ROOM higher, and are LOW_SIDE thicker.
+const LOW := 1.15
+const LOW_ROOM := 0.28
+const LOW_SIDE := 0.06
+
+static func top_of(body: Array) -> float:
+	var high: float = -INF
+	for c in body:
+		high = maxf(high, maxf(c[0].y, c[1].y) + float(c[2]))
+	return high
+
+## Is the body all below the waist, or all above the chest?
+static func low_or_high(enemy) -> bool:
+	var body: Array = enemy_body(enemy)
+	var bottom: float = INF
+	for c in body:
+		bottom = minf(bottom, minf(c[0].y, c[1].y) - float(c[2]))
+	return top_of(body) - enemy.global_position.y <= LOW or bottom - enemy.global_position.y > 0.9
+
+## The body the adventurer's blows look for: the monster's own, with some room
+## over the low ones (leech, crab, chest, spider, whoever is on the ground).
+static func hurt_body(enemy) -> Array:
+	var body: Array = enemy_body(enemy)
+	if top_of(body) - enemy.global_position.y > LOW:
+		return body
+	var out: Array = []
+	for c in body:
+		out.append([c[0], c[1], float(c[2]) + LOW_SIDE])
+		out.append([c[0] + Vector3(0, LOW_ROOM, 0), c[1] + Vector3(0, LOW_ROOM, 0), float(c[2]) + LOW_SIDE])
+	return out
+
+## A touch in that room is shown on the back of the monster.
+static func on_skin(enemy, point: Vector3) -> Vector3:
+	return Vector3(point.x, minf(point.y, top_of(enemy_body(enemy))), point.z)
+
 ## The adventurer is one capsule.
 static func player_body(player) -> Array:
 	var at: Vector3 = player.global_position

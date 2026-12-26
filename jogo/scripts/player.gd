@@ -315,18 +315,29 @@ func hand_scale(id: String, data: Dictionary) -> Vector3:
 		return Vector3(s[0],s[1],s[2])
 	return Vector3.ONE
 
-func _process(_delta: float) -> void:
+## How much the pole follows the line of the blow (0: as the hand holds it).
+var _aim: float = 0.0
+const AIM_IN := 0.07
+const AIM_OUT := 0.20
+
+func _process(delta: float) -> void:
 	if not is_instance_valid(held_weapon):
 		return
 	var data: Dictionary = Items.info(game.inventory.equipped)
 	if not data.get("alinhar_ao_golpe",false):
 		return
 	var size: Vector3 = hand_scale(game.inventory.equipped,data)
-	if attack_timer > 0 and attack_weapon.get("alinhar_ao_golpe",false):
-		# Keep the pole aimed down the committed attack line while both arms reach.
+	# Keep the pole aimed down the committed attack line until the cut is over,
+	# coming from the hand and going back to it without a jump.
+	var aiming: bool = attack_timer > 0 and bool(attack_weapon.get("alinhar_ao_golpe",false)) and (swing != null or attack_wait > 0)
+	_aim = move_toward(_aim,1.0 if aiming else 0.0,delta/(AIM_IN if aiming else AIM_OUT))
+	var rest: Vector3 = rest_rotation(data)
+	if _aim > 0.0:
 		aim_held(held_weapon,Visuals.skeleton(visual),data,swing.axis() if swing else attack_facing,size)
+		var aimed: Quaternion = held_weapon.basis.get_rotation_quaternion()
+		held_weapon.basis = Basis(Quaternion.from_euler(rest*(PI/180.0)).slerp(aimed,smoothstep(0.0,1.0,_aim)))*Basis.from_scale(size)
 	else:
-		held_weapon.rotation_degrees = rest_rotation(data)
+		held_weapon.rotation_degrees = rest
 		held_weapon.scale = size
 
 ## Points a held weapon along `axis` (its +Y), the head or edge (+X) level, from

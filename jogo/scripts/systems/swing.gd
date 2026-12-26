@@ -22,10 +22,11 @@ const CORE := 0.05
 ## A blow that turns the body cuts for longer: this share more on each side of
 ## the impact for a whole turn.
 const TURNING := 0.20
-## How far the adventurer bends down (or back) to bring the blow to the height
-## of what is in front, in radians: a leech is not cut at the waist.
-const BEND := 0.55
-const BEND_BACK := 0.2
+## How far the adventurer bends at the waist, in radians, down to a leech or
+## back to what flies: the first of these with which the blow reaches it.
+const BENDS := [0.0, 0.12, 0.24, 0.36, 0.48, 0.60, 0.72, 0.84, 0.96, 1.08, -0.12, -0.24]
+## Deeper than a graze (m) counts as reaching.
+const BITE := 0.05
 
 var game: DungeonGame
 ## DungeonPlayer or DungeonEnemy, and what it strikes with.
@@ -58,8 +59,10 @@ var part: String = "fio"
 ## Capsules of the last check (world), and all of them over the last tick.
 var now: Array = []
 var swept: Array = []
-## Radians the body bends forward in this blow (see BEND). The model bends the same.
+## Radians the waist bends forward in this blow (see BENDS). The model bends the same (Waist).
 var bend: float = 0.0
+var _spine: Hitbox.Track
+var _look: int = 0
 
 var _shape: Array = []
 var _track: Hitbox.Track
@@ -78,7 +81,6 @@ var _walled: bool = false
 var _pending: Dictionary = {}
 var _far: float = 3.0
 var _over: bool = false
-var _leaning: bool = false
 
 ## The adventurer's blow, with the weapon in hand ("" = fists). `stats` are the
 ## numbers of this step of the blow: "giro", "janela", "forma" and
@@ -143,6 +145,8 @@ func _find_hand(visual: Node3D, share: float) -> void:
 	var sk: Skeleton3D = Visuals.skeleton(visual) if visual else null
 	if sk == null:
 		return
+	if by_player():
+		_spine = Hitbox.track(visual, sk, attacker.animator, anim, Waist.BONE, false)
 	if item != "":
 		# A pair strikes with one hand or the other ("mao" of the step).
 		var hand: String = "hand-left" if by_player() and str(weapon.get("mao", "")) == "esquerda" else Hitbox.hand_mount(item)
@@ -341,80 +345,69 @@ func axis() -> Vector3:
 
 # --- height ----------------------------------------------------------------------
 
-## Until the edge goes live, bends the body toward the nearest monster in front
-## when the blow as it is would pass over it (or under it).
+## Until the edge goes live, bends the waist toward the nearest monster in
+## front, just enough for this very blow to touch it.
 func _bend_to_target(delta: float) -> void:
-	if _track == null:
+	if _track == null or _spine == null:
 		return
+	_look -= 1
+	if _look < 0:
+		_look = 2
+		bend = _bend_for(_in_front())
+		var waist: Waist = Waist.of(attacker.visual)
+		if waist and (bend != 0.0 or waist.angle != 0.0):
+			waist.bend(bend, maxf(delta, span.x - elapsed), maxf(0.05, span.y - span.x + 0.03))
+
+func _in_front() -> Variant:
 	var flat := Vector3(facing.x, 0, facing.z).normalized()
-	var at: Vector3 = attacker.global_position
 	var best: float = _far + 0.6
-	var low: float = 0.0
-	var high: float = 0.0
-	var found: bool = false
+	var found = null
 	for enemy in game.enemies:
-		if not enemy.alive or absf(enemy.global_position.x - at.x) > 5.0 or absf(enemy.global_position.z - at.z) > 5.0:
+		if not is_instance_valid(enemy) or not enemy.alive:
 			continue
-		for c in Hitbox.enemy_body(enemy):
-			var gap: Vector3 = ((c[0] as Vector3) + c[1]) * 0.5 - at
-			gap.y = 0
-			var far: float = gap.length()
-			if far < best and gap.normalized().dot(flat) > 0.6:
-				best = far
-				found = true
-				low = minf(c[0].y, c[1].y) - float(c[2]) - at.y
-				high = maxf(c[0].y, c[1].y) + float(c[2]) - at.y
-	var goal: float = 0.0
-	if found:
-		var span_y: Vector2 = _heights()
-		var h: float = INF
-		var want: float = 0.0
-		if span_y.x > high - 0.06:
-			h = span_y.x
-			want = (low + high) * 0.5
-		elif span_y.y < low + 0.06:
-			h = span_y.y
-			want = low + 0.12
-		if h != INF:
-			# The blade turns with the body around the feet: h cos(b) - best sin(b) = want.
-			var whole: float = Vector2(h, best).length()
-			goal = clampf(acos(clampf(want / whole, -1.0, 1.0)) - atan2(best, h), -BEND_BACK, BEND)
-	bend = goal
-	if attacker.visual and (goal != 0.0 or attacker.visual.rotation.x != 0.0):
-		_lean_model(goal, delta)
+		var gap: Vector3 = enemy.global_position - attacker.global_position
+		gap.y = 0
+		var far: float = gap.length()
+		if far - Hitbox.body_reach(enemy) < best and (far < 0.5 or gap.normalized().dot(flat) > 0.6):
+			best = far - Hitbox.body_reach(enemy)
+			found = enemy
+	return found
 
-## The model leans with the blow and straightens up by itself when it is over
-## (also when the blow is dropped halfway).
-func _lean_model(goal: float, delta: float) -> void:
-	var visual: Node3D = attacker.visual
-	var left: float = maxf(delta, span.x - elapsed)
-	visual.rotation.x = lerpf(visual.rotation.x, goal, clampf(delta / left, 0.0, 1.0))
-	if not _leaning and visual.is_inside_tree():
-		_leaning = true
-		if visual.has_meta("curva") and (visual.get_meta("curva") as Tween).is_valid():
-			visual.get_meta("curva").kill()
-		var back: Tween = visual.create_tween()
-		back.tween_interval(maxf(0.05, span.y - elapsed + 0.03))
-		back.tween_property(visual, "rotation:x", 0.0, 0.18)
-		visual.set_meta("curva", back)
+func _bend_for(target) -> float:
+	if target == null:
+		return 0.0
+	# Whoever stands is within any blow as it is.
+	if not Hitbox.low_or_high(target):
+		return 0.0
+	var body: Array = Hitbox.hurt_body(target)
+	var was: float = bend
+	var best: float = INF
+	var out: float = 0.0
+	for angle in BENDS:
+		bend = angle
+		var gap: float = _gap_to(body)
+		if gap < best - 0.01:
+			best = gap
+			out = angle
+		if gap <= -BITE:
+			break
+	bend = was
+	# Too far for any bend: the body does not bow to the air.
+	return out if best < 0.25 else 0.0
 
-static var _spans: Dictionary = {}
-
-## Lowest and highest the edge passes in front of the body, without bending.
-func _heights() -> Vector2:
-	var key: String = "%d|%s|%s|%.2f|%.2f" % [_track.get_instance_id(), item, _aligned, span.x / duration, span.y / duration]
-	if not _spans.has(key):
-		var out := Vector2(INF, -INF)
-		for i in 13:
-			var held: Transform3D = _held(lerpf(span.x, span.y, i / 12.0) / duration)
-			for c in _shape:
-				if c[3]:
-					continue
-				var p: Vector3 = held * (((c[0] as Vector3) + c[1]) * 0.5)
-				if p.z > 0.15:
-					out = Vector2(minf(out.x, p.y - float(c[2])), maxf(out.y, p.y + float(c[2])))
-		_spans[key] = out if out.x < INF else Vector2(1.0, 1.0)
-	return _spans[key]
+## Closest the cutting shape gets to a body in this blow (below zero: inside).
+func _gap_to(body: Array) -> float:
+	var at: Vector3 = attacker.global_position
+	var least: float = INF
+	for i in _steps + 1:
+		for c in capsules_at(lerpf(span.x, span.y, float(i) / _steps), at):
+			if c[3]:
+				continue
+			for b in body:
+				least = minf(least, Hitbox.segment_distance(c[0], c[1], b[0], b[1]) - float(c[2]) - float(b[2]))
+		if least <= -BITE:
+			break
+	return least
 
 # --- shape -----------------------------------------------------------------------
 
@@ -436,7 +429,10 @@ func capsules_at(t: float, origin: Vector3) -> Array:
 	if _track == null:
 		return _plain(t, origin, flat)
 	var height: float = attacker.visual.position.y if attacker.visual else 0.0
-	var body := Transform3D(Basis(Vector3.UP, atan2(flat.x, flat.z) + turn_at(t)) * Basis(Vector3.RIGHT, bend) * Basis.from_scale(_size), origin + Vector3(0, height, 0) + flat * lunge_at(t))
+	var body := Transform3D(Basis(Vector3.UP, atan2(flat.x, flat.z) + turn_at(t)) * Basis.from_scale(_size), origin + Vector3(0, height, 0) + flat * lunge_at(t))
+	if bend != 0.0 and _spine:
+		var waist: Vector3 = _spine.at(t / duration * _spine.length).origin
+		body = body * Transform3D(Basis.IDENTITY, waist) * Transform3D(Basis(Vector3.RIGHT, bend), -(Basis(Vector3.RIGHT, bend) * waist))
 	var held: Transform3D = body * _held(t / duration)
 	var thick: float = held.basis.x.length()
 	var out: Array = []
@@ -507,7 +503,7 @@ func would_touch(target) -> bool:
 		for c in capsules_at(lerpf(span.x, span.y, float(i) / _steps), at):
 			if c[3]:
 				continue
-			for b in Hitbox.body_of(target):
+			for b in (Hitbox.hurt_body(target) if by_player() else Hitbox.body_of(target)):
 				if Hitbox.touches(c, b):
 					return true
 	return false
@@ -531,7 +527,7 @@ func _touch(last: Array, origin: Vector3) -> void:
 		_against_wall(origin)
 
 func _try(target, last: Array, origin: Vector3) -> void:
-	var body: Array = Hitbox.body_of(target)
+	var body: Array = Hitbox.hurt_body(target) if by_player() else Hitbox.body_of(target)
 	var id: int = target.get_instance_id()
 	for i in now.size():
 		var cap: Array = now[i]
@@ -539,6 +535,8 @@ func _try(target, last: Array, origin: Vector3) -> void:
 			var point: Variant = Hitbox.contact(cap, b)
 			if point == null or not _open(origin, target, point):
 				continue
+			if by_player():
+				point = Hitbox.on_skin(target, point)
 			var way: Vector3 = _way(cap, last[i] if last.size() == now.size() else [], point, origin, target)
 			if cap[3]:
 				# The head may still get here: the shaft counts only once it has gone by.

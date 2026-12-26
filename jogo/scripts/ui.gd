@@ -609,6 +609,8 @@ func _process(delta: float) -> void:
 	if game.player.health > 0 and low > 0:
 		target = low * (0.55 + 0.25 * sin(_time * (2.2 + low * 2.5)))
 	vignette.modulate.a = lerpf(vignette.modulate.a, target, minf(1.0, delta * 6.0))
+	# A clear picture over the whole screen still costs its price.
+	vignette.visible = vignette.modulate.a > 0.003
 	_tracker_time = maxf(0.0, _tracker_time - delta)
 	tracker.modulate.a = move_toward(tracker.modulate.a, 1.0 if _tracker_time > 0.0 or modal.visible else 0.0, delta * 2.5)
 	# The game node stops while paused (inventory, map, pause menu), so the cursor

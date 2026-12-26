@@ -365,6 +365,7 @@ func _physics_process(delta: float) -> void:
 		velocity.y = 0
 		move_and_slide()
 		impulse = impulse.move_toward(Vector3.ZERO, 16 * delta)
+		_settle("idle")
 		return
 	impulse = impulse.move_toward(Vector3.ZERO, 16 * delta)
 	if windup > 0 or not blow.is_empty():
@@ -389,6 +390,7 @@ func _physics_process(delta: float) -> void:
 	if attack_recovery > 0:
 		# The opening after a blow: it stands where it ended.
 		_slide(Vector3.ZERO, delta)
+		_settle("guard")
 		return
 	if aggro and can_see and not game.is_safe():
 		if boss:
@@ -402,6 +404,21 @@ func _physics_process(delta: float) -> void:
 			return
 	give_turn()
 	_walk_to(last_seen if aggro else home, 1.4 if aggro else 0.25, delta, can_see and aggro)
+
+## Standing still, the end of a run or of a blow flows into a stance: without
+## this it would keep running on the spot, or freeze on the last frame.
+func _settle(stance: String) -> void:
+	if animator == null or not animator.has_animation(stance) or animator.current_animation == stance:
+		return
+	var now: String = animator.current_animation
+	if animator.is_playing() and now != "":
+		var clip: Animation = animator.get_animation(now)
+		if clip.loop_mode == Animation.LOOP_NONE:
+			var left: float = (clip.length - animator.current_animation_position) / maxf(0.05, absf(animator.get_playing_speed()))
+			if left > 0.18:
+				return
+	animator.speed_scale = 1.0
+	animator.play(stance, 0.25)
 
 ## Walks to a point around walls and furniture.
 func _walk_to(target: Vector3, near: float, delta: float, straight: bool, share: float = 1.0) -> void:
@@ -698,7 +715,7 @@ func _start_step() -> void:
 	if boss and action != "golpe":
 		BossMoves.begin(self, action)
 	game.sound.play_at("chiado" if creature else "step", global_position, 0.4)
-	_anim = str(s.get("animacao", "pancada" if action in ["onda", "chuva", "invocar"] else "attack"))
+	_anim = str(s.get("animacao", MonsterAnims.of_action(animator, action)))
 	if creature or animator == null:
 		return
 	if not animator.has_animation(_anim):
@@ -1341,13 +1358,17 @@ void fragment() {
 	ALPHA = 0.34;
 }
 """
-func flash() -> void:
-	if game.test_mode:
-		return
+static func flash_material() -> ShaderMaterial:
 	if _flash_material == null:
 		_flash_material = ShaderMaterial.new()
 		_flash_material.shader = Shader.new()
 		_flash_material.shader.code = FLASH_SHADER
+	return _flash_material
+
+func flash() -> void:
+	if game.test_mode:
+		return
+	flash_material()
 	_flash_material.set_shader_parameter("snap_lines", game.psx.lines() if game.psx.enabled else 0.0)
 	for mesh in visual.find_children("*", "MeshInstance3D", true, false):
 		if not mesh.has_meta("efeito"):

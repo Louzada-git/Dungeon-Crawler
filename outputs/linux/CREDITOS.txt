@@ -8,8 +8,8 @@ Cenário, monstros, armas, munição, objetos, texturas e sons: feitos para o jo
 
 Animações
 - Universal Animation Library, por Quaternius (https://quaternius.com) — CC0.
-- Corte do sabre: Mixamo (Adobe).
-- Os outros golpes são poses feitas para o jogo.
+- Sword and Shield Pack, do Mixamo (Adobe): golpes e movimentos do aventureiro.
+- Estocadas, tiros e alguns outros golpes são poses feitas para o jogo.
 
 Efeitos visuais
 - Brackeys VFX Bundle, por Brackeys — CC0.

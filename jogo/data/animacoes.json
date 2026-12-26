@@ -4,14 +4,22 @@
  "modelos": {
   "afogado": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "arqueiro": {
    "attack": 0.5,
+   "disparo": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "artilheiro": {
    "attack": 0.5,
+   "disparo": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "aventureiro_psx": {
@@ -48,6 +56,7 @@
    "investida": 0.6,
    "investida_duas": 0.6,
    "investida_haste": 0.6,
+   "lancar_funda": 0.43,
    "pancada_martelo": 0.52,
    "pancada_martelo_2": 0.5,
    "salto_golpe": 0.6,
@@ -60,50 +69,83 @@
   },
   "capataz": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "carcereiro": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "carnical": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "carpideira": {
    "attack": 0.5,
+   "disparo": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "cavaleiro": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "ferreiro": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "forneiro": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "disparo": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "fuligem": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "fundido": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "inchado": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "ossada": {
    "attack": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   },
   "prioresa": {
    "attack": 0.5,
+   "conjura": 0.5,
+   "disparo": 0.5,
+   "golpe_esquerda": 0.5,
+   "golpe_volta": 0.5,
    "pancada": 0.48
   }
  }

@@ -168,8 +168,8 @@ func touches() -> void:
 
 func order() -> void:
 	# The sword crosses from one side to the other.
-	var a := put(Vector3(0.75, 0, -0.95))
-	var b := put(Vector3(0.75, 0, 0.95))
+	var a := put(Vector3(0.95, 0, -0.8))
+	var b := put(Vector3(0.95, 0, 0.8))
 	var got: Array = blow("montante")
 	check(got.size() == 2 and told[1][1] - told[0][1] > 1.0 / 60.0 - 0.0001, "Dois inimigos no arco apanham em quadros diferentes (%s s)" % [snappedf(told[-1][1] - told[0][1], 0.001) if told.size() > 1 else 0.0])
 	check(got.size() == 2 and is_equal_approx(told[1][5], told[0][5] * Combat.cut_share(p.attack_weapon, 1)), "O segundo corpo leva o que sobra do golpe (corte)")
@@ -223,6 +223,22 @@ func low_bodies() -> void:
 	check(body.size() > 1 and maxf(body[0][0].y, body[0][1].y) + float(body[0][2]) < at.y + 0.9, "Caranguejo tem corpo largo e baixo")
 	check(blow("sword") == [crab], "E a espada chega nele")
 	clear()
+	# Every step of every weapon reaches the low ones in front.
+	for kind in ["sanguessuga", "caranguejo", "mimico", "tecela"]:
+		var low := put(Vector3(1.0, 0, 0), kind)
+		var over: Array = []
+		for id in ["", "sword", "florete", "adaga", "martelo", "machado", "spear", "foice"]:
+			var stats: Dictionary = CharacterSheet.base_stats(id)
+			for i in Techniques.steps(stats).size():
+				var step: Dictionary = Techniques.step(stats, i)
+				var s := Swing.of_player(game, step, id, str(step["animacao"]), 0.6, Vector3.RIGHT)
+				var got: Array = []
+				s.on_touch = func(e, _point, _way): got.append(e)
+				s.finish()
+				if not low in got:
+					over.append("%s %d" % [id, i + 1])
+		check(over.is_empty(), "Todo golpe básico chega em %s (%s)" % [kind, ", ".join(over)])
+		clear()
 
 func walls() -> void:
 	var shield: StaticBody3D = Visuals.collider(game.world_root, Vector3(0.2, 3, 2.0), at + Vector3(0.75, 1.5, 0))

@@ -7,7 +7,7 @@
 | Cenário, móveis, baús, tochas, moeda e os modelos antigos | Criação própria (Blender), `assets/originais/` | do projeto |
 | Os cinco monstros das Cisternas | Criação própria (`../arte/fontes/forja/originais.py`), sobre os esqueletos do Characters PSX | do projeto / CC0 |
 | Aventureiro e armaduras | Criação própria (`../arte/fontes/forja/heroi.py`, `heroi_animacoes.py`, `armaduras.py`), sobre o esqueleto do Characters PSX | do projeto / CC0 |
-| Animações | Universal Animation Library (Quaternius), um golpe do Mixamo e poses escritas no projeto | CC0 / termos do Mixamo |
+| Animações | Universal Animation Library (Quaternius), Mixamo (Sword and Shield Pack) e poses escritas no projeto | CC0 / termos do Mixamo |
 | Armas, munição, comida, remédios, ferramentas e tesouros | Criação própria (`../arte/fontes/forja/`: `armas.py`, `armas_comuns.py`, `itens.py`) | do projeto |
 | Efeitos visuais | Brackeys VFX Bundle | CC0 |
 | Fonte | Inter | SIL OFL 1.1 |
@@ -121,7 +121,11 @@ Só as armaduras ainda podem aparecer como **blocos** montados a partir do campo
 
 ## Animações
 
-Desde 16/10/2026 todas as animações dos personagens saem de `../arte/fontes/personagem_psx/personagens.gd`, que as transfere para o rig do Mixamo:
+Desde 24/12/2026 as do aventureiro saem de `../arte/fontes/forja/heroi_mixamo.py`: parado, andar, bloqueio, dano, morte e a maioria dos cortes e pancadas vêm do Sword and Shield Pack do Mixamo; correr, agachar, esquiva, dois socos, um corte e o porte de mãos livres vêm da Universal Animation Library. Os arquivos do Mixamo não podem ser redistribuídos soltos e não estão no repositório.
+
+Desde 25/12/2026 as dos monstros de duas pernas e do mercador saem das mesmas capturas, por `../arte/fontes/forja/monstros_mixamo.py`. As dos bichos sem esqueleto são feitas por código em `scripts/systems/creature_visual.gd`.
+
+De 16/10/2026 até então, todas as animações dos personagens saem de `../arte/fontes/personagem_psx/personagens.gd`, que as transfere para o rig do Mixamo:
 
 - **Universal Animation Library** (Quaternius, CC0; arquivos e lista em `../arte/fontes/ual/`): parado, andar, correr, guarda, agachado, esquiva, dano, morte, soco e o mercador falando. Andar e parado dos monstros também.
 - **Mixamo** (Adobe): o corte do sabre, `sword and shield slash (3)` do pacote Sword And Shield, baixado em 13/10/2026 pela conta Adobe do projeto. A [FAQ oficial da Adobe](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) permite usar personagens e animações do Mixamo em jogos pessoais e comerciais. Os FBX estão em `../arte/fontes/mixamo/`.

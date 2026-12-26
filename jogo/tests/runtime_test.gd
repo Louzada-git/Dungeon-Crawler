@@ -859,8 +859,8 @@ func test_weapons() -> void:
 	check(is_equal_approx(e0.health,e0.maximum_health-mace),"Maça: dano normal em monstro sem armadura")
 	inv.remove("maca")
 	# War hammer: hits everyone the head touches where it comes down, nobody around it.
-	fresh(e0,at+Vector3(1.2,0,0.45))
-	fresh(e1,at+Vector3(1.2,0,-0.45))
+	fresh(e0,at+Vector3(1.2,0,0.38))
+	fresh(e1,at+Vector3(1.2,0,-0.38))
 	fresh(e2,at+Vector3(-1.5,0,0))
 	swing("martelo",Vector3.RIGHT)
 	var hammer_left: float = e0.maximum_health-float(Items.info("martelo")["damage"])

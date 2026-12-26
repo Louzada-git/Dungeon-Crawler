@@ -1,5 +1,6 @@
 """Os bichos do jogo, esculpidos com escultor.py. Os de duas pernas usam o
-esqueleto e as animações do afogado, com a pele presa aos ossos.
+esqueleto e as animações do afogado, com a pele presa aos ossos. Depois, rode
+monstros_mixamo.py para trocar as animações pelas do jogo.
 
 python3 bichos.py            faz todos (os sem esqueleto estão em bichos_soltos.py)
 python3 bichos.py ossada     faz só um

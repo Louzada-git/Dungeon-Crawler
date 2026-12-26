@@ -191,6 +191,7 @@ func _ready() -> void:
 	elif playing and not loaded:
 		choose_character()
 	skip_title = false
+	Warmup.run(self)
 	discover()
 	if test_mode:
 		call_deferred("run_test_mode")
@@ -313,6 +314,7 @@ func set_camera_mode(value: String, remember: bool = true) -> void:
 	camera_rig.set_mode(value)
 	camera = camera_rig.camera
 	WorldBuilder.apply_view(world_root, third)
+	WorldBuilder.slice_shadow(self, third)
 	var env_node = get_node_or_null("Ambiente")
 	if env_node and env_node.environment:
 		env_node.environment.fog_enabled = third
@@ -618,6 +620,12 @@ func _process(delta: float) -> void:
 	discover()
 	for loot in containers:
 		loot["ring"].visible = not loot["items"].is_empty()
+	if merchant and is_instance_valid(merchant):
+		# He talks with his hands to whoever stops by.
+		var anim: AnimationPlayer = Visuals.animation(merchant.get_node("Corpo"))
+		var doing: String = "falar" if near_merchant() else "idle"
+		if anim and anim.current_animation != doing:
+			anim.play(doing, 0.5)
 	aim_marker.refresh(self)
 	ui.update_hud(true)
 

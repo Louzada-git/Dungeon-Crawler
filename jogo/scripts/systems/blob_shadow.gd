@@ -29,9 +29,10 @@ func _init(radius: float = 0.4) -> void:
 	name = "Sombra"
 
 ## A body that falls loses it: lying down there is nothing under the feet.
+## The creatures without a skeleton die where they stand, and keep it.
 func _process(delta: float) -> void:
 	var body: Node = get_parent()
 	if body is DungeonEnemy:
-		var size: float = move_toward(scale.x, 1.0 if body.alive and not body.down else 0.01, delta * 3.0)
+		var size: float = move_toward(scale.x, 1.0 if (body.alive and not body.down) or body.creature else 0.01, delta * 3.0)
 		if size != scale.x:
 			scale = Vector3.ONE * size

@@ -1,5 +1,30 @@
 # Fundo — guia e novidades
 
+## Fundo: revisão de todas as animações (25/12/2026)
+
+- **Monstros de duas pernas com movimento novo.** Cada um anda, ataca, apanha e cai do seu jeito: o Afogado arrasta os pés, o Cavaleiro luta de espada e escudo, o Capataz bate com o corpo todo.
+- **Golpes diferentes entre si.** O golpe de volta, o da mão esquerda, a pancada, o tiro e a conjuração têm animação própria.
+- **Quedas mais rápidas**, do herói e dos monstros. Ninguém mais fica em pé esperando para cair.
+- **Depois do golpe o monstro volta à guarda.** Antes ele corria parado no fim da investida e congelava depois de apanhar.
+- **Bichos sem esqueleto:** o corpo da sanguessuga não se separa mais, a brasa cai e quica ao morrer, o baú faminto se estica para morder, e a Casca-funda e a tecelã têm patas e saltos novos.
+- **Aventureiro:** passadas e giros refeitos, bloqueio sem arma com os braços na frente do rosto, e a mira do arco e da lança entra e sai sem tranco.
+- **O mercador** fala com as mãos quando você chega perto.
+- O alcance de algumas armas mudou até 20 cm. O número no item já é o certo.
+
+## Fundo: animações novas do aventureiro (25/12/2026)
+
+- **Movimento de gente de verdade** (captura de movimento) em parado, andar, correr, agachar, bloquear, rolar, apanhar, morrer, nos cortes, nas pancadas e nos socos.
+- **Posturas novas** para cada tipo de arma: uma mão, duas mãos, haste, besta e arco. O montante, por exemplo, não sai mais da cintura.
+- **Braços refeitos.** Os pulsos não dobram mais para trás, e a arma desvia do corpo e do chão.
+- **Pernas refeitas.** O joelho segue o pé, e nos golpes sempre há um pé apoiado.
+- As estocadas (lança, rapieira, alabarda) saem da guarda, recuam e avançam com o corpo todo.
+- Golpes novos: machado (de cima, com o corpo inteiro), segunda foice (de cima para baixo) e o corte em passada larga da katana, do machado e da adaga.
+- Depois do golpe o personagem volta à guarda, e na sequência um golpe emenda no outro.
+- Levar um golpe agora dá para ver.
+- A capa e a barra do gibão balançam com o corpo.
+- Tudo a 60 quadros por segundo.
+- O alcance de algumas armas mudou um pouco com o movimento novo. O número no item já é o certo.
+
 ## Fundo: saque melhor, relíquias e armas especiais (24/12/2026)
 
 - **Dez armas especiais**, cada uma com um efeito: Sabre da geada (deixa lento), Espada serrilhada (sangra), Rapieira do duelista (mais dano em quem está no fim), Presas gêmeas (curam ao acertar), Estrela do sineiro (treme o chão), Machado do trovão e Arco da tempestade (raio), Tridente em brasa e Besta do forneiro (fogo), Foice do coveiro (cura ao matar). O nome delas aparece em azul.
@@ -8,6 +33,7 @@
 - **Monstros** deixam achados, e de vez em quando uma relíquia ou arma especial. Os mais fortes e o mímico deixam bem mais. Os vinténs deles crescem a cada andar.
 - **Baús** também podem guardar relíquias e armas especiais. Os de tesouro são os melhores.
 - Relíquia pega vale na hora. Se você já tem, ela vira vinténs.
+- **Bichos baixos** (sanguessuga, Casca-funda, Baú faminto, tecelã): os golpes passavam por cima deles. Agora o personagem se dobra e acerta com qualquer arma.
 
 ## Fundo: oito armas básicas e arco novo (24/12/2026)
 
