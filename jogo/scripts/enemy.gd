@@ -287,7 +287,6 @@ func reveal() -> void:
 	Vfx.dust_ring(game, global_position, 0.8)
 	game.sound.play_at("rugido", global_position, 0.7)
 	game.camera_impact(0.08)
-	game.message("O baú tem dentes!", 2)
 
 ## Comes out of the ground: a moment of dust before it acts.
 func rise() -> void:
@@ -1004,7 +1003,7 @@ func _wound(player, amount: float, from: Vector3, s: Dictionary = {}, blockable:
 	if stats.get("sangra", false):
 		player.bleeding = true
 	if s.get("prende", true) and stats.has("prende"):
-		player.hold(float(stats["prende"]), 0.85, "A garra prendeu você!")
+		player.hold(float(stats["prende"]), 0.85)
 	if stats.get("incendeia", false):
 		player.catch_fire(2.5)
 	if game.relics.on("espinhos"):
@@ -1047,7 +1046,6 @@ func _catch(player, amount: float) -> void:
 	swing = null
 	if player.health < before and player.health > 0:
 		_lash_caught = true
-		game.hint("mimico", "A língua puxa. Role para o lado quando ele abrir a boca, ou erga a guarda.")
 
 func _shoot(amount: float) -> void:
 	casts += 1
@@ -1287,7 +1285,6 @@ func _shielded(amount: float, direction: Vector3, hit: Dictionary) -> float:
 	game.sound.play_at("escudo", global_position, 0.7)
 	if hit.has("crush") or float(hit.get("stagger", 0.0)) >= 0.9 or float(hit.get("knockback", 0.0)) >= 6.0:
 		guard_open = 3.5
-		game.message("A casca rachou!" if stats.get("casca", false) else "O escudo abriu!", 1.5)
 		return amount * 0.6
 	_held = shell
 	return amount * (1.0 - share)
@@ -1309,7 +1306,6 @@ func _fall_apart() -> void:
 	Visuals.play(animator, "die")
 	Vfx.shards(game, global_position + Vector3(0, 0.8, 0), Color("cdbd92"), 10)
 	game.sound.play_at("ossos", global_position, 0.8)
-	game.hint("ossada", "Os ossos ainda se mexem. Bata neles no chão, ou use uma arma de esmagar.")
 
 func _tick_down(delta: float) -> void:
 	down_time -= delta

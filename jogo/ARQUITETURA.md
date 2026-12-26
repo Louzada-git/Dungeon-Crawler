@@ -11,7 +11,7 @@ O que mudou por cima do que está descrito abaixo:
 | Regiões, tamanho dos andares, monstros por andar, guardas, cores | `data/regioes.json`, `systems/regions.gd` |
 | Formas das salas, líquidos, armadilhas, emboscadas, arcos | `systems/labyrinth_generator.gd` |
 | Relíquias | `data/reliquias.json`, `systems/relics.gd`, `ui/ui_relic_window.gd` |
-| Altar, fonte, lápide, relicário | `systems/features.gd`, `data/lapides.json` |
+| Altar, fonte, lápide (só enfeite), relicário | `systems/features.gd` |
 | Grades, ondas e luta com o guarda | `systems/encounters.gd` |
 | Golpes dos guardas | `systems/boss_moves.gd`; a lista de cada um está em `golpes`, no `inimigos.json` |
 | Tiros, onda, círculos de perigo e fogo no chão | `systems/enemy_shot.gd`, `systems/danger.gd` |
@@ -48,7 +48,7 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 
 - **Andares:** 10, 20, 40, 60, 100, 200, 400 salas e depois dobra. A ligação das salas (árvore de Prim mais alguns atalhos) é O(n²) desde 18/10/2026: o 7º andar sai em menos de 1 s (eram 23 s) e o 8º em pouco mais de 1 s. Ela resolve empates do jeito da versão antiga, então cada semente continua com o mesmo labirinto (o teste do labirinto confere as impressões digitais de cinco andares). Um andar gerado fica guardado na sessão (`main.floor_descriptions`) e não é gerado de novo ao voltar. Sala 0 é a entrada (abrigo no 1º andar, subida nos outros), com o mercador; a sala mais distante é a do chefe (o capataz), com o relicário (saque) e a descida.
 - **Tipos de sala:** combate, suprimentos, tesouro (pontas sem saída), covil (guardião de elite) e chefe.
-- **Monstros** (id → nome no jogo): corrompido → Afogado, espreitador → Carniçal (rápido), brutamontes → Inchado (resistente), guardiao → Carcereiro (elite) e chefe → Capataz. Vida +30% e dano +15% por andar. Monstros a mais de 26 m que não estão caçando dormem (`DungeonEnemy.asleep`): somem e param a animação; acordam ao chegar perto, ao levar dano ou ao atacar.
+- **Monstros** (id → nome no jogo): corrompido → Afogado, espreitador → Carniçal (rápido), brutamontes → Inchado (resistente), guardiao → Carcereiro (elite) e chefe → Sargento. Os outros estão no `CLAUDE.md`. Vida +30% e dano +15% por andar. Monstros a mais de 26 m que não estão caçando dormem (`DungeonEnemy.asleep`): somem e param a animação; acordam ao chegar perto, ao levar dano ou ao atacar.
 - **Estado por andar:** baús e monstros de cada andar visitado ficam guardados; o mapa explorado é conhecimento e sobrevive à morte (`user://conhecimento.json`).
 - **Save versão 2:** semente, andar atual, andares visitados, conhecimento, munição escolhida (`municao`) e o estoque do mercador de cada andar (`loja`). Os selos saíram em 16/10/2026: `Items.REMOVED` e `SaveSystem._drop_removed_items` tiram de saves antigos o que não existe mais.
 - **Objetivo do mundo fixo:** o relicário da `camara_guardiao` (`layout.world["guardian"]`, `main.fixed_goal_done`).
@@ -58,7 +58,7 @@ Todos esses arquivos são lidos por `DataFile.read` (`data_file.gd`): arquivo au
 | Arquivo | Responsabilidade |
 | --- | --- |
 | `main.gd` | `DungeonGame`, a raiz do jogo: monta o mundo a partir dos dados, guarda o estado da expedição (`current_floor`, `labyrinth_seed`, `deepest`...) e liga os sistemas. Os outros scripts recebem `game: DungeonGame` tipado, então um nome errado aparece ao abrir o projeto, não no meio do jogo. `interaction()` decide numa função só o que a tecla E faz e o aviso que aparece (`interaction_text()` e `interact()` usam ela). |
-| `layout.gd` | Grade de piso, salas, sala segura e navegação, lidas da descrição do mundo. `room_of_cell` diz a sala de cada célula numa consulta (`room_at`, `is_safe`, `room_name`), em vez de percorrer as salas. |
+| `layout.gd` | Grade de piso, salas, sala segura e navegação, lidas da descrição do mundo. `room_of_cell` diz a sala de cada célula numa consulta (`room_at`, `is_safe`), em vez de percorrer as salas. |
 | `world_builder.gd` | Ambiente, pisos, paredes, tochas, fogueira do abrigo, mobília e recipientes em 3D. Chão e paredes vão em lotes (`MultiMeshInstance3D`) por área de `CHUNK` × `CHUNK` células: o renderizador de compatibilidade ilumina cada objeto com um número limitado de luzes (24, em `project.godot`), e com um lote só para o andar inteiro quase nenhuma tocha iluminava. As colisões das paredes são caixas retangulares que juntam células vizinhas (`_wall_colliders`). |
 | `data_file.gd` | `DataFile.read`: leitura dos JSON de dados com erro claro. |
 | `items.gd`, `enemy_types.gd` | Leitura dos catálogos; textos traduzidos em `Items.info()`. |

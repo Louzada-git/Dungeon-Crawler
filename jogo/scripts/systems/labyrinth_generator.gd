@@ -425,6 +425,8 @@ static func _assign_types(rng: RandomNumberGenerator, rects: Array, graph: Array
 			types[i] = "suprimentos" if rng.randf() < 0.2 else "combate"
 	return types
 
+## The names no longer show anywhere (the owner took them out). They are still drawn
+## because each draw moves the seed on: without them every saved labyrinth would change.
 static func _room_name(rng: RandomNumberGenerator, kind: String, used: Dictionary, region: Dictionary) -> String:
 	var data: Dictionary = room_names()
 	var bases: Array = data.get("nomes", {}).get(kind, [["Sala", "f"]])
@@ -748,7 +750,7 @@ static func _flood(floors: Dictionary, solid: Dictionary, start: Vector2i) -> Di
 				queue.append(nb)
 	return seen
 
-## The inscribed stone of the floor (a line of the story), in an ordinary room.
+## The tombstone of the floor, only scenery, in an ordinary room.
 static func _place_stone(rng: RandomNumberGenerator, desc: Dictionary, rects: Array, types: Array, floors: Dictionary, occupied: Dictionary) -> void:
 	for wanted in [["combate", "suprimentos"], ["entrada", "abrigo", "covil"]]:
 		for i in rects.size():

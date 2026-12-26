@@ -1,12 +1,20 @@
 # Fundo — guia e novidades
 
+## Fundo: textos novos (25/12/2026)
+
+- **Os itens agora têm a voz do personagem.** As descrições foram reescritas, e o efeito das armas de chefe aparece na ficha.
+- **Tela mais limpa.** Saíram as dicas, os avisos de combate, os objetivos, os nomes de sala, os textos das lápides e o do final.
+- **Nomes novos** para monstros, relíquias e itens: Sargento, BleuBlou, Ohrtis, Funsca, Ankh quebrado, Saco de batata e outros.
+- **Martelo do Ferreiro.** O martelo de fogo agora está na mão do Ferreiro e cai do primeiro que você matar. Bate um pouco menos e queima mais.
+- **Saíram do jogo:** picareta de guerra (com a proficiência, a habilidade Quebra-casca e o objeto Bico de corvo), garrafada e vinho. Saves antigos continuam abrindo, sem esses itens.
+
 ## Fundo: revisão de todas as animações (25/12/2026)
 
-- **Monstros de duas pernas com movimento novo.** Cada um anda, ataca, apanha e cai do seu jeito: o Afogado arrasta os pés, o Cavaleiro luta de espada e escudo, o Capataz bate com o corpo todo.
+- **Monstros de duas pernas com movimento novo.** Cada um anda, ataca, apanha e cai do seu jeito: o Afogado arrasta os pés, o Esqueleto de armadura luta de espada e escudo, o Sargento bate com o corpo todo.
 - **Golpes diferentes entre si.** O golpe de volta, o da mão esquerda, a pancada, o tiro e a conjuração têm animação própria.
 - **Quedas mais rápidas**, do herói e dos monstros. Ninguém mais fica em pé esperando para cair.
 - **Depois do golpe o monstro volta à guarda.** Antes ele corria parado no fim da investida e congelava depois de apanhar.
-- **Bichos sem esqueleto:** o corpo da sanguessuga não se separa mais, a brasa cai e quica ao morrer, o baú faminto se estica para morder, e a Casca-funda e a tecelã têm patas e saltos novos.
+- **Bichos sem esqueleto:** o corpo da sanguessuga não se separa mais, a brasa cai e quica ao morrer, o baú faminto se estica para morder, e a Funsca e a tecelã têm patas e saltos novos.
 - **Aventureiro:** passadas e giros refeitos, bloqueio sem arma com os braços na frente do rosto, e a mira do arco e da lança entra e sai sem tranco.
 - **O mercador** fala com as mãos quando você chega perto.
 - O alcance de algumas armas mudou até 20 cm. O número no item já é o certo.

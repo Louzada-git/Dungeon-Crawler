@@ -64,13 +64,11 @@ static func cut_share(weapon: Dictionary, index: int) -> float:
 
 ## The blade, head or fist reached `enemy` at `point`, going `direction`.
 static func land(game: DungeonGame, enemy, weapon: Dictionary, direction: Vector3, point: Variant = null, share: float = 1.0) -> void:
-	var note: String = apply_hit(game, enemy, weapon, direction, float(weapon.get("damage", 9.0)) * share, point)
+	apply_hit(game, enemy, weapon, direction, float(weapon.get("damage", 9.0)) * share, point)
 	# Effects of a technique on whoever it touches (pull, knock down, open the
 	# guard...) hook in here: one line, with (game, enemy, weapon, direction, point).
 	game.sound.play_at("hit", enemy.global_position, 0.8)
 	game.camera_impact(0.045 if float(weapon.get("knockback", 3.0)) <= 3.0 else 0.08)
-	if note != "":
-		game.message(note, 1.3)
 
 ## Only the shaft touched: a shove that hurts little, with no edge to it.
 static func graze(game: DungeonGame, enemy, weapon: Dictionary, direction: Vector3, point: Variant = null) -> void:
@@ -115,20 +113,21 @@ static func _wall_fx(game: DungeonGame, weapon: Dictionary, point: Vector3, norm
 	game.sound.play_at("aparo" if game.sound.streams.has("aparo") else "escudo", point, 0.45 if heavy else 0.28)
 
 ## Damage and effects of one hit, seen at `point` (where the weapon touched the
-## body; null = the chest). Returns a short note for the message line.
-static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: Vector3, damage: float = -1.0, point: Variant = null) -> String:
+## body; null = the chest).
+static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: Vector3, damage: float = -1.0, point: Variant = null) -> void:
 	var amount: float = float(weapon.get("damage", 9.0)) if damage < 0 else damage
-	var note: String = ""
+	# Strong blows (sneak attacks, crushed armour, heavy stuns) get a bigger burst.
+	var strong: bool = float(weapon.get("stagger", 0.0)) >= 1.1 or float(weapon.get("knockback", 3.0)) >= 6.0
 	if weapon.has("sneak_mult") and not enemy.aggro:
 		amount *= float(weapon["sneak_mult"])
-		note = "Ataque furtivo!"
+		strong = true
 	var sneak: bool = game.player.sneaking and not enemy.aggro
 	if sneak:
 		amount *= game.sheet.sneak_attack_mult()
-		note = "Ataque furtivo!"
+		strong = true
 	if weapon.has("crush") and enemy.armored:
 		amount *= float(weapon["crush"])
-		note = "Esmagou a armadura!"
+		strong = true
 	var hit: Dictionary = {}
 	if weapon.has("stagger"):
 		hit["stagger"] = float(weapon["stagger"])
@@ -142,8 +141,6 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 	amount = game.relics.before_hit(game, enemy, amount)
 	var before: float = enemy.health
 	var path: Array = weapon.get("proficiencias", [])
-	# Strong blows (sneak attacks, crushed armour, heavy stuns) get a bigger burst.
-	var strong: bool = note != "" or float(weapon.get("stagger", 0.0)) >= 1.1 or float(weapon.get("knockback", 3.0)) >= 6.0
 	hit["forte"] = strong
 	enemy.receive_damage(amount, direction, hit)
 	Vfx.enemy_hit(game, enemy, strong, weapon.has("crush"), point)
@@ -161,7 +158,6 @@ static func apply_hit(game: DungeonGame, enemy, weapon: Dictionary, direction: V
 	if weapon.has("bleed") and enemy.alive:
 		enemy.apply_bleed(float(weapon["bleed"].get("dps", 4.0)), float(weapon["bleed"].get("time", 4.0)), path)
 	TechniqueMoves.on_land(game, enemy, weapon, direction)
-	return note
 
 ## Releases a projectile and spends one unit of ammunition.
 static func _shoot(game: DungeonGame, weapon: Dictionary) -> void:

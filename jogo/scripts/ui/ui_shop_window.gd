@@ -39,7 +39,7 @@ func _init(owner_game: DungeonGame) -> void:
 	buy_more_button = UiStyle.button("Comprar 10", func(): buy(stock_list.selected_id, 10), 130)
 	left.add_child(_row([buy_button, buy_more_button]))
 	bag_list = UiItemList.new("loja_mochila")
-	bag_list.empty_text = "Nada na mochila para vender."
+	bag_list.empty_text = "Vazio"
 	# "-" for what he does not buy and for the piece in use.
 	bag_list.price_of = func(id): return ShopSystem.sell_price(id) if ShopSystem.sellable(game, id) > 0 else 0
 	var right := _column(columns, "Sua mochila", bag_list)

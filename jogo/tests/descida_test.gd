@@ -95,11 +95,11 @@ func monsters() -> void:
 	var e: DungeonEnemy = summon("ossada")
 	e.set_physics_process(false)
 	strike(e, 999)
-	check(e.alive and e.down, "Ossada derrotada por corte cai em pedaços, ainda viva")
+	check(e.alive and e.down, "Esqueleto derrotada por corte cai em pedaços, ainda viva")
 	e.down_time = 0.05
 	e.set_physics_process(true)
 	await frames(8)
-	check(not e.down and e.health > 20, "Ossada se levanta se ninguém a termina")
+	check(not e.down and e.health > 20, "Esqueleto se levanta se ninguém a termina")
 	e.set_physics_process(false)
 	strike(e, 999)
 	strike(e, 1)
@@ -153,7 +153,7 @@ func monsters() -> void:
 	for i in 100:
 		await frames(1)
 		heal()
-	check(not fallen.down and fallen.alive, "Carpideira levanta a ossada caída")
+	check(not fallen.down and fallen.alive, "Ohrtis levanta o esqueleto caído")
 	strike(fallen, 9999, {"crush": true})
 	strike(e, 9999)
 	for shot in get_nodes_in_group("projeteis"):
@@ -173,7 +173,7 @@ func monsters() -> void:
 	e = summon("brasa", 4.0)
 	for i in 120:
 		await frames(1)
-	check(p.health < p.max_health, "Brasa viva acerta fogo de longe")
+	check(p.health < p.max_health, "Brasas acerta fogo de longe")
 	strike(e, 9999)
 	heal()
 	await frames(5)
@@ -353,7 +353,8 @@ func rare_loot() -> void:
 ## The weapons the guards leave.
 func uniques() -> void:
 	var kinds: Array = EnemyTypes.DATA.keys().filter(func(k): return EnemyTypes.info(k).has("unico"))
-	check(kinds.size() == 5 and kinds.all(func(k): return not Uniques.of(str(EnemyTypes.info(k)["unico"])).is_empty()), "Cinco guardas deixam uma arma com efeito próprio")
+	check(kinds.size() == 5 and kinds.all(func(k): return not Uniques.of(str(EnemyTypes.info(k)["unico"])).is_empty()), "Quatro guardas e o Ferreiro deixam uma arma com efeito próprio")
+	check(EnemyTypes.info("ferreiro").get("unico", "") == "martelo_fornalha" and EnemyTypes.info("ferreiro")["arma"] == "martelo_fornalha", "O martelo do Ferreiro é o que ele tem na mão")
 	for k in kinds:
 		game.marks.erase("unico_" + str(EnemyTypes.info(k)["unico"]))
 	var first: DungeonEnemy = game.spawn_enemy("chefe", stage() + Vector3(2, 0, 0), 1, true)
@@ -376,7 +377,7 @@ func uniques() -> void:
 		Combat.apply_hit(game, a, weapon, Vector3.RIGHT, 20.0)
 	var still: bool = b.health == b.maximum_health
 	await frames(30)
-	check(still and b.health < b.maximum_health, "Malho do Capataz: a terceira pancada solta uma onda, que fere quando chega")
+	check(still and b.health < b.maximum_health, "Malho do Sargento: a terceira pancada solta uma onda, que fere quando chega")
 	b.health = b.maximum_health
 	Combat.apply_hit(game, a, CharacterSheet.base_stats("foice_prioresa"), Vector3.RIGHT, 20.0)
 	still = b.health == b.maximum_health
@@ -384,7 +385,7 @@ func uniques() -> void:
 	check(still and b.health < b.maximum_health, "Foice da Prioresa: o corte voa até o outro e fere quando encosta")
 	a.health = a.maximum_health
 	Combat.apply_hit(game, a, CharacterSheet.base_stats("martelo_fornalha"), Vector3.RIGHT, 5.0)
-	check(a.burn_time > 0.0, "Martelo da fornalha põe fogo")
+	check(a.burn_time > 0.0, "Martelo do Ferreiro põe fogo")
 	b.health = b.maximum_health
 	game.inventory.capacity = 90
 	game.inventory.add("martelo_fornalha")
@@ -396,7 +397,7 @@ func uniques() -> void:
 	var bones := summon("ossada", 1.5)
 	bones.set_physics_process(false)
 	Combat.apply_hit(game, bones, CharacterSheet.base_stats("montante_abade"), Vector3.RIGHT, 9999.0)
-	check(not bones.alive and not bones.down, "Montante do Abade: a ossada não levanta")
+	check(not bones.alive and not bones.down, "Montante do BleuBlou: o esqueleto não levanta")
 	var hurt := summon("corrompido", 1.5)
 	hurt.set_physics_process(false)
 	Combat.apply_hit(game, hurt, CharacterSheet.base_stats("maca_carcereiro"), Vector3.RIGHT, 10.0)
@@ -456,7 +457,7 @@ func relics() -> void:
 	p.health = 5
 	p.invulnerable = 0
 	p.receive_damage(500, Vector3.RIGHT)
-	check(p.health > 5 and not game.ended, "Último suspiro segura o golpe fatal uma vez por andar")
+	check(p.health > 5 and not game.ended, "Ankh quebrado segura o golpe fatal uma vez por andar")
 	check(not game.spare_life(), "E só uma vez")
 	var dummy: DungeonEnemy = summon("corrompido")
 	dummy.set_physics_process(false)
@@ -465,7 +466,7 @@ func relics() -> void:
 	check(is_equal_approx(r.before_hit(game, dummy, 100.0), 118.0), "Colar de dentes aumenta o dano")
 	r.add("fole")
 	r.after_hit(game, dummy, 10.0)
-	check(dummy.burn_time > 0, "Fole do Forneiro põe fogo no monstro")
+	check(dummy.burn_time > 0, "Em chamas põe fogo no monstro")
 	strike(dummy, 9999)
 	check(r.offer(3, 5) == r.offer(3, 5) and r.offer(3, 5).all(func(id): return not r.has(id)) and r.offer(99, 5).size() == Relics.ALL.size() - r.owned.size(), "Oferta é a mesma no mesmo lugar e nunca repete o que você tem")
 	var altar := {"id": "altar_teste", "type": "altar", "cell": Vector2i.ZERO, "pos": p.position, "node": null}

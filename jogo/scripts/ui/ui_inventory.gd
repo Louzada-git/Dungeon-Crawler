@@ -311,7 +311,7 @@ func _refresh_buttons() -> void:
 		use_button.disabled = not _usable(id)
 		drop_button.disabled = false
 		store_button.disabled = not has_target or locked()
-	store_button.tooltip_text = ("Guardar em: " + str(loot["name"])) if has_target else "Abra um recipiente próximo para guardar"
+	store_button.tooltip_text = ("Guardar em: " + str(loot["name"])) if has_target else "Abra um baú ou saco para guardar"
 	var lid: String = loot_list.selected_id
 	var items: Dictionary = loot.get("items", {}) if has_target and not locked() else {}
 	lock_button.visible = locked()
@@ -320,7 +320,7 @@ func _refresh_buttons() -> void:
 		var tool: String = game.lockpick_tool()
 		lock_button.text = "Arrombar (%d%%)" % roundi(game.pick_chance_with(tool, d) * 100)
 		lock_button.disabled = tool == ""
-		lock_button.tooltip_text = ("Usa %s (você tem %d). Pode quebrar." % [str(Items.info(tool).get("name", tool)).to_lower(), game.inventory.count(tool)]) if tool != "" else "Sem gazua na mochila."
+		lock_button.tooltip_text = ("Usa %s (você tem %d). Pode quebrar." % [str(Items.info(tool).get("name", tool)).to_lower(), game.inventory.count(tool)]) if tool != "" else "Gazuas insuficientes"
 	take_button.disabled = lid == "" or not items.has(lid)
 	take_stack_button.disabled = take_button.disabled
 	take_all_button.disabled = items.is_empty()
@@ -375,7 +375,6 @@ func _primary_bag(id: String) -> void:
 		return
 	if Items.info(id).has("damage") and game.inventory.equipped == id:
 		game.inventory.unequip()
-		game.message("Arma guardada.")
 	else:
 		game.use_item(id)
 	_after_change()
@@ -416,7 +415,7 @@ func take_all() -> void:
 		return
 	for id in loot["items"].keys():
 		game.inventory.transfer_from(loot["items"], id, int(loot["items"][id]))
-	game.message("Pegou tudo." if loot["items"].is_empty() else "A mochila atingiu o limite. Parte dos itens ficou no recipiente.")
+	game.message("Pegou tudo." if loot["items"].is_empty() else "A mochila encheu. O resto ficou no baú.")
 	game.sound.play_at("loot", game.player.global_position, 0.45)
 	_after_change()
 
@@ -469,7 +468,7 @@ func _open_menu(source: String, id: String, at: Vector2) -> void:
 		if id in ["ration", "bandage"]:
 			menu.add_item(use_label(id) + " daqui", Action.USE_FROM_LOOT)
 		menu.add_separator()
-		menu.add_item("Pegar tudo do recipiente", Action.TAKE_EVERYTHING)
+		menu.add_item("Pegar tudo daqui", Action.TAKE_EVERYTHING)
 	menu.reset_size()
 	var view: Vector2 = get_viewport_rect().size
 	var pos: Vector2 = at + Vector2(4, 4)

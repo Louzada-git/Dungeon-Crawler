@@ -8,15 +8,15 @@ const HELP_ROWS := [
 	[["W", "A", "S", "D"], "Andar"],
 	[["Shift"], "Correr"],
 	[["Espaço"], "@esquiva"],
-	[["Botão dir."], "Guarda. Na hora certa, apara o golpe"],
+	[["Botão dir."], "Parry / bloquear"],
 	[["Mouse"], "Virar a câmera em 3ª pessoa (Alt solta o cursor)"],
 	[["C"], "Agachar"],
-	[["Botão esq."], "Bater. Segure para emendar os golpes"],
-	[["E"], "Usar o que estiver perto"],
+	[["Botão esq."], "Bater"],
+	[["E"], "Interagir"],
 	[["I", "Tab"], "Mochila"],
 	[["M"], "Mapa"],
 	[["H"], "Saúde e personagem"],
-	[["1", "…", "9"], "Itens da barra (arraste da mochila)"],
+	[["1", "…", "9"], "Hotbar"],
 	[["@habilidades"], "Habilidades"],
 	[["T"], "Montar habilidades"],
 	[["P"], "Proficiências"],
@@ -28,12 +28,12 @@ const PAD_ROWS := [
 	[["ls"], "Andar"],
 	[["l3"], "Correr"],
 	[["a"], "@esquiva"],
-	[["lt"], "Guarda. Na hora certa, apara o golpe"],
+	[["lt"], "Parry / bloquear"],
 	[["rs"], "Mirar. Em 3ª pessoa, vira a câmera"],
 	[["r3"], "Agachar"],
-	[["rt"], "Bater. Segure para emendar os golpes"],
-	[["x"], "Usar o que estiver perto"],
-	[["left", "right"], "Escolher um item da barra"],
+	[["rt"], "Bater"],
+	[["x"], "Interagir"],
+	[["left", "right"], "Escolher um item da hotbar"],
 	[["up"], "Usar o item escolhido"],
 	[["@habilidades"], "Habilidades"],
 	[["back"], "Mochila"],
@@ -377,8 +377,9 @@ func _build_pause() -> void:
 	left.add_theme_constant_override("separation", 8)
 	left.custom_minimum_size.x = 230
 	row.add_child(left)
-	pause_title = UiStyle.label("Jogo pausado", 20, UiStyle.TEXT, "semibold")
+	pause_title = UiStyle.label("", 20, UiStyle.TEXT, "semibold")
 	pause_title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	pause_title.hide()
 	left.add_child(pause_title)
 	var gap := Control.new()
 	gap.custom_minimum_size.y = 6
@@ -398,13 +399,11 @@ func _build_pause() -> void:
 		psx_button.text = psx_label()
 	)
 	psx_button.custom_minimum_size.y = 34
-	psx_button.tooltip_text = "Pixels grandes, menos cores e vértices que tremem, como no PlayStation 1."
 	left.add_child(psx_button)
 	camera_button = UiStyle.button(camera_label(), func():
 		game.set_camera_mode(GameCamera.ISO if game.third_person() else GameCamera.THIRD)
 	)
 	camera_button.custom_minimum_size.y = 34
-	camera_button.tooltip_text = "Isométrica: vista de cima, mira com o cursor.\nTerceira pessoa: câmera atrás do personagem, mira com o meio da tela."
 	left.add_child(camera_button)
 	numbers_button = UiStyle.button("", func():
 		game.show_numbers = not game.show_numbers
@@ -420,7 +419,7 @@ func _build_pause() -> void:
 	vibration_button.custom_minimum_size.y = 34
 	vibration_button.visible = game.gamepad.active
 	left.add_child(vibration_button)
-	var restart := UiStyle.button("Começar de novo", confirm_restart)
+	var restart := UiStyle.button("Recomeçar", confirm_restart)
 	restart.custom_minimum_size.y = 34
 	left.add_child(restart)
 	var quit := UiStyle.button("Salvar e sair", func():
@@ -524,16 +523,10 @@ func _build_extras() -> void:
 	relic_window.close_requested.connect(close_all)
 	_centered(relic_window)
 	relic_window.hide()
-	var ending: Dictionary = Features.STONES.get("final", {})
-	choice_panel = UiWindow.new(str(ending.get("titulo", "")), 640, 330)
+	choice_panel = UiWindow.new("", 600, 90)
 	choice_panel.close_requested.connect(close_all)
 	_centered(choice_panel)
 	choice_panel.hide()
-	var text := UiStyle.label(str(ending.get("texto", "")), 16, UiStyle.TEXT)
-	text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	text.custom_minimum_size.x = 600
-	text.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	choice_panel.body.add_child(text)
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	choice_panel.body.add_child(row)
@@ -644,9 +637,7 @@ func update_hud(every_frame: bool = false) -> void:
 	if full and tech_window.visible:
 		tech_window.refresh()
 	_update_hands()
-	var area: String = game.layout.room_name(game.player.position)
-	if game.generated:
-		area = "%s, andar %d" % [area, game.current_floor]
+	var area: String = "Andar %d" % game.current_floor if game.generated else ""
 	if area_label.text != area:
 		area_label.text = area
 	objective.text = game.objective_text()
@@ -842,8 +833,6 @@ func _fill_prompt_key() -> void:
 func on_device_changed() -> void:
 	var on: bool = game.gamepad.active
 	QuickBar.numbered = not on
-	if game.message_text == game.start_tip(not on):
-		game.message_text = game.start_tip(on)
 	_fill_prompt_key()
 	_fill_help()
 	refresh_technique_keys()
@@ -998,7 +987,7 @@ func toggle_pause() -> void:
 		return
 	hide_panels()
 	pause_confirm = false
-	pause_title.text = "Jogo pausado"
+	pause_title.hide()
 	pause_note.text = ""
 	controls_box.modulate.a = 1.0
 	dodge_help.text = dodge_text()
@@ -1018,7 +1007,8 @@ func confirm_restart() -> void:
 		return
 	pause_confirm = true
 	pause_title.text = "Apagar tudo?"
-	pause_note.text = "Apaga o save, o mapa e este labirinto. Escolha Começar de novo outra vez para confirmar."
+	pause_title.show()
+	pause_note.text = "Tem certeza?"
 	controls_box.modulate.a = 0.35
 
 ## Presses quick bar slot `index` (key or click): equips, wears, eats, treats.
@@ -1093,14 +1083,14 @@ func show_ending(success: bool) -> void:
 	var rows: Array = []
 	if game.generated and not success:
 		end_title.text = "Você morreu no andar %d" % game.current_floor
-		end_note.text = "O labirinto e o mapa continuam os mesmos. Todo o resto se perdeu."
+		end_note.text = "O mapa e as habilidades montadas ficam. O resto some."
 		rows = [["Andar mais fundo", "%dº" % game.deepest], ["Monstros mortos", str(game.kills)], ["Vinténs", str(game.inventory.count("coin"))], ["Golpes levados", str(game.hits_received)]]
 		rows.append(["Relíquias", str(game.relics.owned.size())])
 		_end_button("Tentar de novo", func(): game.restart_same())
 		_end_button("Sair", func(): get_tree().quit(), 110)
 	elif game.generated:
 		end_title.text = "Você inundou tudo"
-		end_note.text = str(Features.STONES.get("final", {}).get("agua", ""))
+		end_note.text = ""
 		rows = [["Monstros mortos", str(game.kills)], ["Golpes levados", str(game.hits_received)], ["Relíquias", str(game.relics.owned.size())], ["Vinténs", str(game.inventory.count("coin"))]]
 		_end_button("Jogar em outro labirinto", func(): game.restart())
 		_end_button("Sair", func(): get_tree().quit(), 110)

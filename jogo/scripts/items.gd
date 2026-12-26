@@ -5,7 +5,7 @@ class_name Items
 
 const PATH := "res://data/itens.json"
 ## Items taken out of the game. Old saves may still have them; SaveSystem drops them.
-const REMOVED := ["seal"]
+const REMOVED := ["seal", "picareta", "garrafada", "vinho"]
 const RELIC := "reliquia_"
 ## Colour of the stone by the group of the relic (same as Relics.GROUPS).
 const TINTS := {"ataque": "e07a5a", "corpo": "8fc97a", "passo": "7fb8e0", "sorte": "e2c06a"}

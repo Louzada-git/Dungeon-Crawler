@@ -21,10 +21,10 @@ Precisa de placa de vídeo com OpenGL 3.3. O jogo é em português. Os créditos
 
 **A descida**
 - Três regiões com três andares cada, com cenário, luz, som e monstros próprios. Andares de 9 a 18 salas.
-- Um guarda em cada andar e um chefe no fim de cada região: o Capataz, a Prioresa dos Ossos e o Forneiro.
-- Dois finais. Quem não quiser parar no 9º andar continua nos andares **sem fundo**, que crescem até centenas de salas.
+- Um guarda em cada andar e um chefe no fim de cada região: o Sargento, a Prioresa dos Ossos e o Forneiro.
+- Dois finais. Quem não quiser parar no 9º andar continua nos andares do **modo infinito**, que crescem até centenas de salas.
 - Salas com cantos cortados, colunas, tanques de água, valas de ossos e poças de lava.
-- Emboscadas em que as grades sobem, altares de sangue, fontes, lápides com a história e um mercador por andar.
+- Emboscadas em que as grades sobem, altares de sangue, fontes e um mercador por andar.
 - Armadilhas de espinhos e de fogo, que também ferem os monstros.
 - Barris, caixotes, vasos e urnas quebram e às vezes guardam alguma coisa.
 

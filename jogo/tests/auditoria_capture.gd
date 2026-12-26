@@ -17,7 +17,7 @@ const ADVENTURER := [
 	["hit", "hit", "sword"], ["die", "die", "sword"], ["bloqueio", "bloqueio", "sword"],
 	["soco", "", ""], ["adaga", "", "adaga"], ["florete", "", "florete"],
 	["espada", "", "sword"], ["espada_larga", "", "espada_larga"], ["sabre", "", "katana"],
-	["machado", "", "machado"], ["picareta", "", "picareta"], ["maca", "", "maca"],
+	["machado", "", "machado"], ["maca", "", "maca"],
 	["estrela", "", "estrela"], ["montante", "", "montante"], ["foice", "", "foice"],
 	["machado_duplo", "", "machado_duplo"], ["marreta", "", "martelo"], ["malho", "", "malho"],
 	["lanca", "", "spear"], ["tridente", "", "tridente"], ["alabarda", "", "alabarda"],

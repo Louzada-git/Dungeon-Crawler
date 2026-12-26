@@ -14,7 +14,7 @@ const TECHNIQUE_KEYS := [KEY_Q, KEY_R, KEY_F, KEY_G]
 
 ## Keys the game uses outside the KEYS actions.
 const FIXED := {
-	KEY_T: "habilidades", KEY_H: "condição física", KEY_P: "proficiências",
+	KEY_T: "habilidades", KEY_H: "saúde", KEY_P: "proficiências",
 }
 
 const KEYPAD := {
@@ -27,7 +27,7 @@ const KEYPAD := {
 const ACTION_NAMES := {
 	"left": "mover", "right": "mover", "up": "mover", "down": "mover", "sprint": "correr",
 	"dodge": "esquivar", "interact": "interagir", "inventory": "mochila", "map": "mapa",
-	"escape": "pausa", "save": "salvar", "sneak": "andar furtivo",
+	"escape": "pausa", "save": "salvar", "sneak": "agachar",
 }
 
 ## Short name of a key for the HUD ("Q", "Num 1", "Shift").

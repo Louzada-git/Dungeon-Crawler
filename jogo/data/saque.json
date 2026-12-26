@@ -169,7 +169,7 @@
      1
     ],
     [
-     "vinho",
+     "cerveja",
      1,
      1,
      1,
@@ -566,7 +566,7 @@
      1
     ],
     [
-     "garrafada",
+     "unguento",
      2,
      1,
      1,
@@ -636,7 +636,7 @@
      1
     ],
     [
-     "picareta",
+     "maca_cravos",
      2,
      1,
      1,
@@ -885,7 +885,7 @@
      1
     ],
     [
-     "picareta",
+     "machado_duplo",
      1,
      1,
      1,
@@ -934,7 +934,7 @@
      2
     ],
     [
-     "garrafada",
+     "unguento",
      1,
      1,
      1,
@@ -1088,7 +1088,7 @@
      1
     ],
     [
-     "garrafada",
+     "unguento",
      3,
      1,
      2,
@@ -1235,13 +1235,6 @@
     ],
     [
      "maca_cravos",
-     1,
-     1,
-     1,
-     1
-    ],
-    [
-     "picareta",
      1,
      1,
      1,
@@ -1537,7 +1530,7 @@
      1
     ],
     [
-     "garrafada",
+     "unguento",
      1,
      1,
      1,

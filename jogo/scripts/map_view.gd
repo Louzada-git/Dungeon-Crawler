@@ -64,8 +64,6 @@ func _draw() -> void:
 			draw_line(bottom, left, EDGE, w, true)
 		if not game.layout.is_floor(cell + Vector2i(0, -1)):
 			draw_line(top, right, EDGE, w, true)
-	if large:
-		_draw_room_names(factor, center)
 	for loot in game.containers:
 		var cell: Vector2i = game.layout.to_cell(Vector3(loot["pos"][0], 0, loot["pos"][1]))
 		if not game.discovered.has(cell):
@@ -80,12 +78,12 @@ func _draw() -> void:
 		if icon:
 			draw_texture_rect(icon, Rect2(p - Vector2(s, s) * 0.5 - Vector2(0, s * 0.25), Vector2(s, s)), false, Color(1, 1, 1, 1.0 if full else 0.4))
 	var t: float = 9.0 if large else 5.0
-	# Altars, fountains, stones and the reliquary: a lozenge in their colour, faded once used.
+	# Altars, fountains and the reliquary: a lozenge in their colour, faded once used.
 	for f in game.features:
-		if not game.discovered.has(f["cell"]) or f["node"] == null:
+		if not game.discovered.has(f["cell"]) or f["node"] == null or f["type"] == "lapide":
 			continue
 		var c: Vector2 = project(Vector2(f["cell"]) - ORIGIN, factor) + center
-		var paint: Color = {"altar": Color("e0584a"), "fonte": Color("7fd8f0"), "lapide": Color("a9c9b8"), "relicario": Color("ffd98a")}.get(f["type"], Color.WHITE)
+		var paint: Color = {"altar": Color("e0584a"), "fonte": Color("7fd8f0"), "relicario": Color("ffd98a")}.get(f["type"], Color.WHITE)
 		if game.marks.has(f["id"]):
 			paint.a = 0.35
 		var s: float = t * 0.75
@@ -112,26 +110,6 @@ func _draw() -> void:
 	draw_circle(player, a * 1.15, Color(0.95, 0.88, 0.7, 0.18))
 	draw_colored_polygon(PackedVector2Array([player + screen_dir * a, player - screen_dir * a * 0.6 + side * a * 0.7, player - screen_dir * a * 0.25, player - screen_dir * a * 0.6 - side * a * 0.7]), Color("faf0d6"))
 	draw_arc(player, a * 1.15, 0, TAU, 32, Color("d2ba86"), 1.2, true)
-
-func _draw_room_names(factor: float, center: Vector2) -> void:
-	var f: Font = UiStyle.caps_font()
-	for room in game.layout.rooms:
-		var rect: Rect2i = room["rect"]
-		var seen: bool = false
-		for x in range(rect.position.x, rect.end.x):
-			for y in range(rect.position.y, rect.end.y):
-				if game.discovered.has(Vector2i(x, y)):
-					seen = true
-					break
-			if seen:
-				break
-		if not seen:
-			continue
-		var c: Vector2 = project(Vector2(rect.position) + Vector2(rect.size) * 0.5 - Vector2(0.5, 0.5) - ORIGIN, factor) + center
-		var text: String = str(room["name"])
-		var w: float = f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12)).x
-		draw_string(f, c + Vector2(-w * 0.5 + 1, 5), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12), Color(0, 0, 0, 0.85))
-		draw_string(f, c + Vector2(-w * 0.5, 4), text, HORIZONTAL_ALIGNMENT_LEFT, -1, UiStyle.fs(12), Color("e6dfc9"))
 
 ## Wheel zooms, a drag moves the map, a double click centres it again.
 func _gui_input(event: InputEvent) -> void:

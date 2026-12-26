@@ -364,8 +364,13 @@ func label_text(node: Control) -> String:
 func windows() -> void:
 	var tip: Control = UiItemTooltip.build("martelo")
 	var text: String = label_text(tip)
-	check(text.contains("Sequência") and text.contains("2 golpes") and text.contains("Último golpe") and text.contains("derruba por 1,0 s") and not text.contains("Alvos"), "Dica da marreta mostra a sequência e o que o último golpe faz")
+	check(text.contains("Sequência") and text.contains("2 golpes") and text.contains("Golpe final") and text.contains("derruba por 1,0 s") and not text.contains("Alvos"), "Dica da marreta mostra a sequência e o que o golpe final faz")
 	tip.free()
+	for id in weapons().filter(func(w): return Items.info(w).has("unico")):
+		tip = UiItemTooltip.build(id)
+		var powers: Array = Uniques.lines(Items.info(id)["unico"])
+		check(not powers.is_empty() and powers.all(func(line): return label_text(tip).contains(line)), "A ficha conta o efeito próprio: " + str(Items.info(id)["name"]))
+		tip.free()
 	tip = UiItemTooltip.build("arco")
 	check(not label_text(tip).contains("Sequência") and label_text(tip).contains("para no primeiro"), "Dica do arco continua de um tiro")
 	tip.free()

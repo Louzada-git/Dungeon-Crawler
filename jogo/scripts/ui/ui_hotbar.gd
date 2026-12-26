@@ -160,7 +160,7 @@ func flash(index: int) -> void:
 func tooltip_for(index: int) -> Control:
 	var id: String = game.quick_bar.at(index)
 	if id == "":
-		return UiStyle.tip("%dº espaço da barra" % (index + 1), "Vazio. Na mochila, abra as opções de um item para pôr aqui." if game.gamepad.active else "Arraste um item da mochila para cá.")
+		return UiStyle.tip("%dº espaço da barra" % (index + 1), "Vazio" if game.gamepad.active else "Arraste um item da mochila para cá.")
 	var count: int = game.inventory.count(id)
 	var tip := UiItemTooltip.build(id, maxi(count, 1), game.inventory.equipped == id)
 	var action: String = QuickBar.action_name(game, id)

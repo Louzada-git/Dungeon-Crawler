@@ -80,7 +80,7 @@ func _init(game_ref, ui_ref) -> void:
 		for root in ProficiencyTree.roots():
 			if ProficiencyTree.group_of(root) == group["id"]:
 				_add_tree(root, 0)
-	var hint := UiStyle.label("Sobe com o uso. Monstro de andar raso ensina pouco.", 11, UiStyle.DIM)
+	var hint := UiStyle.label("Evolui com o uso", 11, UiStyle.DIM)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	hint.custom_minimum_size.x = 460
 	body.add_child(hint)

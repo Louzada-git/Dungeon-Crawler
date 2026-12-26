@@ -1,10 +1,9 @@
 extends RefCounted
 class_name Features
 ## Things of the floor that answer to E: the reliquary a guard leaves, blood
-## altars, fountains and inscribed stones. Used ones are kept in game.marks.
+## altars and fountains. The tombstones are only scenery. Used ones are kept in game.marks.
 
 const REACH := 2.3
-static var STONES: Dictionary = DataFile.read("res://data/lapides.json")
 
 static func build(game: DungeonGame) -> void:
 	for entry in game.layout.world.get("features", []):
@@ -21,7 +20,9 @@ static func build(game: DungeonGame) -> void:
 			size = Vector3(size.z, size.y, size.x)
 		Visuals.collider(game.world_root, size, at + Vector3(0, size.y / 2, 0))
 		game.layout.pathfinder.set_point_solid(cell, true)
-		var light: Array = {"altar": [Color("e0483a"), 1.4, 5.0], "fonte": [Color("7fd8f0"), 1.5, 5.5], "lapide": [Color("8fe0d0"), 0.9, 3.5]}[data["type"]]
+		if data["type"] == "lapide":
+			continue
+		var light: Array = {"altar": [Color("e0483a"), 1.4, 5.0], "fonte": [Color("7fd8f0"), 1.5, 5.5]}[data["type"]]
 		data["light"] = WorldBuilder.glow(game.world_root, at + Vector3(0, 1.4, 0), light[0], light[1], light[2])
 		if data["type"] == "fonte" and not game.marks.has(data["id"]):
 			data["water"] = WorldBuilder.prop(game.world_root, "fonte_agua", at, turn)
@@ -64,7 +65,7 @@ static func raise_reliquary(game: DungeonGame, show: bool = true) -> void:
 ## The one within reach that still has something to say, or {}.
 static func near(game: DungeonGame) -> Dictionary:
 	for f in game.features:
-		if f["node"] == null or (game.marks.has(f["id"]) and f["type"] != "lapide"):
+		if f["node"] == null or f["type"] == "lapide" or game.marks.has(f["id"]):
 			continue
 		if game.player.position.distance_to(f["pos"]) < REACH:
 			return f
@@ -76,9 +77,7 @@ static func prompt(game: DungeonGame, data: Dictionary) -> String:
 			return "E   Abrir o relicário"
 		"altar":
 			return "E   Altar de sangue (custa %d de vida máxima)" % price(game)
-		"fonte":
-			return "E   Beber da fonte"
-	return "E   Ler a lápide"
+	return "E   Beber da fonte"
 
 static func price(game: DungeonGame) -> int:
 	return roundi(game.player.max_health * float(Relics.DATA.get("altar", {}).get("custo", 0.18)))
@@ -99,11 +98,6 @@ static func use(game: DungeonGame, data: Dictionary) -> void:
 			_fade(data)
 			game.sound.play_at("fonte", data["pos"], 0.8)
 			game.message("Vida cheia.", 3)
-		"lapide":
-			var region: String = str(game.region()["id"])
-			var line: String = str(STONES.get("andares", {}).get(str(game.current_floor), STONES.get("sem_fundo", {}).get(region, "")))
-			game.message(line, 9)
-			game.sound.play_at("pedra", data["pos"], 0.3)
 
 static func _seed(game: DungeonGame, salt: int) -> int:
 	return LabyrinthGenerator.floor_seed(game.labyrinth_seed, game.current_floor) ^ (salt * 7919)

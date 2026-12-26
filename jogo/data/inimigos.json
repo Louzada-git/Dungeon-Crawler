@@ -1,6 +1,6 @@
 {
  "versao": 2,
- "_sobre": "Tipos de monstro. 'sight' é o alcance de visão. Vida e dano crescem com o andar (ver LabyrinthGenerator.scaling). 'armored' marca monstros blindados (armas com 'crush' causam mais dano). 'xp' é a experiência que o monstro inteiro ensina (dividida pelo dano causado; +25% por andar). 'firmeza': depois de ser atordoado (ou ter o ataque interrompido), o monstro fica esse tempo, além do atordoamento, sem poder ser atordoado de novo: os golpes ainda ferem, mas não cancelam o ataque dele. Guardas não perdem o golpe por levar dano, só por um aparo perfeito. GOLPES: o catálogo 'golpes' lá em cima descreve cada golpe; cada tipo lista os que sabe em 'golpes' (o nome, ou um objeto com 'base' e o que muda nele; 'id' dá outro nome). Um golpe fere quem a garra, a arma ou o corpo toca, no momento em que toca. 'tipo' (curto, forte, avanco, duplo, tiro) diz quando ele prefere: forte contra quem está de guarda, curto contra quem acabou de bater, avanço contra quem recua. 'peso': chance; 'de' e 'ate': distância entre os centros em que pode começar (sem 'ate', o jogo mede o alcance da garra); 'descanso' multiplica a espera depois. 'passos': um depois do outro. 'animacao' (attack, pancada, golpe_volta, golpe_esquerda) ou, nos bichos, 'pose' (garra, martelada, mordida, patas); 'acao' quando não é golpe de arma (bote, lingua, teia, tiro, investida e as dos guardas, ver systems/boss_moves.gd); 'tempo' multiplica o preparo ('windup', ou 'slam_windup' com 'onda'); 'depois' multiplica a brecha ('recupera', 0,5 s); 'dano', 'empurra' multiplicam; 'passo': metros que o corpo avança, nos últimos 'corre' segundos. 'onda': a arma bate no chão e solta uma onda curta (slam_damage, slam_radius: até onde ela corre). Guardas seguem a ordem de 'sequencia' e, abaixo de metade da vida, de 'furia'. 'vira': radianos por segundo que ele ainda vira enquanto ergue o golpe. 'descanso': segundos entre um golpe e outro. 'corpo': forma que apanha, quando a cápsula em pé não serve: lista de [x1,y1,z1, x2,y2,z2, raio] em metros na escala 1 (multiplicados por 'scale'), +z é a frente dele. 'ia': corpo (padrão), saltador, atirador, conjurador, voador, bomba. 'mimico' finge ser um baú e puxa com a 'lingua' (m); 'caranguejo' anda de lado com a casca virada para você ('prende': segundos que a garra segura); 'tecela' joga teia de longe e salta. 'unico': arma que o guarda deixa na primeira vez que cai. 'pasta': bichos = modelo em assets/regioes/bichos. 'arma': item na mão. 'remonta': volta a se levantar se não for desfeito com golpe de esmagar ou outro golpe no chão. 'escudo': fração do dano que ele segura do lado do escudo. 'sangue': cor do que sai dele ('' = nenhum). 'solta': chance de deixar uma arma ao morrer e quais podem ser.",
+ "_sobre": "Tipos de monstro. 'sight' é o alcance de visão. Vida e dano crescem com o andar (ver LabyrinthGenerator.scaling). 'armored' marca monstros blindados (armas com 'crush' causam mais dano). 'xp' é a experiência que o monstro inteiro ensina (dividida pelo dano causado; +25% por andar). 'firmeza': depois de ser atordoado (ou ter o ataque interrompido), o monstro fica esse tempo, além do atordoamento, sem poder ser atordoado de novo: os golpes ainda ferem, mas não cancelam o ataque dele. Guardas não perdem o golpe por levar dano, só por um aparo perfeito. GOLPES: o catálogo 'golpes' lá em cima descreve cada golpe; cada tipo lista os que sabe em 'golpes' (o nome, ou um objeto com 'base' e o que muda nele; 'id' dá outro nome). Um golpe fere quem a garra, a arma ou o corpo toca, no momento em que toca. 'tipo' (curto, forte, avanco, duplo, tiro) diz quando ele prefere: forte contra quem está de guarda, curto contra quem acabou de bater, avanço contra quem recua. 'peso': chance; 'de' e 'ate': distância entre os centros em que pode começar (sem 'ate', o jogo mede o alcance da garra); 'descanso' multiplica a espera depois. 'passos': um depois do outro. 'animacao' (attack, pancada, golpe_volta, golpe_esquerda) ou, nos bichos, 'pose' (garra, martelada, mordida, patas); 'acao' quando não é golpe de arma (bote, lingua, teia, tiro, investida e as dos guardas, ver systems/boss_moves.gd); 'tempo' multiplica o preparo ('windup', ou 'slam_windup' com 'onda'); 'depois' multiplica a brecha ('recupera', 0,5 s); 'dano', 'empurra' multiplicam; 'passo': metros que o corpo avança, nos últimos 'corre' segundos. 'onda': a arma bate no chão e solta uma onda curta (slam_damage, slam_radius: até onde ela corre). Guardas seguem a ordem de 'sequencia' e, abaixo de metade da vida, de 'furia'. 'vira': radianos por segundo que ele ainda vira enquanto ergue o golpe. 'descanso': segundos entre um golpe e outro. 'corpo': forma que apanha, quando a cápsula em pé não serve: lista de [x1,y1,z1, x2,y2,z2, raio] em metros na escala 1 (multiplicados por 'scale'), +z é a frente dele. 'ia': corpo (padrão), saltador, atirador, conjurador, voador, bomba. 'mimico' finge ser um baú e puxa com a 'lingua' (m); 'caranguejo' anda de lado com a casca virada para você ('prende': segundos que a garra segura); 'tecela' joga teia de longe e salta. 'unico': arma que ele deixa na primeira vez que cai na partida. 'pasta': bichos = modelo em assets/regioes/bichos. 'arma': item na mão. 'remonta': volta a se levantar se não for desfeito com golpe de esmagar ou outro golpe no chão. 'escudo': fração do dano que ele segura do lado do escudo. 'sangue': cor do que sai dele ('' = nenhum). 'solta': chance de deixar uma arma ao morrer e quais podem ser.",
  "golpes": {
   "curto": {
    "tipo": "curto",
@@ -1014,7 +1014,7 @@
    "loot": {
     "coin": 45,
     "gema": 3,
-    "garrafada": 1
+    "unguento": 2
    },
    "xp": 320,
    "pasta": "bichos",
@@ -1072,7 +1072,7 @@
    "solta": {
     "chance": 0.08,
     "armas": [
-     "picareta"
+     "maca_cravos"
     ]
    }
   },
@@ -1175,19 +1175,20 @@
    "scale": 1.14,
    "tint": "",
    "radius": 0.5,
-   "health": 198.0,
+   "health": 230.0,
    "damage": 31.0,
    "windup": 0.9,
    "firmeza": 1.9,
    "speed": 2.3,
    "knockback": 1.4,
-   "arma": "martelo_guerra",
+   "arma": "martelo_fornalha",
+   "unico": "martelo_fornalha",
    "incendeia": true,
    "loot": {
     "ore": 2,
     "coin": 6
    },
-   "xp": 75,
+   "xp": 85,
    "pasta": "bichos",
    "sangue": "ff8a2e",
    "luz": "ff8a3a",
@@ -1201,8 +1202,7 @@
     "chance": 0.15,
     "armas": [
      "martelo_guerra",
-     "estrela",
-     "picareta"
+     "estrela"
     ]
    }
   },
@@ -1235,15 +1235,14 @@
    "slam_radius": 3.4,
    "slam_windup": 1.15,
    "loot": {
-    "coin": 40,
-    "gema": 2,
-    "garrafada": 1
+    "coin": 60,
+    "gema": 3,
+    "unguento": 2
    },
    "xp": 330,
    "pasta": "bichos",
    "sangue": "ff8a2e",
    "luz": "ff7a2e",
-   "unico": "martelo_fornalha",
    "sequencia": [
     "golpe",
     "pancada",
